@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Every page has its own address (/artworks/anemoia/, /art-direction/luca-menti/),
+    // so relative paths must keep resolving from the site root and not from whatever
+    // address the history API has moved to. Not applied on file://, where the site is
+    // previewed straight from disk and a root-relative path would point nowhere.
+    if (location.protocol !== 'file:') document.write('<base href="/">');
+  </script>
   <title>Yuvi Stark | Artist and Art Director</title>
   <meta name="description" content="Original paintings and art direction by Yuvi Stark, an artist and art director based in Italy. One of a kind works on paper, framed and shipped worldwide." />
   <meta name="author" content="Yuvi Stark" />
@@ -40,7 +47,8 @@
         "image": "https://yuvistark.com/og.jpg",
         "email": "mailto:hey@yuvistark.com",
         "address": { "@type": "PostalAddress", "addressCountry": "IT" },
-        "knowsAbout": ["Painting", "Watercolour", "Art direction", "Brand identity"]
+        "knowsAbout": ["Painting", "Watercolour", "Art direction", "Brand identity"],
+        "sameAs": ["https://www.instagram.com/yuvistark/", "https://www.linkedin.com/in/yuvrajargal/"]
       },
       {
         "@type": "WebSite",
@@ -137,7 +145,7 @@
        the same single click as accepting, and the choice can be changed later on
        the Cookies page (Garante cookie guidelines, 10 June 2021). It sits below
        the overlays so reading the policy is never obstructed. */
-    #consent { position:fixed; left:24px; bottom:24px; z-index:440;
+    #consent { position:fixed; left:24px; bottom:24px; z-index:530;
       width:min(360px, calc(100vw - 32px)); background:#0a0a0a; color:rgba(255,255,255,0.75);
       border-radius:18px; padding:20px 22px 18px; box-shadow:0 10px 40px rgba(0,0,0,0.3);
       font-family:'Montserrat',sans-serif; font-size:11.5px; line-height:1.75;
@@ -560,6 +568,32 @@
     .pdp-buy .btn-primary { flex:1; padding:15px 24px; }
     .pdp-note { font-size:11px; opacity:0.4; line-height:1.7; }
 
+    /* commissions: one short block at the foot of both galleries */
+    .commission { margin-top:110px; border-top:1px solid #ededed; padding-top:56px; }
+    .commission h3 { font-family:'Montserrat',sans-serif; font-size:10px; letter-spacing:0.24em;
+      opacity:0.4; margin-bottom:22px; }
+    .commission-lead { font-family:'Montserrat',sans-serif; font-weight:300; color:#0a0a0a;
+      font-size:clamp(24px,2.7vw,40px); line-height:1.2; letter-spacing:-0.01em; margin-bottom:clamp(32px,5vh,52px); }
+    .commission-cols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(28px,5vw,80px); }
+    .commission-col { border-top:1px solid rgba(0,0,0,0.14); padding-top:22px; }
+    .commission-col h4 { font-family:'Inter',sans-serif; font-weight:900; color:#0a0a0a;
+      font-size:clamp(18px,1.7vw,24px); line-height:1.15; margin-bottom:8px; }
+    .commission-from { display:block; margin-bottom:16px; opacity:0.5;
+      font-family:'Montserrat',sans-serif; font-size:11px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; }
+    .commission-col p { font-family:'Montserrat',sans-serif; font-size:14px; font-weight:300;
+      line-height:1.7; opacity:0.7; max-width:42ch; margin-bottom:24px; }
+    .commission-link { display:inline-block; padding:11px 22px; border:1px solid rgba(0,0,0,0.25);
+      border-radius:100px; color:#0a0a0a; text-decoration:none; outline:none;
+      font-family:'Montserrat',sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.16em;
+      transition:background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    .commission-link:hover, .commission-link:focus-visible { background:#0a0a0a; border-color:#0a0a0a; color:#fff; }
+    .commission-fine { margin-top:34px; font-family:'Montserrat',sans-serif; font-size:11px;
+      letter-spacing:0.02em; opacity:0.4; }
+    @media (max-width:760px){
+      .commission { margin-top:72px; padding-top:44px; }
+      .commission-cols { grid-template-columns:1fr; gap:34px; }
+    }
+
     /* suggestions + newsletter */
     .sugg { margin-top:110px; border-top:1px solid #ededed; padding-top:56px; }
     .sugg h3, .nl h3 { font-family:'Montserrat',sans-serif; font-size:10px; letter-spacing:0.24em;
@@ -777,10 +811,49 @@
     .pv-item.seen { opacity:0.55; }
     .pv-item.on   { opacity:1; font-weight:700; }
 
-    .pv-hint { position:absolute; left:50%; bottom:24px; transform:translateX(-50%);
-               font-family:'Montserrat',sans-serif; font-size:8.5px; letter-spacing:0.26em;
-               color:#a8a8a8; pointer-events:none; opacity:0; transition:opacity 0.5s ease; }
-    #pv-overlay.open .pv-hint.show { opacity:1; }
+    /* Opening slide of every project: the brief, the role and the result, one line
+       each, then the way in. Hairlines and white space rather than boxes, and the
+       type darkens left to right so the three read as an arc. */
+    .pv-intro { display:flex; flex-direction:column; gap:clamp(18px,3.6vh,38px); }
+    .pv-brief { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+                border-top:1px solid rgba(0,0,0,0.14); }
+    .pv-brief > div { min-height:clamp(150px,24dvh,250px);
+                padding:clamp(16px,3vh,30px) clamp(14px,2vw,30px) clamp(8px,2vh,22px) 0;
+                opacity:0; transform:translateY(14px);
+                transition:opacity 0.9s ease, transform 1s cubic-bezier(0.16,1,0.3,1); }
+    .pv-brief > div + div { border-left:1px solid rgba(0,0,0,0.14); padding-left:clamp(14px,2vw,30px); }
+    #pv-overlay.open .pv-intro.live .pv-brief > div { opacity:1; transform:none;
+                transition-delay:calc(var(--k) * 150ms + 120ms); }
+    .pv-bl { display:block; margin-bottom:clamp(14px,3vh,30px); opacity:0.4;
+             font-family:'Montserrat',sans-serif; font-size:10px; font-weight:500; letter-spacing:0.24em; }
+    .pv-brief p { font-family:'Montserrat',sans-serif; font-weight:300; color:#0a0a0a;
+                  font-size:clamp(17px,1.65vw,25px); line-height:1.38; letter-spacing:-0.005em; }
+    .pv-brief > div:nth-child(1) p { opacity:0.5; }
+    .pv-brief > div:nth-child(2) p { opacity:0.75; }
+    .pv-brief > div:nth-child(3) p { opacity:1; font-weight:500; }
+    .pv-cta { align-self:flex-start; display:inline-flex; align-items:center; gap:18px;
+              background:none; border:0; padding:6px 0; cursor:pointer; outline:none;
+              font-family:'Montserrat',sans-serif; font-size:10px; font-weight:500;
+              letter-spacing:0.24em; color:#0a0a0a; opacity:0.55; transition:opacity 0.25s ease; }
+    .pv-cta:hover, .pv-cta:focus-visible { opacity:1; }
+    .pv-cta-line { position:relative; display:block; width:1px; height:34px;
+                   background:rgba(0,0,0,0.22); overflow:hidden; }
+    .pv-cta-line::after { content:''; position:absolute; left:0; top:-45%; width:1px; height:45%;
+                          background:#0a0a0a; animation:pv-drip 1.9s cubic-bezier(0.5,0,0.2,1) infinite; }
+    @keyframes pv-drip { to { top:100%; } }
+    @media (max-width:760px){
+      .pv-brief { grid-template-columns:1fr; }
+      .pv-brief > div, .pv-brief > div + div { min-height:0; border-left:0;
+                  padding:13px 0 12px; border-top:1px solid rgba(0,0,0,0.12); }
+      .pv-brief > div:first-child { border-top:0; padding-top:14px; }
+      .pv-bl { margin-bottom:7px; }
+      .pv-brief p { font-size:15.5px; line-height:1.42; }
+    }
+    @media (min-width:761px) and (max-height:700px){ .pv-brief > div { min-height:130px; } }
+    @media (prefers-reduced-motion:reduce){
+      .pv-cta-line::after { animation:none; top:25%; }
+      .pv-brief > div { transition:none; }
+    }
 
     @media (max-width:900px){
       .pv-foot  { grid-template-columns:1fr; gap:22px; }
@@ -802,7 +875,6 @@
          crop window pans across it instead of shrinking the whole thing */
       .pv-media { aspect-ratio:16/10; }
       .pv-shot.on:not(.vid) > * { animation:pv-pan 22s ease-in-out infinite; }
-      .pv-hint  { display:none; }
     }
     @keyframes pv-pan {
       0%, 7%    { object-position:50% 50%; }
@@ -856,6 +928,7 @@
     <div class="gallery-inner">
       <h2 class="gallery-title" id="ad-title">ART DIRECTION</h2>
       <div class="gallery-grid" id="ad-grid"></div>
+      <div class="commission" id="commission-ad"></div>
     </div>
   </div>
 
@@ -908,6 +981,7 @@
         </select>
       </div>
       <div class="shop-grid" id="shop-grid"></div>
+      <div class="commission" id="commission-shop"></div>
       <div class="nl" id="nl-shop-wrap"></div>
       <footer class="site-foot" id="foot-shop"></footer>
     </div>
@@ -946,11 +1020,10 @@
     <div class="contact-body">
       <a class="contact-email" href="mailto:hey@yuvistark.com"><b>hey</b>@yuvistark.com</a>
       <div class="contact-socials">
-        <!-- TODO: replace # with your Instagram / LinkedIn profile URLs -->
-        <a href="#" aria-label="Instagram" target="_blank" rel="noopener">
+        <a href="https://www.instagram.com/yuvistark/" aria-label="Instagram, @yuvistark" target="_blank" rel="me noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.36 2.67.94 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.8.72 1.47 1.38 2.13.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.7 5.7 0 0 0 2.13-1.38 5.7 5.7 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.7 5.7 0 0 0-1.38-2.12A5.7 5.7 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0z"/><path d="M12 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84M12 16a4 4 0 1 1 4-4 4 4 0 0 1-4 4z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
         </a>
-        <a href="#" aria-label="LinkedIn" target="_blank" rel="noopener">
+        <a href="https://www.linkedin.com/in/yuvrajargal/" aria-label="LinkedIn, Yuvraj Argal" target="_blank" rel="me noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
         </a>
       </div>
@@ -980,7 +1053,6 @@
       </div>
     </div>
   </div>
-  <div class="pv-hint" id="pv-hint">SCROLL</div>
   <div class="ov-close" data-close><span class="x">✕</span><span>CLOSE</span></div>
 </div>
 
@@ -1831,7 +1903,10 @@ async function syncShopify(){
     a.variantId = s.variantId;
     if(a.soldOut !== !s.available){ a.soldOut = !s.available; changed++; }
   });
-  if(changed) renderShop();
+  if(changed){
+    renderShop();
+    if(detailOv.classList.contains('open') && routeArtworkId != null) openArtwork(routeArtworkId, { refresh:true });
+  }
   return ARTWORKS.filter(a => a.variantId).length;
 }
 
@@ -1843,8 +1918,17 @@ const mediumOf = t =>
   : /marker/i.test(t)                            ? 'Markers'
   : 'Other';
 
+// Every artwork and project has its own address, built from its title. The page
+// generator in tools/build-pages.js reads this same function out of this file,
+// so the two can never disagree about a link.
+// @slugify
+const slugify = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/['\u2019]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// @end-slugify
+
 const ARTWORKS = ARTWORK_ROWS.map(([id,title,w,h,year,priceN,soldOut,technique]) => ({
   id, title, w, h, year, priceN, soldOut,
+  slug: slugify(title),
   dim:`(${w}x${h} cm)`,
   price: fmt(priceN),                       // fmt() is hoisted from the cart section
   technique: technique || DEFAULT_TECHNIQUE,
@@ -1858,12 +1942,12 @@ const ARTWORKS = ARTWORK_ROWS.map(([id,title,w,h,year,priceN,soldOut,technique])
 // <dir>/thumb.jpg and quietly falls back to the grey block if it isn't there yet.
 // Thumbs are 1.8:1 (the column is 360x200 at full width), so export 1080x600.
 const AD_PROJECTS = [
-  { name:"UrbanV",            suffix:" S.p.A.",   role:"Brand Identity",           year:2026, dir:"work/urbanv" },
-  { name:"Luca Menti",        suffix:"",          role:"Brand Identity",           year:2024, dir:"work/lucamenti" },
-  { name:"Lunar",             suffix:" S.r.l.s.", role:"Brand Identity",           year:2026, dir:"work/lunar" },
-  { name:"Sporting55",        suffix:"",          role:"Brand Identity",           year:2025, dir:"work/sporting55" },
-  { name:"Illy Caffè",        suffix:" - Blend",  role:"TV Series Concept",        year:2025, dir:"work/blend" },
-  { name:"The Timeless Ride", suffix:"",          role:"Documentary &amp; Website", year:2024, dir:"work/timelessride" },
+  { name:"UrbanV", slug:"urbanv",$1suffix:" S.p.A.",   role:"Brand Identity",           year:2026, dir:"work/urbanv" },
+  { name:"Luca Menti", slug:"luca-menti",$1suffix:"",          role:"Brand Identity",           year:2024, dir:"work/lucamenti" },
+  { name:"Lunar", slug:"lunar",$1suffix:" S.r.l.s.", role:"Brand Identity",           year:2026, dir:"work/lunar" },
+  { name:"Sporting55", slug:"sporting55",$1suffix:"",          role:"Brand Identity",           year:2025, dir:"work/sporting55" },
+  { name:"Illy Caffè", slug:"illy-caffe",$1suffix:" - Blend",  role:"TV Series Concept",        year:2025, dir:"work/blend" },
+  { name:"The Timeless Ride", slug:"the-timeless-ride",$1suffix:"",          role:"Documentary &amp; Website", year:2024, dir:"work/timelessride" },
 ];
 
 // scroll range: -2 (full AD) to +2 (full Art)
@@ -1971,11 +2055,16 @@ function loadPixel(){
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq.disablePushState = true;       // pages send their own ViewContent; no automatic PageView per address change
   fbq('init', PIXEL_ID);
   fbq('track', 'PageView');
 }
 // every pixel event in the site goes through here, so one check covers them all
 function pixel(event, data){ if(consentState === 'granted' && window.fbq) fbq('track', event, data); }
+function viewContent(a){
+  pixel('ViewContent', { content_ids:[`artwork-${a.id}`], content_type:'product',
+                         content_name:a.title, value:a.priceN, currency:'EUR' });
+}
 
 const consentBox = document.getElementById('consent');
 function showConsent(){
@@ -2000,7 +2089,13 @@ function setConsent(state){
   consentState = state;
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ state, at: Date.now() })); } catch(e){}
   hideConsent();
-  if(state === 'granted'){ loadPixel(); showToast('Thank you'); return; }
+  if(state === 'granted'){
+    loadPixel(); showToast('Thank you');
+    // the usual ad landing: a painting is already open when the banner is answered
+    const open = detailOv.classList.contains('open') && routeArtworkId != null && ARTWORKS.find(x => x.id === routeArtworkId);
+    if(open) viewContent(open);
+    return;
+  }
   // Withdrawing: fbq is already in the page and cannot be unloaded, so clear
   // Meta's cookies and reload, which is the only honest way to stop it.
   ['_fbp','_fbc'].forEach(n => {
@@ -2188,6 +2283,35 @@ function newsletterHTML(id){
     </label>`;
 }
 
+// Commissions: one block, shown at the foot of both galleries. The mails open
+// with a subject and a few prompts already in them, so a first message arrives
+// with what is needed to answer it.
+function commissionHTML(){
+  const mail = (subject, body) =>
+    `mailto:hey@yuvistark.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const portrait = mail('Portrait commission',
+    'Hello Yuvi,\n\nI would like to commission a portrait.\n\nWho or what it is of:\nA photo to work from (please attach it):\nWhen I would like it by:\n');
+  const project = mail('Brand identity or art direction project',
+    'Hello Yuvi,\n\nI would like to talk about a project.\n\nCompany or project:\nWhat I need:\nWhen I would like to start:\n');
+  return `
+    <h3>COMMISSIONS</h3>
+    <p class="commission-lead">Commissions are open.</p>
+    <div class="commission-cols">
+      <div class="commission-col">
+        <h4>Portraits</h4>
+        <span class="commission-from">A4, from 100 €</span>
+        <p>A hand-painted original of you, of someone you love, or of someone you cannot stop thinking about.</p>
+        <a class="commission-link" href="${portrait}">ENQUIRE &rarr;</a>
+      </div>
+      <div class="commission-col">
+        <h4>Brand identity &amp; art direction</h4>
+        <span class="commission-from">Scoped to the brief</span>
+        <p>Identities, campaigns, asset libraries and pitch decks, art directed from the first idea to the final file.</p>
+        <a class="commission-link" href="${project}">START A PROJECT &rarr;</a>
+      </div>
+    </div>
+    <p class="commission-fine">Scope, timing and terms are agreed in writing before anything starts.</p>`;
+}
 function footerHTML(){
   return `
     <span>© ${new Date().getFullYear()} Yuvi Stark, all works © the artist${VAT_ID ? ` · P.IVA ${VAT_ID}` : ''}</span>
@@ -2265,6 +2389,7 @@ function wireNewsletter(form){
 // ── Legal pages ──────────────────────────────────────────────────────────────
 function openLegal(sec){
   const ov = document.getElementById('legal-overlay');
+  routeLegal = sec;
   ov.querySelectorAll('.legal-sec').forEach(s => s.classList.toggle('on', s.id === 'legal-'+sec));
   ov.querySelectorAll('.legal-tabs .chip').forEach(c => c.classList.toggle('on', c.dataset.sec === sec));
   openOverlay(ov);
@@ -2299,6 +2424,8 @@ document.addEventListener('click', e => {
 });
 
 // mount the shop's newsletter + footer
+document.getElementById('commission-shop').innerHTML = commissionHTML();
+document.getElementById('commission-ad').innerHTML   = commissionHTML();
 document.getElementById('nl-shop-wrap').innerHTML = newsletterHTML('nl-shop');
 document.getElementById('foot-shop').innerHTML    = footerHTML();
 wireNewsletter(document.getElementById('nl-shop'));
@@ -2802,6 +2929,9 @@ const AD_WORK = {
   UrbanV: {
     eyebrow: '2026 - Brand Identity Evolution',
     client : 'URBAN V S.P.A',
+    intro  : { brief:"Refresh a logo. It became the evolution of a whole brand.",
+               role :"Art direction from logo to billboard, brand book to socials.",
+               result:"One gradient, one voice, from airport banner to LinkedIn grid." },
     sections: [
       { name:'Branding', slides:[
         { label:'Rebrand Video', src:'work/urbanv/s1-1.mp4', tools:['Higgsfield: Seedance 2.0, Kling O1, Cinema Studio 2.5 &amp; 3.0, ChatGPT Imagen 2, Google Nano Banana Pro','Premiere Pro','After Effects','Photoshop'], letterbox:true, loop:true,
@@ -2839,6 +2969,9 @@ const AD_WORK = {
   'Luca Menti': {
     eyebrow: '2024 - Brand Identity',
     client : 'LUCA MENTI',
+    intro  : { brief:"A handful of reel covers for a speaker who is booked solid.",
+               role :"His whole visual system, from AI-generated assets to books and workbooks.",
+               result:"Twelve workshops and campaigns later, it still looks unmistakably like him." },
     sections: [
       { name:'Brand System', slides:[
         { label:'Brand Identity', src:'work/lucamenti/s1-1.mp4', tools:['Figma','Illustrator','Photoshop'],
@@ -2874,6 +3007,9 @@ const AD_WORK = {
   Sporting55: {
     eyebrow: '2025 - Brand Identity',
     client : 'SPORTING55',
+    intro  : { brief:"A simple logo refresh, or so the brief said.",
+               role :"The whole identity, every sport's direction, merch and prints.",
+               result:"Calcio, padel, tennis: three looks, and every one is Sporting55." },
     sections: [
       { name:'Identity &amp; Art Direction', slides:[
         { label:'Brand Identity', src:'work/sporting55/s1-1.mp4', tools:['Figma'],
@@ -2895,6 +3031,9 @@ const AD_WORK = {
   Lunar: {
     eyebrow: '2026 - Brand Identity',
     client : 'LUNAR S.R.L.S',
+    intro  : { brief:"An identity for Lunar, a brand company that has already been to the moon.",
+               role :"The launch film, brand book, AI library, toolkit and socials.",
+               result:"A branding station that feels, genuinely, like it is up on the moon." },
     sections: [
       { name:'Foundations', slides:[
         { label:'Launch Video', src:'work/lunar/s1-1.mp4', tools:['Higgsfield: Seedance 2.0, ChatGPT Imagen','Premiere Pro'],
@@ -2924,6 +3063,9 @@ const AD_WORK = {
   'Illy Caffè': {
     eyebrow: '2025 - TV Series Conceptualization',
     client : 'ILLY CAFFÈ - BLEND',
+    intro  : { brief:"An investor deck for a TV series: Central Perk with an Italian accent.",
+               role :"Built the series and its world, then the pitch on top.",
+               result:"A series you can almost watch before a single scene exists." },
     sections: [
       { name:'Development &amp; Pitch', slides:[
         { label:'Pitch Deck', src:'work/blend/s1-1.mp4', tools:['Figma'],
@@ -2937,6 +3079,9 @@ const AD_WORK = {
   'The Timeless Ride': {
     eyebrow: '2024 - Documentary Conceptualization and Website',
     client : 'THE TIMELESS RIDE',
+    intro  : { brief:"Pitch a documentary about thirteen years on the road, and give it a home.",
+               role :"Brand, investor deck and website, from palette to final page.",
+               result:"A place where visitors fall into the story and investors find the deck." },
     sections: [
       { name:'Identity &amp; Platform', slides:[
         { label:'Brand &amp; Pitch', src:'work/timelessride/s1-1.mp4', tools:['Figma','Nano Banana'],
@@ -2952,7 +3097,6 @@ const AD_WORK = {
 const pvOv     = document.getElementById('pv-overlay');
 const pvScroll = document.getElementById('pv-scroll');
 const pvTrack  = document.getElementById('pv-track');
-const pvHint   = document.getElementById('pv-hint');
 const pvSecsEl = document.getElementById('pv-secs');
 const pvStage  = document.querySelector('#pv-overlay .pv-stage');
 
@@ -2974,8 +3118,20 @@ const pvClamp = (v,a,b) => v < a ? a : v > b ? b : v;
 function pvStep(a,b,x){ const t = pvClamp((x-a)/(b-a), 0, 1); return t*t*(3-2*t); }
 
 function openWork(w){
-  let n = 0;
-  const meta = [];
+  // Opening slide: the brief, the role and the result, and the way in to the rest.
+  // It takes the first step of the track, so every real slide starts at index 1.
+  const count = w.sections.reduce((s, x) => s + x.slides.length, 0);
+  const introHTML = !w.intro ? '' : `
+      <div class="pv-sec pv-intro">
+        <div class="pv-brief">
+          <div style="--k:0"><span class="pv-bl">BRIEF</span><p>${w.intro.brief}</p></div>
+          <div style="--k:1"><span class="pv-bl">MY ROLE</span><p>${w.intro.role}</p></div>
+          <div style="--k:2"><span class="pv-bl">RESULT</span><p>${w.intro.result}</p></div>
+        </div>
+        <button type="button" class="pv-cta"><span>SCROLL TO SEE ${count === 2 ? 'BOTH' : 'ALL ' + count}</span><i class="pv-cta-line"></i></button>
+      </div>`;
+  let n = w.intro ? 1 : 0;
+  const meta = w.intro ? [{ a:0, b:0, intro:true }] : [];
   pvSecsEl.innerHTML = w.sections.map(sec => {
     const a = n; n += sec.slides.length;
     meta.push({ a, b:n-1 });
@@ -2998,6 +3154,7 @@ function openWork(w){
         </div>
       </div>`;
   }).join('');
+  pvSecsEl.insertAdjacentHTML('afterbegin', introHTML);
 
   document.getElementById('pv-eyebrow').textContent = w.eyebrow;
   document.getElementById('pv-client').textContent  = w.client;
@@ -3005,20 +3162,22 @@ function openWork(w){
   pvN = n;
   pvTrack.style.setProperty('--pvn', n);
   pvSecs = [...pvSecsEl.querySelectorAll('.pv-sec')].map((el,s) => ({
-    el, a:meta[s].a, b:meta[s].b,
+    el, a:meta[s].a, b:meta[s].b, intro:!!meta[s].intro,
     shots:[...el.querySelectorAll('.pv-shot')],
     caps :[...el.querySelectorAll('.pv-cap')],
     items:[...el.querySelectorAll('.pv-item')],
     thumb: el.querySelector('.pv-thumb'),
   }));
   pvShots = [];
-  pvSecs.forEach(S => S.shots.forEach(sh => pvShots.push(sh.firstElementChild)));
+  pvSecs.forEach(S => {
+    if(S.intro) pvShots.push(null);          // keeps pvShots[i] aligned with slide i
+    S.shots.forEach(sh => pvShots.push(sh.firstElementChild));
+  });
 
   pvScroll.scrollTop = 0;
   pvIdx = 0;
   openOverlay(pvOv);
   pvSize();
-  pvHint.classList.add('show');
   pvRender();
   pvHydrate();
 }
@@ -3038,6 +3197,7 @@ function pvRender(){
     S.el.style.transform = `translateY(${ty}vh)`;
     S.el.classList.toggle('vis',  op > 0.004);
     S.el.classList.toggle('live', op > 0.5);
+    if(S.intro) return;                       // no media, captions or index to drive
 
     S.shots.forEach((sh,i) => {
       let d = f - (a + i);
@@ -3072,6 +3232,7 @@ function pvHydrate(){
   const vh = pvScroll.clientHeight || 1;
   const f  = pvScroll.scrollTop / vh;
   pvShots.forEach((el,i) => {
+    if(!el) return;
     const d = Math.abs(f - i);
     if(d < 1.6 && el.dataset.src){ el.src = el.dataset.src; delete el.dataset.src; }
     if(el.tagName === 'VIDEO' && !el.dataset.src){
@@ -3084,7 +3245,7 @@ function pvHydrate(){
     }
   });
 }
-function pvPause(){ pvShots.forEach(el => { if(el.tagName === 'VIDEO') el.pause(); }); }
+function pvPause(){ pvShots.forEach(el => { if(el && el.tagName === 'VIDEO') el.pause(); }); }
 
 // Settle on a whole slide once the scroll stops. Doing it here rather than with
 // CSS scroll-snap keeps the sticky stage out of the snapping machinery, which
@@ -3101,7 +3262,6 @@ function pvGo(i){
 
 pvScroll.addEventListener('scroll', () => {
   if(!pvRaf) pvRaf = requestAnimationFrame(() => { pvRaf = 0; pvRender(); pvHydrate(); });
-  pvHint.classList.toggle('show', pvScroll.scrollTop < 40);
   clearTimeout(pvSnapT);
   if(!pvTouching) pvSnapT = setTimeout(pvSnap, 130);
 }, { passive:true });
@@ -3113,6 +3273,7 @@ pvScroll.addEventListener('touchend',   () => { pvTouching = false; clearTimeout
 pvSecsEl.addEventListener('click', e => {
   const b = e.target.closest('.pv-item');
   if(b) pvGo(+b.dataset.i);
+  if(e.target.closest('.pv-cta')) pvGo(1);
 });
 
 // a rotate or a collapsing toolbar changes the step height — hold the slide
@@ -3156,11 +3317,11 @@ function openOverlay(ov, dark=false){
 
 // Static close affordances (✕ buttons + cart scrim)
 document.querySelectorAll('.ov-close, [data-close]')
-  .forEach(b => b.addEventListener('click', closeOverlays));
+  .forEach(b => b.addEventListener('click', userClose));
 
 // Click a full page's backdrop (but not a link/button) to close
 [aboutOv, contactOv].forEach(ov => ov.addEventListener('click', e => {
-  if(!e.target.closest('a, button')) closeOverlays();
+  if(!e.target.closest('a, button')) userClose();
 }));
 
 // ── Card detail views ──────────────────────────────────────────────────────────
@@ -3169,7 +3330,9 @@ const PROJECT_DESC = "Placeholder case-study copy. Replace with the brief, the a
 function openProject(i){
   const p = AD_PROJECTS[i], client = `${p.name}${p.suffix || ''}`;
   const work = AD_WORK[p.name];
-  if(work){ openWork(work); return; }   // the rest still get the placeholder page
+  routeSlug = p.slug;
+  if(work){ openWork(work); return; }
+  routeArtworkId = null;   // the rest still get the placeholder page
   detailInner.innerHTML = `
     <div class="detail-wrap">
       <div class="pd-head">
@@ -3195,13 +3358,17 @@ function openProject(i){
   detailInner.scrollTop = 0;
 }
 
-function openArtwork(id){
+// opts.refresh re-draws the open page in place (no event, no scroll jump) when the
+// shop answers after it was opened, so a cold link never shows a sold work as buyable
+function openArtwork(id, opts){
+  const refresh = !!(opts && opts.refresh);
   ensureShopSync();
   const a = ARTWORKS.find(x => x.id === id);
   if(!a) return;
+  routeArtworkId = a.id;
   const inCart = cart.some(c => c.id === a.id);
-  pixel('ViewContent', { content_ids:[`artwork-${a.id}`], content_type:'product',
-                         content_name:a.title, value:a.priceN, currency:'EUR' });
+  const keepScroll = refresh ? detailInner.scrollTop : 0;
+  if(!refresh) viewContent(a);
 
   // "You might also like" — same medium first, then closest in price
   const also = ARTWORKS.filter(x => x.id !== a.id && !x.soldOut)
@@ -3251,8 +3418,8 @@ function openArtwork(id){
     </div>`;
 
   detailOv.classList.add('pdp-mode');     // full-bleed split layout
-  openOverlay(detailOv);
-  detailInner.scrollTop = 0;
+  if(!refresh) openOverlay(detailOv);
+  detailInner.scrollTop = keepScroll;
 
   const add = document.getElementById('pdp-add');
   if(add) add.addEventListener('click', () => addToCart(a));
@@ -3427,7 +3594,7 @@ document.getElementById('island-collapsed')
 
 // Keyboard: arrows mirror the cross layout, ESC closes whatever is open
 window.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ closeOverlays(); return; }
+  if(e.key === 'Escape'){ userClose(); return; }
   if(pvOv.classList.contains('open')){
     const at = Math.round(pvScroll.scrollTop / (pvScroll.clientHeight || 1));
     if(e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); pvGo(at + 1); }
@@ -3442,6 +3609,195 @@ window.addEventListener('keydown', e => {
   else if(e.key === 'ArrowRight') { glideTo(2); }
   else if(e.key === 'ArrowLeft')  { glideTo(-2); }
 });
+// ── Addresses ────────────────────────────────────────────────────────────────
+// Every page has its own shareable address: a project is /art-direction/luca-menti/,
+// a painting /artworks/anemoia/, and so on. The files at those paths are small stubs
+// made by tools/build-pages.js. They carry the page's own title and preview image,
+// for WhatsApp, LinkedIn and search, then hand the visitor to this page with the
+// route in the hash. We read it, open the right thing, and tidy the address bar
+// back to the clean form.
+//
+// The address follows the screen, not the other way round. One reconciler compares
+// what is open with what the address bar says and pushes a history entry when they
+// differ, so every way of opening or closing a page is covered and the back button
+// works. The query string (utm_*, fbclid) is carried along, because the advertising
+// pixel reads it when it loads.
+const ROUTER_ON  = location.protocol !== 'file:' && !!(window.history && history.pushState);
+const KEEP_QS    = location.search;
+const HOME_TITLE = document.title;
+const SITE_NAME  = 'Yuvi Stark';
+const PANEL_PATH = { '-2':'/art-direction/', '0':'/', '2':'/artworks/' };
+const LEGAL_TITLES = { terms:'Terms of Sale', privacy:'Privacy Policy', cookies:'Cookie Policy', shipping:'Shipping and Returns' };
+
+let routeSlug = null, routeArtworkId = null, routeLegal = null;
+let commissionsPinned = false, pinnedTop = 0, pinFreeAfter = 0, lastPanel = 0;
+let committedKey = '/', pendingKey = null, pendingAt = 0, routing = false, routerHold = false;
+
+const isOverlayPath = p => !['/', '/art-direction/', '/artworks/', '/commissions/'].includes(p);
+const isLegalPath   = p => /^\/(terms|privacy|cookies|shipping)\/$/.test(p);
+
+function parseRoute(path){
+  path = path.replace(/\/{2,}/g, '/');
+  if(!path.endsWith('/')) path += '/';
+  let m;
+  if(path === '/')               return { k:'home' };
+  if(path === '/art-direction/') return { k:'panel', p:-2 };
+  if(path === '/artworks/')      return { k:'panel', p:2 };
+  if(path === '/commissions/')   return { k:'commissions' };
+  if(path === '/about/')         return { k:'about' };
+  if(path === '/contact/')       return { k:'contact' };
+  if((m = path.match(/^\/(terms|privacy|cookies|shipping)\/$/))) return { k:'legal', sec:m[1] };
+  if((m = path.match(/^\/art-direction\/([a-z0-9-]+)\/$/))){
+    const i = AD_PROJECTS.findIndex(x => x.slug === m[1]);
+    if(i >= 0) return { k:'project', i };
+  }
+  if((m = path.match(/^\/artworks\/([a-z0-9-]+)\/$/))){
+    const a = ARTWORKS.find(x => x.slug === m[1]);
+    if(a) return { k:'artwork', id:a.id };
+  }
+  return { k:'home', unknown:true };
+}
+
+// kept in step with the titles tools/build-pages.js writes into each stub
+function titleFor(p){
+  let m;
+  if(p === '/')               return HOME_TITLE;
+  if(p === '/art-direction/') return `Art Direction | ${SITE_NAME}`;
+  if(p === '/artworks/')      return `Original artworks | ${SITE_NAME}`;
+  if(p === '/commissions/')   return `Commissions | ${SITE_NAME}`;
+  if(p === '/about/')         return `About | ${SITE_NAME}`;
+  if(p === '/contact/')       return `Contact | ${SITE_NAME}`;
+  if((m = p.match(/^\/(terms|privacy|cookies|shipping)\/$/))) return `${LEGAL_TITLES[m[1]]} | ${SITE_NAME}`;
+  if((m = p.match(/^\/art-direction\/([a-z0-9-]+)\/$/))){
+    const x = AD_PROJECTS.find(q => q.slug === m[1]);
+    return x ? `${x.name}${x.suffix || ''} | Art Direction | ${SITE_NAME}` : HOME_TITLE;
+  }
+  if((m = p.match(/^\/artworks\/([a-z0-9-]+)\/$/))){
+    const x = ARTWORKS.find(q => q.slug === m[1]);
+    return x ? `${x.title} | Original artwork | ${SITE_NAME}` : HOME_TITLE;
+  }
+  return HOME_TITLE;
+}
+
+// Which of the three panels the visitor is on. A committed move counts from the
+// moment it starts (so a trip from Art Direction to Artworks never passes through
+// "home" on the way), a spring that is still settling keeps the last answer, and a
+// resting stage is read off where it actually stopped.
+function panelNow(){
+  let p;
+  if(glide)                                   p = glide.to;
+  else if(Math.abs(target - current) > 0.02)  p = lastPanel;
+  else {
+    const s = Math.max(0, Math.min(1, (current - 1.5) / 0.5)) - Math.max(0, Math.min(1, (-current - 1.5) / 0.5));
+    p = s > 0.5 ? 2 : s < -0.5 ? -2 : 0;
+  }
+  if(p !== 2) commissionsPinned = false;
+  return (lastPanel = p);
+}
+
+function routeKey(){
+  const isOpen = o => o.classList.contains('open');
+  const legalOv = document.getElementById('legal-overlay');
+  if(isOpen(pvOv) && routeSlug)                  return `/art-direction/${routeSlug}/`;
+  if(isOpen(detailOv) && routeArtworkId != null){
+    const a = ARTWORKS.find(x => x.id === routeArtworkId);
+    if(a) return `/artworks/${a.slug}/`;
+  }
+  if(isOpen(legalOv) && routeLegal)              return `/${routeLegal}/`;
+  if(isOpen(aboutOv))                            return '/about/';
+  if(isOpen(contactOv))                          return '/contact/';
+  const p = panelNow();
+  return (p === 2 && commissionsPinned) ? '/commissions/' : PANEL_PATH[p];
+}
+
+function writeRoute(path, replace){
+  const st = { ys:1, ov:isOverlayPath(path) };
+  try { history[replace ? 'replaceState' : 'pushState'](st, '', path + KEEP_QS); } catch(e){ /* sandboxed frame */ }
+  committedKey = path; pendingKey = null;
+  document.title = titleFor(path);
+}
+
+// put the stage on a panel with no travel, for when an overlay is about to cover it
+function placeStage(p){ glide = null; target = current = p; lastPanel = p; commissionsPinned = false; }
+
+function scrollToCommissions(instant){
+  const panel = document.getElementById('shop-panel'), block = document.getElementById('commission-shop');
+  if(!panel || !block) return;
+  const top = Math.max(0, block.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - 150);
+  pinnedTop = top; pinFreeAfter = performance.now() + 1400;     // ignore the scroll we are about to cause
+  panel.scrollTo({ top, behavior: instant ? 'auto' : 'smooth' });
+}
+document.getElementById('shop-panel').addEventListener('scroll', e => {
+  if(commissionsPinned && performance.now() > pinFreeAfter && Math.abs(e.target.scrollTop - pinnedTop) > 240)
+    commissionsPinned = false;
+}, { passive:true });
+
+function applyRoute(path, instant){
+  const r = parseRoute(path);
+  routing = true;
+  try {
+    const stageTo = p => { if(instant) placeStage(p); else { commissionsPinned = false; glideTo(p); } };
+    switch(r.k){
+      case 'home':        closeOverlays(); stageTo(0); break;
+      case 'panel':       closeOverlays(); stageTo(r.p); break;
+      case 'commissions': closeOverlays(); stageTo(2); commissionsPinned = true; scrollToCommissions(instant); break;
+      case 'project':     placeStage(-2); openProject(r.i); break;
+      case 'artwork':     placeStage(2);  openArtwork(r.id); break;
+      case 'legal':       openLegal(r.sec); break;
+      case 'about':       openOverlay(aboutOv, true); break;
+      case 'contact':     openOverlay(contactOv); break;
+    }
+    const key = routeKey();
+    document.title = titleFor(key);
+    committedKey = key; pendingKey = null;
+    if(r.unknown) writeRoute('/', true);
+  } finally { routing = false; }
+}
+
+// Closing with the X, the backdrop or Escape. If this page was opened from inside
+// the site, go back to where the visitor came from; if it was a cold link, stay
+// on the site and fall back to the gallery underneath it. closeOverlays() itself
+// stays DOM-only, because openOverlay() and the nav call it in the middle of a move.
+function userClose(){
+  const st = history.state;
+  const was = isOverlayPath(committedKey);
+  closeOverlays();
+  if(!ROUTER_ON || !was) return;
+  if(st && st.ys && st.ov){
+    routerHold = true;
+    setTimeout(() => { routerHold = false; }, 900);
+    history.back();
+  } else {
+    writeRoute(PANEL_PATH[panelNow()], true);
+  }
+}
+
+if(ROUTER_ON){
+  history.scrollRestoration = 'manual';
+
+  window.addEventListener('popstate', () => { routerHold = false; applyRoute(location.pathname, false); });
+
+  setInterval(() => {
+    if(routing || routerHold) return;
+    const k = routeKey();
+    if(k === committedKey){ pendingKey = null; return; }
+    const now = performance.now();
+    if(pendingKey !== k){ pendingKey = k; pendingAt = now; return; }
+    if(now - pendingAt < 160) return;
+    // moving between sibling views of one screen should not stack up history
+    const sibling = (isLegalPath(k) && isLegalPath(committedKey))
+                 || (['/artworks/', '/commissions/'].includes(k) && ['/artworks/', '/commissions/'].includes(committedKey));
+    writeRoute(k, sibling);
+  }, 80);
+
+  // cold start: a stub page hands over as /#/<route>, a direct hit uses the path
+  (function boot(){
+    const hm = location.hash.match(/^#(\/[a-z0-9\/-]*)$/);
+    const path = hm ? hm[1] : location.pathname;
+    applyRoute(path, true);
+    try { history.replaceState({ ys:1, ov:false }, '', committedKey + KEEP_QS); } catch(e){}
+  })();
+}
 </script>
 </body>
 </html>

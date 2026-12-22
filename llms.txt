@@ -2,26 +2,32 @@
 
 > Yuvi Stark (Yuvraj Argal) is an artist and art director based in Italy. The paintings are original, one of a kind works on paper in watercolour, ink and alcohol markers, signed, supplied framed and sold through the artist's own shop. The art direction covers brand identities, campaigns, AI-assisted asset libraries and investor pitch decks.
 
-The website is a single page with three horizontal sections: Art Direction on the left, the landing portrait in the centre, and Artworks (the shop) on the right. About and Contact open as overlays.
+The website has three horizontal sections: Art Direction on the left, the landing portrait in the centre, and Artworks (the shop) on the right. About and Contact open as overlays. Every project, painting and page has its own address, and all of them are listed in sitemap.xml.
 
 ## Paintings
 
-- [Artworks shop](https://yuvistark.com/): original paintings on paper, each one unique and signed, supplied framed, shipped worldwide from Italy. Prices are in euro.
-- [About](https://yuvistark.com/): the artist statement. "I paint what remains when people stop performing: the face beneath the face, the feeling beneath the gesture."
+- [Artworks shop](https://yuvistark.com/artworks/): original paintings on paper, each one unique and signed, supplied framed, shipped worldwide from Italy. Prices are in euro.
+- [About](https://yuvistark.com/about/): the artist statement. "I paint what remains when people stop performing: the face beneath the face, the feeling beneath the gesture."
 
 ## Art direction
 
-- [Art Direction case studies](https://yuvistark.com/): six projects.
-  - UrbanV S.p.A. (2026): brand identity evolution for an advanced air mobility company, with brand book, advertising, merchandising and social content.
-  - Luca Menti (2024): full brand system for a motivational speaker, including an AI-generated visual library, website, emails, workshops, books and workbooks.
-  - Lunar S.r.l.s. (2026): brand identity for a branding company, with a launch film, brand book, AI asset library and design toolkit.
-  - Sporting55 (2025): identity and art direction for a sports campus, with a separate direction for each sport, merchandise and large-format print.
-  - Blend, for Illy Caffè (2025): a TV series concept and investor pitch deck, built on a generated visual library.
-  - The Timeless Ride (2024): a documentary concept, pitch deck and website.
+- [Art Direction case studies](https://yuvistark.com/art-direction/): six projects.
+  - [UrbanV S.p.A. (2026)](https://yuvistark.com/art-direction/urbanv/): brand identity evolution for an advanced air mobility company, with brand book, advertising, merchandising and social content.
+  - [Luca Menti (2024)](https://yuvistark.com/art-direction/luca-menti/): full brand system for a motivational speaker, including an AI-generated visual library, website, emails, workshops, books and workbooks.
+  - [Lunar S.r.l.s. (2026)](https://yuvistark.com/art-direction/lunar/): brand identity for a branding company, with a launch film, brand book, AI asset library and design toolkit.
+  - [Sporting55 (2025)](https://yuvistark.com/art-direction/sporting55/): identity and art direction for a sports campus, with a separate direction for each sport, merchandise and large-format print.
+  - [Blend, for Illy Caffè (2025)](https://yuvistark.com/art-direction/illy-caffe/): a TV series concept and investor pitch deck, built on a generated visual library.
+  - [The Timeless Ride (2024)](https://yuvistark.com/art-direction/the-timeless-ride/): a documentary concept, pitch deck and website.
+
+## Commissions
+
+- [Commissions](https://yuvistark.com/commissions/): portraits (original, A4, from 100 €) and brand identity and art direction projects, by email.
 
 ## Contact
 
 - Email: hey@yuvistark.com
+- Instagram: https://www.instagram.com/yuvistark/
+- LinkedIn: https://www.linkedin.com/in/yuvrajargal/
 
 ## Rights
 
