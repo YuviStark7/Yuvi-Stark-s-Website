@@ -342,6 +342,23 @@
       transition:opacity 0.5s ease 0.2s, background 0.2s ease;
     }
     .page-overlay.open .ov-close { opacity:0.92; }
+    /* Share: the quiet twin of CLOSE, top left of every project and painting, so it
+       stays in reach for the whole read. Icon only on phones, where the header pill
+       leaves no room for a label. */
+    .ov-share { position:fixed; top:20px; left:24px; z-index:520; height:34px; padding:0 16px;
+      border:0; border-radius:100px; display:flex; align-items:center; gap:8px; cursor:pointer;
+      font:inherit; font-size:8.5px; letter-spacing:0.24em; opacity:0; outline:none;
+      background:rgba(255,255,255,0.86); color:#0a0a0a;
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      transition:opacity 0.5s ease 0.2s, background 0.2s ease; }
+    .page-overlay.open .ov-share { opacity:0.92; }
+    .ov-share:hover, .ov-share:focus-visible { opacity:1 !important; background:#fff; }
+    .ov-share svg { width:13px; height:13px; flex:none; }
+    @media (max-width:760px){
+      .ov-share { left:16px; width:34px; padding:0; justify-content:center; }
+      .ov-share span { display:none; }
+    }
+
     .ov-close:hover { opacity:1 !important; background:#fff; }
     .ov-close .x { font-size:13px; line-height:1; letter-spacing:0; }
     #about-overlay .ov-close { background:rgba(18,18,18,0.7); color:#fff; }
@@ -831,7 +848,7 @@
     .pv-brief > div:nth-child(1) p { opacity:0.5; }
     .pv-brief > div:nth-child(2) p { opacity:0.75; }
     .pv-brief > div:nth-child(3) p { opacity:1; font-weight:500; }
-    .pv-cta { align-self:flex-start; display:inline-flex; align-items:center; gap:18px;
+    .pv-cta { align-self:flex-end; display:inline-flex; align-items:center; gap:18px;
               background:none; border:0; padding:6px 0; cursor:pointer; outline:none;
               font-family:'Montserrat',sans-serif; font-size:10px; font-weight:500;
               letter-spacing:0.24em; color:#0a0a0a; opacity:0.55; transition:opacity 0.25s ease; }
@@ -867,7 +884,7 @@
       .pv-cap   { font-size:14px; }
     }
     @media (max-width:680px){
-      .pv-stage { padding:0 20px; }
+      .pv-stage { padding:86px 20px 20px; }   /* clear of the header pill, with room to breathe */
       .pv-head  { margin-bottom:16px; }
       .pv-foot  { margin-top:18px; gap:18px; }
       .pv-cap   { font-size:13.5px; line-height:1.58; }
@@ -1036,6 +1053,7 @@
 <div class="page-overlay" id="detail-overlay">
   <div class="ov-inner" id="detail-inner"></div>
   <div class="ov-close" data-close><span class="x">✕</span><span>CLOSE</span></div>
+  <button type="button" class="ov-share" data-share aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>SHARE</span></button>
 </div>
 
 <!-- Art Direction case study — a scroll deck, populated by openWork() -->
@@ -1054,6 +1072,7 @@
     </div>
   </div>
   <div class="ov-close" data-close><span class="x">✕</span><span>CLOSE</span></div>
+  <button type="button" class="ov-share" data-share aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>SHARE</span></button>
 </div>
 
 <!-- Legal pages -->
@@ -3110,7 +3129,7 @@ function pvSize(){
   return vh;
 }
 
-let pvSecs = [], pvShots = [], pvN = 1, pvIdx = 0;
+let pvSecs = [], pvShots = [], pvN = 1, pvIdx = 0, pvSlugs = [];
 let pvRaf = 0, pvSnapT = 0, pvTouching = false;
 
 const pvClamp = (v,a,b) => v < a ? a : v > b ? b : v;
@@ -3132,6 +3151,9 @@ function openWork(w){
       </div>`;
   let n = w.intro ? 1 : 0;
   const meta = w.intro ? [{ a:0, b:0, intro:true }] : [];
+  // each slide's address (#website): index i of this list is slide i of the track
+  pvSlugs = w.intro ? [null] : [];
+  w.sections.forEach(sec => sec.slides.forEach(s => pvSlugs.push(slugify(String(s.label).replace(/&amp;/g, '&')))));
   pvSecsEl.innerHTML = w.sections.map(sec => {
     const a = n; n += sec.slides.length;
     meta.push({ a, b:n-1 });
@@ -3744,7 +3766,50 @@ document.getElementById('shop-panel').addEventListener('scroll', e => {
     commissionsPinned = false;
 }, { passive:true });
 
-function applyRoute(path, instant){
+// ── Share ────────────────────────────────────────────────────────────────────
+// The link is the page's own clean address, never the visitor's utm or fbclid. In a
+// project it also names the slide being read (#website), so the recipient opens at
+// the same place. Phones get the system share sheet; desktops copy the link.
+function shareUrl(){
+  const key = routeKey();
+  const slide = pvOv.classList.contains('open') && pvSlugs[pvIdx];
+  return location.origin + key + (slide ? '#' + slide : '');
+}
+function legacyCopy(text){
+  try {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch(e){ return false; }
+}
+async function shareCurrent(){
+  const url = shareUrl();
+  if(COARSE && navigator.share){
+    try { await navigator.share({ title:document.title, url }); } catch(e){ /* closed without sharing */ }
+    return;
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch(e){ ok = legacyCopy(url); }
+  showToast(ok ? 'Link copied' : url);
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('[data-share]')) return;
+  e.preventDefault(); e.stopPropagation();
+  shareCurrent();
+});
+
+// A shared link to a slide: scroll the deck there once it is open
+function gotoSlide(slug){
+  const i = pvSlugs.indexOf(slug);
+  if(i < 1) return;
+  pvScroll.scrollTop = i * pvSize();
+  pvRender(); pvHydrate();
+}
+const slideFromHash = () => (location.hash.match(/^#([a-z0-9-]+)$/) || [])[1];
+const wantHash = () => (pvOv.classList.contains('open') && pvSlugs[pvIdx]) ? '#' + pvSlugs[pvIdx] : '';
+let hashPending = null, hashAt = 0;
+function applyRoute(path, instant, slide){
   const r = parseRoute(path);
   routing = true;
   try {
@@ -3753,7 +3818,7 @@ function applyRoute(path, instant){
       case 'home':        closeOverlays(); stageTo(0); break;
       case 'panel':       closeOverlays(); stageTo(r.p); break;
       case 'commissions': closeOverlays(); stageTo(2); commissionsPinned = true; scrollToCommissions(instant); break;
-      case 'project':     placeStage(-2); openProject(r.i); break;
+      case 'project':     placeStage(-2); openProject(r.i); if(slide) gotoSlide(slide); break;
       case 'artwork':     placeStage(2);  openArtwork(r.id); break;
       case 'legal':       openLegal(r.sec); break;
       case 'about':       openOverlay(aboutOv, true); break;
@@ -3798,13 +3863,24 @@ function userClose(){
 if(ROUTER_ON){
   history.scrollRestoration = 'manual';
 
-  window.addEventListener('popstate', () => { routerHold = false; applyRoute(location.pathname, false); });
+  window.addEventListener('popstate', () => { routerHold = false; applyRoute(location.pathname, false, slideFromHash()); });
 
   setInterval(() => {
     if(routing || routerHold) return;
     const k = routeKey();
-    if(k === committedKey){ pendingKey = null; return; }
     const now = performance.now();
+    if(k === committedKey){
+      pendingKey = null;
+      // reading a project: the address follows the slide, quietly (no new history entries)
+      const want = wantHash();
+      if(want === location.hash){ hashPending = null; return; }
+      if(hashPending !== want){ hashPending = want; hashAt = now; return; }
+      if(now - hashAt > 250){
+        try { history.replaceState(history.state, '', location.pathname + location.search + want); } catch(e){}
+        hashPending = null;
+      }
+      return;
+    }
     if(pendingKey !== k){ pendingKey = k; pendingAt = now; return; }
     if(now - pendingAt < 160) return;
     // moving between sibling views of one screen should not stack up history
@@ -3815,10 +3891,10 @@ if(ROUTER_ON){
 
   // cold start: a stub page hands over as /#/<route>, a direct hit uses the path
   (function boot(){
-    const hm = location.hash.match(/^#(\/[a-z0-9\/-]*)$/);
+    const hm = location.hash.match(/^#(\/[a-z0-9\/-]*)(?:~([a-z0-9-]+))?$/);
     const path = hm ? hm[1] : location.pathname;
-    applyRoute(path, true);
-    try { history.replaceState({ ys:1, ov:false }, '', committedKey + KEEP_QS); } catch(e){}
+    applyRoute(path, true, hm ? hm[2] : slideFromHash());
+    try { history.replaceState({ ys:1, ov:false }, '', committedKey + KEEP_QS + wantHash()); } catch(e){}
   })();
 }
 </script>

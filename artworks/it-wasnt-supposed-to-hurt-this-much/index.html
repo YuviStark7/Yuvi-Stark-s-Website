@@ -19,8 +19,10 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script>
-    // hand over to the site, carrying the query string (utm_*, fbclid) with it
-    location.replace('/' + location.search + '#/artworks/it-wasnt-supposed-to-hurt-this-much/');
+    // hand over to the site, carrying the query string (utm_*, fbclid) and, for a
+    // shared project link, the slide it points at (#website)
+    var h = location.hash.slice(1);
+    location.replace('/' + location.search + '#/artworks/it-wasnt-supposed-to-hurt-this-much/' + (/^[a-z0-9-]+$/.test(h) ? '~' + h : ''));
   </script>
   <style>
     html, body { height:100%; margin:0; background:#fff; }

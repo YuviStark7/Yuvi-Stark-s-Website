@@ -54,6 +54,8 @@ for (const [k, v] of Object.entries(legal))
 for (const p of AD_PROJECTS) {
   if (!p.slug) throw new Error(`project ${p.name} has no slug`);
   const w = AD_WORK[p.name], name = `${p.name}${p.suffix || ''}`, i = (w && w.intro) || {};
+  // slide addresses (#website) must be unique within a project, or a shared link would open the wrong one
+  if (w) { const seenSlides = new Set(); for (const s of w.sections.flatMap(x => x.slides)) { const k = slugify(plain(s.label)); if (seenSlides.has(k)) throw new Error(`${p.name}: two slides share the address #${k}`); seenSlides.add(k); } }
   add(`/art-direction/${p.slug}/`, `${name} | Art Direction | Yuvi Stark`,
       `${name}, ${p.year}. ${plain(p.role)}. ${i.brief || ''} ${i.result || ''}`.replace(/\s+/g, ' ').trim(),
       `${ORIGIN}/${p.dir}/thumb.jpg`, name);
@@ -89,8 +91,10 @@ ${MARK}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script>
-    // hand over to the site, carrying the query string (utm_*, fbclid) with it
-    location.replace('/' + location.search + '#${pg.route}');
+    // hand over to the site, carrying the query string (utm_*, fbclid) and, for a
+    // shared project link, the slide it points at (#website)
+    var h = location.hash.slice(1);
+    location.replace('/' + location.search + '#${pg.route}' + (/^[a-z0-9-]+$/.test(h) ? '~' + h : ''));
   </script>
   <style>
     html, body { height:100%; margin:0; background:#fff; }
