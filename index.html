@@ -3684,6 +3684,7 @@ function titleFor(p){
 // "home" on the way), a spring that is still settling keeps the last answer, and a
 // resting stage is read off where it actually stopped.
 function panelNow(){
+  if(touchG) return lastPanel;                 // finger down: the stage is being dragged, not settled
   let p;
   if(glide)                                   p = glide.to;
   else if(Math.abs(target - current) > 0.02)  p = lastPanel;
@@ -3710,8 +3711,19 @@ function routeKey(){
   return (p === 2 && commissionsPinned) ? '/commissions/' : PANEL_PATH[p];
 }
 
+const isViewerPath = p => /^\/(art-direction|artworks)\/[a-z0-9-]+\/$/.test(p);
 function writeRoute(path, replace){
-  const st = { ys:1, ov:isOverlayPath(path) };
+  // `under` = how many entries back the gallery beneath this page is, or 0 when
+  // there is none in this visit (a cold link). Closing a project or painting uses it
+  // to land on the gallery even after a chain of "you might also like".
+  const prev = history.state || {};
+  let under = 0;
+  if(isOverlayPath(path)){
+    if(replace)                        under = prev.under || 0;
+    else if(!isOverlayPath(committedKey)) under = 1;
+    else                               under = prev.under ? prev.under + 1 : 0;
+  }
+  const st = { ys:1, ov:isOverlayPath(path), under };
   try { history[replace ? 'replaceState' : 'pushState'](st, '', path + KEEP_QS); } catch(e){ /* sandboxed frame */ }
   committedKey = path; pendingKey = null;
   document.title = titleFor(path);
@@ -3759,17 +3771,28 @@ function applyRoute(path, instant){
 // on the site and fall back to the gallery underneath it. closeOverlays() itself
 // stays DOM-only, because openOverlay() and the nav call it in the middle of a move.
 function userClose(){
+  // One click can reach here twice (the X, then the page's backdrop handler). A
+  // second history move before popstate lands would walk the visitor out of the site.
+  if(routerHold) return;
   const st = history.state;
   const was = isOverlayPath(committedKey);
   closeOverlays();
   if(!ROUTER_ON || !was) return;
   if(st && st.ys && st.ov){
-    routerHold = true;
-    setTimeout(() => { routerHold = false; }, 900);
-    history.back();
-  } else {
-    writeRoute(PANEL_PATH[panelNow()], true);
+    // A project or painting closes to the gallery beneath it, however many
+    // "you might also like" hops it took to get here. About, Contact and the legal
+    // pages return to whatever the visitor was looking at. With no gallery entry
+    // beneath (a cold link), fall back to replacing the entry.
+    const viewer = isViewerPath(committedKey);
+    const steps  = viewer ? (st.under || 0) : 1;
+    if(steps > 0){
+      routerHold = true;
+      setTimeout(() => { routerHold = false; }, 900);
+      history.go(-steps);
+      return;
+    }
   }
+  writeRoute(PANEL_PATH[panelNow()], true);
 }
 
 if(ROUTER_ON){
