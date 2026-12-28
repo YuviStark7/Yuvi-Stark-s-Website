@@ -17,11 +17,14 @@
 // What it records: marketingState SUBSCRIBED, opt-in level SINGLE_OPT_IN and the
 // time of consent, tagged "newsletter" and "website". An address that already
 // belongs to a customer (a past buyer, say) is switched on rather than rejected.
+// The Dear Whoever page also sends { list: 'dear-whoever' }: those customers are
+// tagged "dear-whoever" too, so the waiting list can be written to on its own.
 // Email addresses are never logged.
 
 const SHOP            = '1erwh1-5t.myshopify.com';
 const API_VERSION     = '2026-01';
 const ALLOWED_ORIGINS = ['https://yuvistark.com', 'https://www.yuvistark.com'];
+const LISTS           = ['dear-whoever'];      // tags a page may ask for, nothing else is accepted
 const EMAIL           = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Client credentials tokens last 24 hours. Keep one per isolate and renew it a
@@ -85,6 +88,10 @@ const SUBSCRIBE = `mutation Subscribe($input: CustomerEmailMarketingConsentUpdat
   customerEmailMarketingConsentUpdate(input: $input) { userErrors { field message } }
 }`;
 
+const TAG = `mutation Tag($id: ID!, $tags: [String!]!) {
+  tagsAdd(id: $id, tags: $tags) { userErrors { field message } }
+}`;
+
 const fieldOf = e => Array.isArray(e.field) ? e.field.join('.') : String(e.field || '');
 
 export default {
@@ -108,6 +115,7 @@ export default {
     let data;
     try { data = await request.json(); } catch(e){ return reply(400, { ok: false, error: 'bad_request' }); }
     const email = String((data && data.email) || '').trim().toLowerCase();
+    const list  = LISTS.includes(data && data.list) ? data.list : null;
     if(!data || data.consent !== true)              return reply(400, { ok: false, error: 'no_consent' });
     if(email.length > 254 || !EMAIL.test(email))    return reply(400, { ok: false, error: 'invalid_email' });
 
@@ -127,10 +135,14 @@ export default {
           const errs = r.customerEmailMarketingConsentUpdate.userErrors;
           if(errs.length) throw new Error(`consent update: ${JSON.stringify(errs.map(e => e.message))}`);
         }
+        if(list){
+          const t = await admin(env, TAG, { id: found.id, tags: [list] });
+          if(t.tagsAdd.userErrors.length) throw new Error(`tag: ${JSON.stringify(t.tagsAdd.userErrors.map(e => e.message))}`);
+        }
         return reply(200, { ok: true });
       }
 
-      const r = await admin(env, CREATE, { input: { email, emailMarketingConsent: consent, tags: ['newsletter', 'website'] } });
+      const r = await admin(env, CREATE, { input: { email, emailMarketingConsent: consent, tags: [list || 'newsletter', 'website'] } });
       const errs = r.customerCreate.userErrors;
       if(errs.length){
         // two submits racing each other: the first one already created it

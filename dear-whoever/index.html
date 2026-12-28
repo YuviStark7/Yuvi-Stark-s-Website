@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dear Whoever | Yuvi Stark</title>
+  <meta name="description" content="A mail club by Yuvi Stark. Once a month: a print of something new, a letter signed by hand, stickers, and some months a stolen flower. €9.99 a month, to your door." />
+  <meta name="author" content="Yuvi Stark" />
+  <meta name="theme-color" content="#1537d1" />
+  <link rel="canonical" href="https://yuvistark.com/dear-whoever/" />
+  <meta name="tdm-reservation" content="1" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yuvi Stark" />
+  <meta property="og:title" content="Dear Whoever" />
+  <meta property="og:description" content="Once a month I post a print, a hand-signed letter and some stickers to people I've never met. €9.99 a month, to your door." />
+  <meta property="og:url" content="https://yuvistark.com/dear-whoever/" />
+  <meta property="og:image" content="https://yuvistark.com/dear-whoever/a/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="An envelope with painted airmail stripes, addressed by hand: Dear Whoever" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="../fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="a/stamp.webp" as="image" type="image/webp" />
+  <script>
+    // Scroll choreography is for people whose device has not asked for calm. Without
+    // this class (or without JavaScript) the page is a plain, complete, static letter.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('live');
+  </script>
+  <style>
+    /* Fonts are self-hosted, like the rest of the site (SIL OFL, licences in /fonts). */
+    @font-face { font-family:'Familjen'; src:url(../fonts/familjen-grotesk-latin.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+    @font-face { font-family:'Brush'; src:url(../fonts/zhi-mang-xing-latin.woff2) format('woff2'); font-display:swap; }
+    /* the brush has no accents, so José and Zoë borrow theirs from a hand with the same weight */
+    @font-face { font-family:'Brush'; src:url(../fonts/covered-by-your-grace-latin.woff2) format('woff2'); font-display:swap; unicode-range:U+00A1-00FF,U+0131,U+0152-0153; }
+    @font-face { font-family:'Hand'; src:url(../fonts/dear-whoever-hand.woff2) format('woff2'); font-display:swap; }
+
+    :root {
+      --ink:#0a0a0a;            /* his marker */
+      --kraft:#f1e2db;          /* the paper the originals are painted on */
+      --sheet:#fcfaf7;          /* the paper the letter is written on */
+      --blue:#1537d1;           /* ultramarine */
+      --pale:#cfd8ff;           /* ultramarine, let down with water */
+      --marker:#ff6b3d;         /* the orange behind the scarf */
+      --bar:92px;               /* room kept free for the button at the bottom */
+      --W:calc(100vw - 20px); --H:calc(100svh - 110px); --F:calc(var(--W)*.62);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { background:var(--blue); -webkit-text-size-adjust:100%; }
+    body { font:400 17px/1.45 'Familjen', 'Helvetica Neue', Arial, sans-serif; color:var(--kraft);
+      background:var(--blue) url(a/ground.webp) 0 0 / 640px; overflow-x:hidden; overflow-x:clip; -webkit-font-smoothing:antialiased; }
+    img { display:block; max-width:100%; }
+    a { color:inherit; }
+    button, input { font:inherit; color:inherit; }
+    .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .brush { font-family:'Brush', 'Marker Felt', cursive; font-weight:400; line-height:.86; letter-spacing:-.005em; }
+    .hand { font-family:'Hand', 'Bradley Hand', cursive; -webkit-text-stroke:.35px currentColor; }
+    .paper { background:var(--kraft) url(a/grain.webp) 0 0 / 300px; color:var(--ink); }
+    :focus-visible { outline:3px solid var(--marker); outline-offset:3px; }
+
+    main { overflow-x:clip; }
+
+    /* ── The envelope, front ─────────────────────────────────────────────── */
+    .open { position:relative; overflow-x:clip; }
+    .stage { position:relative; height:100svh; min-height:480px; perspective:1500px; }
+    .env { position:absolute; left:50%; top:10px; width:var(--W); height:var(--H); margin-left:calc(var(--W)/-2); }
+    .face { position:absolute; inset:0; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+    .front { border-radius:3px; box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 22px 50px -12px rgba(3,10,60,.6), 0 3px 8px rgba(3,10,60,.3);
+      padding:calc(var(--e) + 14px) calc(var(--e) + 16px) calc(var(--e) + 14px); --e:14px;
+      display:flex; flex-direction:column; cursor:pointer; }
+    .front::before, .front::after { content:''; position:absolute; inset:0; pointer-events:none; border-radius:3px; }
+    .front::before { background:url(a/edge-h.webp) 0 0 / auto var(--e) repeat-x, url(a/edge-h.webp) 0 100% / auto var(--e) repeat-x; }
+    .front::after { background:url(a/edge-v.webp) 0 0 / var(--e) auto repeat-y, url(a/edge-v.webp) 100% 0 / var(--e) auto repeat-y;
+      top:var(--e); bottom:var(--e); }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; }
+    .from { font-size:17px; line-height:1.5; }
+    .franking { position:relative; flex:none; margin:-2px -2px 0 auto; transform:rotate(2.5deg); }
+    .stamp { --r:3.2px; width:92px; padding:8px 8px 7px; background:#fffdfa; color:var(--ink);
+      -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat,
+                   radial-gradient(circle at center, #0000 calc(var(--r) - .4px), #000 var(--r)) calc(var(--r)*-1.5) calc(var(--r)*-1.5)/calc(var(--r)*3) calc(var(--r)*3) round;
+              mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat,
+                   radial-gradient(circle at center, #0000 calc(var(--r) - .4px), #000 var(--r)) calc(var(--r)*-1.5) calc(var(--r)*-1.5)/calc(var(--r)*3) calc(var(--r)*3) round; }
+    .stamp img { width:100%; height:auto; aspect-ratio:420/455; object-fit:cover; }
+    .stamp b { display:flex; gap:.25em; white-space:nowrap; justify-content:space-between; align-items:baseline; font-weight:700; font-size:15px; line-height:1; margin-top:6px; letter-spacing:-.02em; }
+    .stamp b span { font-weight:500; font-size:9.5px; letter-spacing:0; }
+    .franked { filter:drop-shadow(0 1px 1.5px rgba(40,20,10,.35)); }
+    .postmark { position:absolute; width:170px; right:56px; top:-4px; color:#17171d; opacity:.82; transform:rotate(-9deg); pointer-events:none; }
+    .hello { flex:1 1 0; min-height:0; width:100%; margin:6px 0 4px; transform:rotate(-4deg); overflow:visible; }
+    .hello .nib path { fill:none; stroke:#fff; stroke-width:150; stroke-linecap:round; stroke-linejoin:round; }
+    .pitch { font-size:18.5px; line-height:1.34; font-weight:500; letter-spacing:-.012em; max-width:21em; text-wrap:pretty; }
+    .pitch strong { font-weight:700; }
+    .turn { appearance:none; background:none; border:0; cursor:pointer; align-self:flex-end; color:var(--blue); font-size:18px; line-height:1; margin:8px 0 -2px;
+      display:flex; align-items:center; gap:8px; padding:6px 0 6px 12px; }
+    .turn svg { width:22px; height:26px; }
+
+    /* ── The envelope, back ──────────────────────────────────────────────── */
+    .back { transform:rotateY(180deg); color:var(--ink); }
+    .inside, .pocket, .flap-out, .flap-in, .letter { position:absolute; left:0; }
+    .inside { inset:0; border-radius:3px; overflow:hidden; box-shadow:0 24px 50px -12px rgba(3,10,60,.6); }
+    .lined { position:absolute; background:url(a/liner.webp) no-repeat; background-size:calc(var(--F)*4.02) auto; }
+    .inside .lined { inset:0; background-position:calc(var(--W)/2 - var(--F)*2.13) calc(var(--F)*-1.753); }
+    .inside::after { content:''; position:absolute; inset:0; background:linear-gradient(rgba(60,12,0,.34), rgba(60,12,0,0) 34%); }
+    .flap-in { bottom:100%; width:100%; height:var(--F); transform-origin:50% 100%; visibility:hidden;
+      clip-path:polygon(0 100%,24.6% 14%,26.4% 8.6%,29% 4.2%,32.4% 1.2%,36.5% 0,63.5% 0,67.6% 1.2%,71% 4.2%,73.6% 8.6%,75.4% 14%,100% 100%); }
+    .flap-in .lined { inset:0; background-position:calc(var(--W)/2 - var(--F)*2.13) calc(var(--F)*-.753);
+      clip-path:polygon(3.4% 100%,26.4% 15.6%,28.2% 10.6%,30.6% 6.8%,33.4% 4.4%,37% 3.4%,63% 3.4%,66.6% 4.4%,69.4% 6.8%,71.8% 10.6%,73.6% 15.6%,96.6% 100%); }
+    .flap-in::after { content:''; position:absolute; inset:auto 0 0; height:22%; background:linear-gradient(rgba(60,12,0,0), rgba(60,12,0,.3)); }
+    .flap-out { top:0; width:100%; height:var(--F); transform-origin:50% 0; z-index:5; }
+    .flap-out .skin { position:absolute; inset:0;
+      clip-path:polygon(0 0,24.6% 86%,26.4% 91.4%,29% 95.8%,32.4% 98.8%,36.5% 100%,63.5% 100%,67.6% 98.8%,71% 95.8%,73.6% 91.4%,75.4% 86%,100% 0); }
+    .flap-out .skin::after { content:''; position:absolute; inset:0; background:linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,0) 40%, rgba(90,50,30,.1)); }
+    .flap-out svg.cast { position:absolute; inset:0; width:100%; height:calc(100% + 14px); overflow:visible; }
+    .seal { position:absolute; left:50%; bottom:-24px; width:78px; height:78px; margin-left:-39px; border-radius:50%; background:var(--marker);
+      display:grid; place-items:center; box-shadow:0 1px 2px rgba(40,10,0,.4), 0 0 0 1px rgba(255,255,255,.12) inset; transform:rotate(-8deg); }
+    .seal img { width:34px; height:auto; }
+    .pocket { inset:0; z-index:3; border-radius:3px; pointer-events:none; }
+    .pocket .skin { position:absolute; inset:0; overflow:hidden; border-radius:3px;
+      clip-path:polygon(0 0,34% var(--n),38% calc(var(--n) + 1.6%),43% calc(var(--n) + 2.6%),50% calc(var(--n) + 3%),57% calc(var(--n) + 2.6%),62% calc(var(--n) + 1.6%),66% var(--n),100% 0,100% 100%,0 100%); --n:calc(var(--F)*.5); }
+    .pocket svg { position:absolute; inset:0; width:100%; height:100%; }
+    .undelivered { position:absolute; left:0; right:0; bottom:16%; text-align:center; font-size:20px; line-height:1.45; transform:rotate(-2deg); color:var(--blue); }
+
+    .back.gone > :not(.letter) { visibility:hidden !important; }
+
+    /* ── The letter ──────────────────────────────────────────────────────── */
+    .letter, .page { --pad:clamp(26px, 7.2vw, 76px); background:var(--sheet) url(a/grain.webp) 0 0 / 300px; color:#17171f; }
+    .letter { z-index:2; top:0; padding:clamp(34px,7svh,64px) var(--pad) 0; transform-origin:0 0; }
+    .live .letter { width:var(--sheetW); height:calc(100svh + 130px); visibility:hidden; box-shadow:0 0 30px rgba(3,10,60,.25); }
+    .letter p, .page p { font-size:clamp(22px, 5.9vw, 27px); line-height:1.62; margin-bottom:1.05em; }
+    .letter .greet { font-size:clamp(33px, 9vw, 42px); line-height:1.2; margin-bottom:.8em; }
+    .page { position:relative; z-index:2; width:min(100%, 720px); margin:0 auto; padding:8px var(--pad) 74px; box-shadow:0 34px 40px -20px rgba(3,10,60,.45); }
+    .page .crease { position:absolute; left:0; right:0; height:46px; pointer-events:none;
+      background:linear-gradient(rgba(70,45,35,0), rgba(70,45,35,.075) 49%, rgba(255,255,255,.95) 51%, rgba(70,45,35,.03) 56%, rgba(70,45,35,0)); }
+    .page .big { font-size:clamp(33px, 9vw, 44px); line-height:1.25; margin:0; text-wrap:balance; }
+    .page.last { width:min(calc(100% - 20px), 620px); padding-top:48px; padding-bottom:44px; transform:rotate(-.7deg); }
+    .page.last .signature { width:128px; height:auto; margin:2px 0 22px 34px; }
+
+    /* ── What falls out ──────────────────────────────────────────────────── */
+    .falls { position:relative; overflow:clip; }
+    .live .falls { height:470svh; }
+    .table { position:relative; padding:60px 20px; }
+    .live .table { position:sticky; top:0; height:100svh; min-height:480px; padding:0; }
+    .cap { margin-bottom:34px; }
+    .cap h2 { font-size:clamp(58px, 17vw, 74px); color:#fff; }
+    .cap p { margin-top:20px; font-size:18.5px; line-height:1.36; font-weight:500; letter-spacing:-.01em; max-width:21em; text-wrap:pretty; }
+    .live .cap { position:absolute; left:20px; right:20px; top:max(26px, 4.4svh); margin:0; opacity:0; visibility:hidden; }
+    .pile { position:relative; height:440px; }
+    .live .pile { position:absolute; left:50%; top:calc(196px + (100svh - 196px - var(--bar))/2); width:0; height:0; }
+    .thing { position:absolute; left:50%; top:50%; margin:calc(var(--h)*var(--u)/-2) 0 0 calc(var(--w)*var(--u)/-2);
+      width:calc(var(--w)*var(--u)); height:calc(var(--h)*var(--u)); cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .live .thing { left:0; top:0; will-change:transform; }
+    .thing:active { cursor:grabbing; }
+    .thing img { width:100%; height:100%; pointer-events:none; }
+    .thing > .lift { width:100%; height:100%; transition:transform .22s cubic-bezier(.2,.8,.3,1); }
+    .thing.held > .lift { transform:scale(1.07) rotate(-2deg); }
+    .flat { box-shadow:0 1px 2px rgba(3,10,60,.4), 0 16px 30px -8px rgba(3,10,60,.6); }
+    .t-print .lift { background:#fffdfa; padding:calc(11*var(--u)); }
+    .t-print img { object-fit:cover; }
+    .t-letter .lift { background:linear-gradient(rgba(70,45,35,0) 29%, rgba(70,45,35,.13) 33.1%, rgba(255,255,255,.9) 33.5%, rgba(70,45,35,0) 37%, rgba(70,45,35,0) 62%, rgba(70,45,35,.13) 66.3%, rgba(255,255,255,.9) 66.7%, rgba(70,45,35,0) 70%), var(--sheet) url(a/grain.webp) 0 0 / 300px;
+      color:#17171f; padding:calc(21*var(--u)) calc(20*var(--u)); font-size:calc(14.6*var(--u)); line-height:1.6; }
+    .t-letter img { width:27%; height:auto; margin:2% 0 0 52%; }
+    .t-sticker { touch-action:none; }
+    .t-sticker img, .t-sticker svg { filter:drop-shadow(0 1px 1px rgba(3,10,60,.5)) drop-shadow(0 7px 9px rgba(3,10,60,.35)); }
+    .t-sticker svg { width:100%; height:100%; display:block; overflow:visible; }
+    .t-flower img { filter:drop-shadow(0 2px 2px rgba(3,10,60,.45)) drop-shadow(0 12px 12px rgba(3,10,60,.28)); }
+    .t-flower { pointer-events:none; }
+
+    /* ── Your name on it ─────────────────────────────────────────────────── */
+    .you { position:relative; padding:104px 10px 0; max-width:660px; margin:0 auto; }
+    .you h2 { font-size:clamp(58px, 17vw, 92px); color:#fff; padding:0 10px; }
+    .you .lead { text-wrap:pretty; padding:0 10px; margin:22px 0 28px; font-size:18.5px; font-weight:500; line-height:1.36; max-width:23em; letter-spacing:-.01em; }
+    .yours { position:relative; cursor:text; display:block; aspect-ratio:1.46; }
+    .yours .front-in { position:absolute; inset:0; padding:30px 28px; }
+    .yours .front { position:absolute; inset:0; cursor:text; display:block; }
+    .yours .franking { position:absolute; right:24px; top:23px; }
+    .yours .stamp { width:80px; } .yours .stamp b { font-size:12.5px; } .yours .stamp b span { font-size:7.6px; }
+    .yours .postmark { width:150px; right:46px; top:-6px; }
+    .yours .dear { position:absolute; left:30px; top:24%; width:24%; }
+    .yours .postmark { opacity:0; transform:scale(1.9) rotate(-20deg); }
+    .yours.posted .postmark { opacity:.82; transform:rotate(-9deg); transition:transform .16s cubic-bezier(.3,0,.9,.6), opacity .05s; }
+    .struck { position:absolute; left:35.5%; top:28%; font-size:clamp(30px, 9vw, 60px); opacity:0; }
+    .struck svg { position:absolute; left:-6%; top:12%; width:112%; height:80%; overflow:visible; }
+    .struck path { fill:none; stroke:var(--ink); stroke-width:5; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; }
+    .named .struck { opacity:1; }
+    .named .struck path { stroke-dashoffset:0; transition:stroke-dashoffset .5s cubic-bezier(.5,0,.3,1) .05s; }
+    .yours input { position:absolute; left:24px; right:20px; bottom:13%; width:calc(100% - 44px); height:41%; background:none; border:0; outline:0; padding:0 0 0 4px;
+      font-size:var(--fs, 88px); color:var(--ink); caret-color:var(--blue); border-radius:0; }
+    .yours input::placeholder { color:var(--ink); opacity:1; }
+    .yours .rule { position:absolute; left:30px; right:30px; bottom:15%; height:3px; background:repeating-linear-gradient(90deg, var(--blue) 0 9px, transparent 9px 15px); opacity:.75; }
+    .yours:focus-within .rule { opacity:1; }
+    .yours .front:focus-within { box-shadow:0 0 0 3px var(--marker), 0 22px 50px -12px rgba(3,10,60,.6); }
+    .price { display:flex; align-items:flex-end; gap:14px; margin:38px 10px 14px; color:#fff; }
+    .price .brush { font-size:clamp(92px, 29vw, 150px); line-height:.72; }
+    .price span:last-child { font-size:20px; font-weight:600; line-height:1.1; padding-bottom:2px; }
+    .you ul { list-style:none; margin:0 10px 26px; font-size:18.5px; line-height:1.42; font-weight:500; letter-spacing:-.01em; }
+    .you li { text-wrap:balance; }
+    .you li + li { margin-top:2px; }
+    .soon { text-wrap:balance; margin:14px 10px 0; font-size:16px; color:var(--pale); max-width:32em; }
+
+    /* ── The one button ──────────────────────────────────────────────────── */
+    .cta { --r:4px; position:relative; overflow:hidden; display:flex; width:100%; height:68px; padding:0 24px; align-items:center; justify-content:space-between; gap:12px; border:0; cursor:pointer;
+      background:var(--marker); color:var(--ink); font-size:21px; font-weight:700; letter-spacing:-.02em; text-align:left; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+      -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat,
+                   radial-gradient(circle at center, #0000 calc(var(--r) - .5px), #000 var(--r)) calc(var(--r)*-1.5) calc(var(--r)*-1.5)/calc(var(--r)*3) calc(var(--r)*3) round;
+              mask:linear-gradient(#000 0 0) center/calc(100% - 2*var(--r)) calc(100% - 2*var(--r)) no-repeat,
+                   radial-gradient(circle at center, #0000 calc(var(--r) - .5px), #000 var(--r)) calc(var(--r)*-1.5) calc(var(--r)*-1.5)/calc(var(--r)*3) calc(var(--r)*3) round; }
+    .cta small { font-size:17px; font-weight:600; letter-spacing:-.01em; }
+    .cta:active { filter:brightness(.94); }
+    .cta[disabled] { cursor:default; }
+    .cta svg { position:absolute; width:190px; right:-6px; top:-16px; color:#130f12; opacity:0; transform:scale(1.7) rotate(-14deg); pointer-events:none; }
+    .cta.hit svg { opacity:.85; transform:rotate(-8deg); transition:transform .13s cubic-bezier(.3,0,.9,.6), opacity .05s; }
+    .wrap { position:relative; filter:drop-shadow(0 8px 16px rgba(3,10,60,.42)); }
+    .wrap:focus-within:has(:focus-visible) { outline:3px solid #fff; outline-offset:2px; }
+    .bar { position:fixed; z-index:20; left:50%; bottom:0; width:min(100%, 460px); transform:translateX(-50%); padding:0 10px max(12px, env(safe-area-inset-bottom)); transition:transform .35s cubic-bezier(.4,0,.2,1), visibility 0s; }
+    .bar.away { transform:translate(-50%, 130%); visibility:hidden; transition:transform .35s cubic-bezier(.4,0,.2,1), visibility 0s .35s; }
+
+    footer { padding:74px 20px calc(34px + env(safe-area-inset-bottom)); max-width:660px; margin:0 auto; font-size:15px; color:var(--pale); display:flex; flex-wrap:wrap; gap:8px 20px; }
+    footer a, footer button { color:inherit; text-decoration:none; background:none; border:0; cursor:pointer; padding:7px 0; }
+    footer a:hover, footer button:hover { text-decoration:underline; text-underline-offset:3px; }
+    footer .home { width:100%; color:#fff; font-weight:600; }
+
+    /* ── Save my place (until Shopify has the subscription) ───────────────── */
+    dialog { position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%, 520px); max-width:none; border:0; padding:34px 24px max(22px, env(safe-area-inset-bottom)); overflow:hidden; }
+    dialog::backdrop { background:rgba(6,14,70,.62); }
+    dialog[open] { animation:rise .42s cubic-bezier(.2,.9,.25,1); }
+    @keyframes rise { from { transform:translateY(100%); } }
+    dialog::before { content:''; position:absolute; left:0; right:0; top:0; height:13px; background:url(a/edge-h.webp) 0 0 / auto 13px repeat-x; }
+    dialog h2 { font-size:58px; margin:4px 44px 22px 0; }
+    dialog p { font-size:18px; line-height:1.38; font-weight:500; margin-bottom:18px; max-width:25em; letter-spacing:-.01em; }
+    dialog label { display:block; font-weight:600; margin-bottom:4px; }
+    dialog input[type=email] { width:100%; height:58px; font-size:21px; font-weight:500; background:#fffdfa; border:2px solid var(--ink); border-radius:0; padding:0 14px; margin-bottom:12px; -webkit-appearance:none; }
+    dialog input[type=email]::placeholder { color:#756b67; }
+    dialog .fine { font-size:14.5px; line-height:1.42; font-weight:400; margin:14px 0 0; letter-spacing:0; max-width:none; }
+    dialog .err { color:#a81c00; font-weight:600; margin:0 0 12px; font-size:16.5px; }
+    dialog .err:empty { display:none; }
+    dialog .x { position:absolute; right:10px; top:22px; width:48px; height:48px; border:0; background:none; cursor:pointer; }
+    dialog .x svg { width:22px; height:22px; display:block; margin:auto; }
+    .hp { position:absolute; left:-999em; }
+
+    /* Meta's pixel, same rules and same stored answer as the main site */
+    .slip { position:fixed; z-index:19; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); width:min(calc(100% - 28px), 420px); transform:translate(-50%, 30px) rotate(-.6deg); opacity:0; padding:14px 16px;
+      transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.3,1); box-shadow:0 10px 30px rgba(3,10,60,.5); font-size:14.5px; line-height:1.4; }
+    .slip.show { opacity:1; transform:translate(-50%, 0) rotate(-.6deg); }
+    .slip div { display:flex; gap:8px; margin-top:10px; align-items:center; }
+    .slip button { flex:1; height:44px; border:2px solid var(--ink); background:none; font-weight:600; cursor:pointer; }
+    .slip a { flex:none; padding:10px 4px; }
+
+    /* ── Motion that plays once, when the envelope lands ──────────────────── */
+    @media (prefers-reduced-motion: no-preference) {
+      .front .nib path { stroke-dasharray:1 2; stroke-dashoffset:1.02; animation:write calc(var(--d)*.78) linear calc(.15s + var(--t)*.78) forwards; }
+      .open .front .postmark { animation:thump .17s cubic-bezier(.3,0,.9,.6) 2.32s backwards; }
+    }
+    @keyframes write { to { stroke-dashoffset:0; } }
+    @keyframes thump { from { opacity:0; transform:scale(1.9) rotate(-20deg); } }
+
+    .live .open { height:360svh; }
+    .live .stage { position:sticky; top:0; }
+    .live .env { transform-style:preserve-3d; -webkit-transform-style:preserve-3d; will-change:transform; }
+
+    /* Calm version: no pinning, no 3D. The envelope, then the letter, then the contents. */
+    html:not(.live) .stage { height:auto; min-height:0; padding-top:10px; perspective:none; }
+    html:not(.live) .env { position:relative; top:0; height:auto; }
+    html:not(.live) .env > .front { position:relative; height:var(--H); min-height:470px; }
+    html:not(.live) .back { position:relative; transform:none; margin-top:40px; -webkit-backface-visibility:visible; backface-visibility:visible; }
+    html:not(.live) :is(.inside, .flap-in, .flap-out, .pocket, .turn) { display:none; }
+    html:not(.live) .letter { position:relative; padding-bottom:1px; width:min(100vw, 720px); left:50%; transform:translateX(-50%); }
+
+    /* ── Wide screens: the envelope lies on its side ─────────────────────── */
+    @media (min-aspect-ratio: 9/10) {
+      :root { --H:min(calc(100svh - 132px), 52vw, 760px); --W:calc(var(--H)*1.6); --F:calc(var(--H)*.6); }
+      body { background-size:1100px; }
+      .env { top:24px; }
+      .open .front { --e:20px; padding:calc(var(--e) + 20px) calc(var(--e) + 30px) calc(var(--e) + 22px); }
+      .open .from { font-size:20px; }
+      .open .top { position:absolute; left:calc(var(--e) + 30px); right:calc(var(--e) + 26px); top:calc(var(--e) + 22px); }
+      .open .stamp { width:calc(var(--H)*.225); padding:10px 10px 9px; }
+      .open .stamp b { font-size:21px; } .open .stamp b span { font-size:13px; }
+      .open .postmark { width:calc(var(--H)*.42); right:calc(var(--H)*.145); top:calc(var(--H)*-.012); }
+      .hello { flex:none; height:66%; width:auto; max-width:78%; align-self:flex-start; margin:auto 0 0 4%; }
+      .open .pitch { font-size:clamp(17px, calc(var(--H)*.036), 21px); max-width:29em; }
+      .turn { position:absolute; right:calc(var(--e) + 28px); bottom:calc(var(--e) + 18px); font-size:21px; }
+      .undelivered { font-size:26px; bottom:14%; }
+      .seal { width:100px; height:100px; margin-left:-50px; bottom:-34px; } .seal img { width:44px; }
+      .live .cap { left:max(5vw, calc(50vw - 620px)); right:auto; width:min(42vw, 600px); top:50%; margin-top:-120px; }
+      .cap h2 { font-size:clamp(54px, 6.4vw, 104px); white-space:nowrap; }
+      .cap p { font-size:21px; margin-top:28px; }
+      .live .pile { left:67%; top:calc(50% - 26px); }
+      .you { padding-top:150px; } .you .lead, .you ul, .cap p { font-size:21px; }
+      .yours .franking { right:36px; top:36px; } .yours .stamp { width:116px; } .yours .stamp b { font-size:18px; } .yours .stamp b span { font-size:11.5px; } .yours .postmark { width:210px; right:72px; top:2px; }
+      .yours .front { --e:18px; }
+      .yours .dear { left:42px; } .yours input { left:36px; } .yours .rule { left:42px; right:42px; }
+      .cta { height:74px; }
+    }
+    @media (min-aspect-ratio: 9/10) and (max-height:520px) { .turn, .open .from, .open .postmark, .open .stamp b span { display:none; } .open .stamp { padding:5px 5px 4px; } .open .stamp b { font-size:13px; margin-top:4px; justify-content:center; } }
+    /* a tablet held upright is just a bigger envelope */
+    @media (min-width:600px) and (max-aspect-ratio: 9/10) {
+      .open .front { --e:22px; } .open .from { font-size:27px; } .open .stamp { width:158px; padding:12px 12px 11px; } .open .stamp b { font-size:24px; } .open .stamp b span { font-size:15px; }
+      .open .postmark { width:290px; right:96px; top:0; } .open .pitch { font-size:28px; } .turn { font-size:27px; } .cap h2 { font-size:104px; } .cap p { font-size:24px; margin-top:28px; } .live .cap { left:36px; top:48px; } .live .pile { top:56svh; }
+      .undelivered { font-size:30px; } .yours .stamp { width:116px; } .yours .stamp b { font-size:18px; } .yours .stamp b span { font-size:11.5px; } .yours .postmark { width:210px; right:72px; }
+    }
+    @media (max-aspect-ratio: 9/10) and (max-height:610px) {
+      .pitch { font-size:16.5px; } .stamp { width:78px; } .stamp b { font-size:13px; } .stamp b span { font-size:8px; } .postmark { width:148px; right:50px; top:-8px; } .turn { margin-top:2px; }
+    }
+    /* phones from before small viewport units */
+    @supports not (height:1svh) {
+      :root { --H:calc(100vh - 170px); }
+      .stage, .live .table { height:100vh; } .live .open { height:360vh; } .live .falls { height:470vh; } .live .letter { height:calc(100vh + 130px); }
+      .live .cap { top:30px; } .live .pile { top:52vh; }
+    }
+    @media (max-width:350px) { .cta { font-size:18px; padding:0 18px; } .cta small { font-size:15px; } }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="g-D" d="M10 -655Q10 -668 21 -675Q78 -713 182 -738Q225 -747 253 -747Q395 -747 458 -573Q480 -511 480 -442Q480 -338 425 -232Q370 -126 312 -61Q280 -27 244 -27Q208 -27 188 -55Q168 -83 168 -126Q168 -170 184 -224Q200 -278 234 -292Q229 -269 229 -244Q229 -218 246 -181Q264 -144 288 -144Q312 -144 327 -172Q389 -284 389 -427Q389 -597 300 -647Q274 -661 250 -661Q226 -661 198 -647Q206 -604 206 -538Q206 -473 184 -330Q161 -186 161 -111V-79Q161 -53 149 -45Q137 -37 124 -37Q87 -37 72 -174Q66 -229 62 -248Q65 -249 71 -249Q89 -249 113 -223V-249Q112 -328 134 -537Q135 -545 135 -566Q135 -588 131 -611Q124 -607 103 -590Q54 -550 34 -550Q13 -550 13 -585L14 -616Z"/><path id="g-e" d="M163 -30Q99 -30 70 -63Q40 -96 18 -164Q10 -190 10 -220Q10 -249 36 -298Q63 -348 95 -385Q99 -440 120 -440Q131 -440 135 -427Q156 -446 186 -464Q216 -482 240 -482Q264 -482 290 -454Q315 -426 315 -396Q315 -367 274 -316Q197 -220 153 -220Q121 -220 103 -273Q102 -271 94 -256Q85 -242 82 -235Q78 -228 72 -216Q62 -193 62 -175Q62 -134 103 -134Q171 -134 218 -162Q266 -191 313 -249Q317 -205 317 -182Q317 -30 163 -30ZM146 -339Q144 -327 144 -321Q144 -303 154 -303Q170 -303 202 -342Q233 -381 233 -396Q233 -410 222 -410Q212 -410 186 -384Q161 -358 146 -339Z"/><path id="g-a" d="M112 -35Q81 -35 56 -73Q49 -83 41 -104Q33 -126 22 -144Q10 -162 10 -192Q10 -223 22 -247Q104 -409 195 -469Q207 -478 223 -478Q239 -478 263 -460Q277 -446 280 -436Q285 -414 285 -409Q320 -397 320 -365Q320 -343 308 -266Q296 -188 294 -150Q294 -129 308 -129Q324 -129 366 -185Q407 -241 413 -241Q423 -241 423 -208L421 -159Q421 -131 396 -82Q371 -34 332 -34Q308 -34 294 -50Q289 -55 279 -70Q248 -115 237 -182Q155 -35 112 -35ZM86 -150Q187 -237 246 -413Q120 -298 86 -150Z"/><path id="g-r" d="M298 -150Q286 -126 260 -94Q233 -63 224 -56Q197 -37 180 -37Q164 -37 156 -39Q148 -41 140 -48Q133 -54 128 -58Q124 -61 118 -72Q111 -82 109 -85Q107 -88 100 -101Q93 -114 93 -115Q74 -150 74 -182Q74 -213 80 -240Q85 -268 97 -308Q109 -348 112 -359Q97 -340 72 -318Q62 -310 50 -310Q39 -310 32 -320Q24 -331 12 -366Q0 -401 0 -414Q0 -426 16 -452Q32 -479 35 -488Q40 -506 50 -506Q55 -506 74 -496Q93 -485 99 -455Q101 -443 108 -443Q111 -443 126 -454Q140 -465 158 -465Q175 -465 210 -433Q222 -421 222 -399Q222 -377 220 -368Q217 -359 214 -356Q205 -349 200 -336Q196 -324 174 -242Q151 -161 151 -153Q151 -145 157 -145Q165 -145 221 -193Q277 -241 302 -264Q317 -275 319 -275Q326 -275 326 -234Q326 -192 298 -150Z"/><path id="g-W" d="M494 -115Q462 -60 404 -60Q341 -60 317 -133Q306 -166 300 -206Q293 -245 291 -255Q283 -239 262 -188Q242 -138 228 -112Q207 -70 168 -70Q139 -70 116 -92Q97 -112 92 -170Q91 -189 90 -205Q88 -221 88 -235Q88 -249 91 -269Q94 -289 98 -307Q101 -325 109 -350Q117 -375 123 -392Q129 -410 140 -438Q152 -466 158 -480Q164 -495 178 -524Q191 -553 196 -564Q209 -595 229 -635Q164 -566 90 -540Q69 -533 48 -533Q26 -533 13 -550Q0 -567 0 -598Q0 -629 38 -665Q77 -701 125 -722Q173 -743 212 -743Q250 -743 284 -718Q317 -693 317 -652Q317 -637 306 -606Q294 -575 261 -494Q189 -315 165 -212Q163 -204 163 -196Q163 -189 170 -189Q200 -189 290 -460Q283 -469 283 -478Q283 -491 307 -491Q356 -491 373 -489Q390 -487 390 -478Q390 -469 383 -464Q372 -347 372 -307Q372 -267 380 -204Q388 -141 405 -141Q420 -141 435 -178Q502 -325 502 -466Q502 -608 428 -728Q417 -744 417 -759Q417 -783 452 -783Q487 -783 505 -752Q586 -606 586 -439Q586 -272 494 -115ZM65 -651Q54 -640 54 -631Q54 -622 66 -622Q99 -622 165 -695Q98 -684 65 -651Z"/><path id="g-h" d="M311 -69Q289 -41 273 -41Q257 -41 241 -57Q185 -122 185 -213Q185 -243 192 -275Q204 -330 204 -346Q204 -362 202 -362Q196 -362 123 -87Q114 -59 104 -59Q77 -59 40 -152Q20 -196 20 -258Q20 -328 28 -376Q37 -424 39 -436Q41 -447 46 -472Q52 -498 54 -506Q66 -556 70 -577Q45 -577 45 -592Q45 -599 51 -607Q106 -694 129 -761Q133 -778 145 -778Q161 -778 169 -747Q177 -716 177 -693Q177 -635 139 -600Q94 -321 94 -307Q94 -293 98 -293Q102 -293 112 -312Q123 -330 146 -382Q169 -435 184 -460Q206 -497 240 -497Q294 -497 294 -396Q294 -314 256 -189Q255 -185 255 -181Q255 -170 266 -170Q276 -170 302 -199Q329 -228 334 -228Q340 -228 340 -190Q340 -111 311 -69Z"/><path id="g-o" d="M187 -71Q162 -39 132 -39Q101 -39 83 -54Q18 -108 18 -239Q18 -330 67 -471Q71 -481 74 -484Q77 -486 84 -486Q92 -486 103 -496Q114 -507 140 -507Q165 -507 191 -488Q217 -469 229 -437Q257 -362 257 -286Q257 -165 187 -71ZM151 -443Q140 -443 131 -426Q91 -331 91 -199Q91 -166 92 -149Q174 -212 174 -351Q174 -443 151 -443Z"/><path id="g-v" d="M70 -513Q104 -513 140 -479Q159 -461 159 -444Q159 -413 106 -194Q104 -184 104 -176Q104 -168 108 -168Q112 -168 121 -177Q153 -217 166 -256Q179 -295 185 -314Q191 -332 196 -366Q201 -400 203 -414Q206 -433 214 -516Q217 -535 226 -535Q234 -535 237 -520Q258 -406 258 -288Q258 -170 203 -88Q175 -44 139 -44Q124 -44 110 -52Q71 -70 48 -117Q25 -164 25 -211Q25 -244 32 -270Q40 -297 47 -320Q58 -356 58 -366Q58 -375 40 -383Q21 -391 16 -404Q10 -418 0 -458Q-10 -497 -10 -504Q-10 -511 -3 -511L22 -509Z"/><path id="g-c" d="M57 -236Q57 -242 62 -242Q96 -242 119 -202Q142 -161 142 -138Q142 -114 138 -93Q133 -72 106 -6Q80 59 66 59Q51 59 43 26Q35 -8 35 -42Q35 -75 42 -108Q48 -140 52 -160Q61 -196 61 -209Z"/>
+    <symbol id="mark" viewBox="0 0 360 170">
+      <g fill="none" stroke="currentColor" stroke-width="4">
+        <circle cx="272" cy="85" r="78"/><circle cx="272" cy="85" r="51" stroke-width="2.5"/>
+        <path stroke-width="5" stroke-linecap="round" d="M4 40c22-13 38-13 60 0s38 13 60 0 38-13 60 0M4 62c22-13 38-13 60 0s38 13 60 0 38-13 58-2M4 84c22-13 38-13 60 0s38 13 60 0 38-13 56-2M4 106c22-13 38-13 60 0s38 13 60 0 38-13 58-2M4 128c22-13 38-13 60 0s38 13 60 0 38-13 60 0"/>
+      </g>
+      <path id="arc1" d="M214 85a58 58 0 0 1 116 0" fill="none"/><path id="arc2" d="M200 85a72 72 0 0 0 144 0" fill="none"/>
+      <g fill="currentColor" font-family="Familjen,Helvetica,Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" letter-spacing="1.5">
+        <text><textPath href="#arc1" startOffset="50%">Yuvi Stark</textPath></text>
+        <text><textPath href="#arc2" startOffset="50%">Italia</textPath></text>
+        <text class="pm-day" x="272" y="82" font-size="24" letter-spacing="0">to</text>
+        <text class="pm-year" x="272" y="106" font-size="21" letter-spacing="0">you</text>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <section class="open" id="open">
+    <h1 class="vh">Dear Whoever, a mail club by Yuvi Stark</h1>
+    <div class="stage">
+      <div class="env" id="env">
+        <div class="face front paper" id="front">
+          <div class="top">
+            <p class="from hand">Yuvi Stark<br>Italy</p>
+            <div class="franking" aria-hidden="true">
+              <div class="franked"><div class="stamp"><img src="a/stamp.webp" width="420" height="455" alt=""><b>€9.99 <span>a month</span></b></div></div>
+              <svg class="postmark"><use href="#mark"/></svg>
+            </div>
+          </div>
+          <svg class="hello" viewBox="0 -60 2860 1750" aria-hidden="true" focusable="false"><mask id="d0" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M168 -650C168 -618 172 -530 168 -460C163 -390 148 -295 142 -230C135 -165 135 -88 128 -70C120 -51 104 -91 95 -120C85 -148 75 -220 72 -240" style="--t:0.25s;--d:0.11s"/><path pathLength="1" d="M30 -570C32 -583 8 -627 45 -650C81 -672 190 -711 250 -705C309 -698 368 -657 400 -610C431 -562 440 -483 440 -420C440 -356 421 -283 400 -230C378 -176 336 -125 310 -100C283 -74 259 -71 240 -78C220 -84 197 -106 195 -140C192 -173 220 -256 225 -280" style="--t:0.37s;--d:0.17s"/></g></mask><mask id="d1" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M115 -430C114 -408 99 -329 110 -300C120 -270 152 -243 180 -255C207 -266 264 -337 275 -370C285 -402 264 -441 245 -448C225 -454 188 -436 160 -410C131 -383 94 -328 75 -290C55 -251 40 -214 45 -180C50 -145 78 -101 105 -85C131 -68 175 -69 205 -80C235 -90 267 -123 285 -150C302 -176 305 -225 310 -240" style="--t:0.56s;--d:0.16s"/></g></mask><mask id="d2" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M275 -390C265 -398 246 -450 220 -440C193 -430 143 -370 115 -330C86 -290 49 -241 48 -200C46 -158 79 -76 105 -80C130 -83 172 -168 200 -220C227 -271 260 -385 272 -390C283 -395 267 -296 268 -250C268 -203 264 -139 275 -110C285 -80 310 -68 330 -75C349 -81 376 -123 390 -150C403 -176 408 -220 412 -235" style="--t:0.73s;--d:0.18s"/></g></mask><mask id="d3" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M20 -410C25 -423 44 -501 50 -490C55 -478 45 -353 55 -340C65 -326 89 -395 110 -410C130 -425 168 -441 180 -430C191 -418 188 -378 180 -340C171 -301 134 -240 128 -200C121 -160 128 -119 140 -100C152 -80 175 -70 200 -85C225 -100 270 -160 290 -190C309 -220 313 -252 318 -265" style="--t:0.92s;--d:0.14s"/></g></mask><g transform="translate(40 800) scale(1.12)"><use href="#g-D" mask="url(#d0)"/></g><g transform="translate(555 800) scale(1.12)"><use href="#g-e" mask="url(#d1)"/></g><g transform="translate(924 800) scale(1.12)"><use href="#g-a" mask="url(#d2)"/></g><g transform="translate(1383 800) scale(1.12)"><use href="#g-r" mask="url(#d3)"/></g><mask id="w0" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M170 -712C151 -703 83 -682 60 -660C36 -638 21 -595 30 -580C38 -564 75 -551 110 -565C144 -578 205 -639 235 -660C264 -680 284 -713 285 -690C285 -666 264 -588 240 -520C215 -451 157 -345 140 -280C122 -215 126 -159 135 -130C143 -100 164 -76 190 -105C215 -133 265 -239 290 -300C315 -360 333 -470 340 -470C346 -470 325 -356 330 -300C335 -243 353 -164 370 -130C386 -95 405 -75 430 -95C455 -115 500 -190 520 -250C539 -309 548 -383 545 -450C541 -516 516 -595 500 -650C483 -704 454 -754 445 -775" style="--t:1.15s;--d:0.31s"/></g></mask><mask id="w1" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M60 -590C75 -619 135 -755 150 -765C165 -775 159 -697 150 -650C140 -602 110 -543 95 -480C80 -416 59 -335 60 -270C60 -205 85 -91 100 -90C115 -88 127 -196 150 -260C172 -323 215 -441 235 -470C255 -498 271 -466 270 -430C268 -393 233 -303 228 -250C223 -196 229 -138 240 -110C250 -81 273 -61 290 -80C306 -98 330 -196 338 -220" style="--t:1.47s;--d:0.23s"/></g></mask><mask id="w2" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M150 -480C140 -473 106 -478 90 -440C73 -401 47 -309 50 -250C52 -190 81 -108 105 -85C128 -61 169 -75 190 -110C210 -144 225 -236 228 -290C230 -343 219 -398 205 -430C190 -461 160 -473 140 -480C120 -486 94 -471 85 -470" style="--t:1.71s;--d:0.14s"/></g></mask><mask id="w3" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M115 -430C114 -408 99 -329 110 -300C120 -270 152 -243 180 -255C207 -266 264 -337 275 -370C285 -402 264 -441 245 -448C225 -454 188 -436 160 -410C131 -383 94 -328 75 -290C55 -251 40 -214 45 -180C50 -145 78 -101 105 -85C131 -68 175 -69 205 -80C235 -90 267 -123 285 -150C302 -176 305 -225 310 -240" style="--t:1.85s;--d:0.16s"/></g></mask><mask id="w4" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M0 -500C11 -491 47 -455 70 -450C92 -445 129 -488 135 -470C140 -451 117 -385 105 -340C92 -295 55 -243 60 -200C64 -156 105 -86 130 -80C155 -73 192 -118 210 -160C227 -201 232 -269 235 -330C237 -390 227 -492 226 -525" style="--t:2.02s;--d:0.14s"/></g></mask><mask id="w5" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M115 -430C114 -408 99 -329 110 -300C120 -270 152 -243 180 -255C207 -266 264 -337 275 -370C285 -402 264 -441 245 -448C225 -454 188 -436 160 -410C131 -383 94 -328 75 -290C55 -251 40 -214 45 -180C50 -145 78 -101 105 -85C131 -68 175 -69 205 -80C235 -90 267 -123 285 -150C302 -176 305 -225 310 -240" style="--t:2.18s;--d:0.16s"/></g></mask><mask id="w6" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M20 -410C25 -423 44 -501 50 -490C55 -478 45 -353 55 -340C65 -326 89 -395 110 -410C130 -425 168 -441 180 -430C191 -418 188 -378 180 -340C171 -301 134 -240 128 -200C121 -160 128 -119 140 -100C152 -80 175 -70 200 -85C225 -100 270 -160 290 -190C309 -220 313 -252 318 -265" style="--t:2.35s;--d:0.14s"/></g></mask><mask id="w7" maskUnits="userSpaceOnUse" x="-90" y="-900" width="800" height="1050"><g class="nib"><path pathLength="1" d="M65 -235C72 -219 110 -186 110 -140C110 -93 72 14 65 45" style="--t:2.50s;--d:0.07s"/></g></mask><g transform="translate(90 1590) scale(1.06)"><use href="#g-W" mask="url(#w0)"/></g><g transform="translate(689 1590) scale(1.06)"><use href="#g-h" mask="url(#w1)"/></g><g transform="translate(1048 1590) scale(1.06)"><use href="#g-o" mask="url(#w2)"/></g><g transform="translate(1331 1590) scale(1.06)"><use href="#g-e" mask="url(#w3)"/></g><g transform="translate(1680 1590) scale(1.06)"><use href="#g-v" mask="url(#w4)"/></g><g transform="translate(1966 1590) scale(1.06)"><use href="#g-e" mask="url(#w5)"/></g><g transform="translate(2315 1590) scale(1.06)"><use href="#g-r" mask="url(#w6)"/></g><g transform="translate(2619 1590) scale(1.06)"><use href="#g-c" mask="url(#w7)"/></g></svg>
+          <p class="pitch">Once a month I post a print, a hand-signed letter and some stickers to people I’ve never met. <strong>€9.99 a month, to your door.</strong></p>
+          <button class="turn hand" type="button" id="turn">turn me over <svg viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c-3 6-3 13-1 21M4 16c3 2 5 4 7 7 1-3 3-6 7-8"/></svg></button>
+        </div>
+        <div class="face back" id="back">
+          <div class="inside paper" aria-hidden="true"><div class="lined"></div></div>
+          <div class="flap-in paper" id="flapIn" aria-hidden="true"><div class="lined"></div></div>
+          <article class="letter hand" id="letter">
+            <p class="greet">Dear Whoever,</p>
+            <p>I don’t know who you are. That’s the point.</p>
+            <p>Maybe you’re on a train. Maybe it’s 2 a.m. and you should be asleep. Maybe nobody has written you a letter since you were nine.</p>
+          </article>
+          <div class="pocket" aria-hidden="true">
+            <div class="skin paper">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a321e" stop-opacity=".17"/><stop offset=".25" stop-color="#5a321e" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 100L44 50Q50 45 56 50L100 100Z" fill="url(#sh)"/>
+                <path d="M0 100L44 50.6Q50 45.6 56 50.6L100 100" fill="none" stroke="#5a321e" stroke-opacity=".28" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                <path d="M0 100L44 51.1Q50 46.1 56 51.1L100 100" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <p class="undelivered hand">If undelivered, keep it.<br>It was probably meant for you.</p>
+            </div>
+          </div>
+          <div class="flap-out" id="flapOut" aria-hidden="true">
+            <svg class="cast" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="bl" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1.1 2.4"/></filter></defs><path d="M2 0L25 88Q28 101 37 101H63Q72 101 75 88L98 0Z" fill="#4a2410" fill-opacity=".42" filter="url(#bl)"/></svg>
+            <div class="skin paper"></div>
+            <div class="seal"><img src="a/sig.webp" width="283" height="455" alt="" loading="lazy"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page hand" id="page">
+    <p>I’m Yuvi. I paint people, and I look for the face beneath the face. Most of what I make ends up on a screen, and a second later it’s gone.</p>
+    <p>So once a month I put some of it in an envelope and post it to you. A real one, with your name on it.</p>
+    <div class="crease" style="top:52%"></div>
+    <p class="big">Here’s what falls out when you open it.</p>
+  </section>
+
+  <section class="falls" id="falls">
+    <div class="table">
+      <div class="caps">
+        <div class="cap"><h2 class="brush">A print</h2><p>High quality, of something I made that month. A sketch, a portrait, a painting.</p></div>
+        <div class="cap"><h2 class="brush">A letter</h2><p>From me to you, signed by hand.</p></div>
+        <div class="cap"><h2 class="brush">Stickers</h2><p>For your laptop, your fridge, your suitcase. Go on, move these around.</p></div>
+        <div class="cap"><h2 class="brush">A stolen flower</h2><p>Some months. I stole some flowers, and I guess you deserve them.</p></div>
+        <div class="cap"><h2 class="brush">All of it</h2><p>Every month, in one envelope, with your name on it. €9.99.</p></div>
+      </div>
+      <div class="pile" id="pile" aria-hidden="true">
+        <div class="thing t-print" data-k="print" style="--w:232;--h:292"><div class="lift flat"><img src="a/print.webp" width="900" height="1133" alt="" loading="lazy" draggable="false"></div></div>
+        <div class="thing t-letter" data-k="letter" style="--w:206;--h:288"><div class="lift flat hand">Dear Whoever,<br>there was a woman on the 7:42 this morning, asleep with her mouth open and a bunch of tulips on her knees. I drew her twice.<br>The good one is yours.<img src="a/sig.webp" width="283" height="455" alt="" loading="lazy" draggable="false"></div></div>
+        <div class="thing t-sticker" data-k="curls" style="--w:112;--h:171"><div class="lift"><img src="a/st-curls.webp" width="420" height="642" alt="" loading="lazy" draggable="false"></div></div>
+        <div class="thing t-sticker" data-k="fizz" style="--w:158;--h:125"><div class="lift"><img src="a/st-champagne.webp" width="480" height="380" alt="" loading="lazy" draggable="false"></div></div>
+        <div class="thing t-sticker" data-k="red" style="--w:108;--h:147"><div class="lift"><img src="a/st-red.webp" width="420" height="572" alt="" loading="lazy" draggable="false"></div></div>
+        <div class="thing t-sticker" data-k="badge" style="--w:150;--h:96"><div class="lift"><svg viewBox="0 0 300 192"><rect width="300" height="192" rx="24" fill="#fff"/><path d="M10 34a24 24 0 0 1 24-24h232a24 24 0 0 1 24 24v32H10zM10 160v8a14 14 0 0 0 14 14h252a14 14 0 0 0 14-14v-8z" fill="#ff6b3d"/><text x="150" y="52" text-anchor="middle" font-family="Familjen,Arial,sans-serif" font-weight="700" font-size="36" letter-spacing="-.6" fill="#0a0a0a">Hello, I’m</text><text x="150" y="142" text-anchor="middle" font-family="Brush,cursive" font-size="92" fill="#0a0a0a">Whoever</text></svg></div></div>
+        <div class="thing t-flower" data-k="flower" style="--w:186;--h:400"><div class="lift"><img src="a/poppy.webp" width="560" height="1203" alt="" loading="lazy" draggable="false"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page last hand">
+    <p>Yours, whoever you are,</p>
+    <img class="signature" src="a/sig.webp" width="283" height="455" alt="Yuvi" loading="lazy">
+    <p>P.S. This is only the beginning. Next year there will be a smaller circle, with a tiny original in every envelope. And one day a magazine, ten or fifteen copies, only for the people already in here.</p>
+  </section>
+
+  <section class="you" id="you">
+    <h2 class="brush">So, who are you?</h2>
+    <p class="lead" id="nameHelp">Write your name and it goes on the envelope. Or stay Whoever.</p>
+    <label class="yours" id="yours">
+      <span class="vh">Your name, as it should appear on the letter</span>
+      <span class="front paper">
+        <span class="franking" aria-hidden="true"><span class="franked" style="display:block"><span class="stamp" style="display:block"><img src="a/stamp.webp" width="420" height="455" alt="" loading="lazy"><b>€9.99 <span>a month</span></b></span></span><svg class="postmark"><use href="#mark"/></svg></span>
+        <svg class="dear" viewBox="0 -60 1720 880" aria-hidden="true"><g transform="translate(40 800) scale(1.12)"><use href="#g-D"/><use href="#g-e" x="460"/><use href="#g-a" x="789"/><use href="#g-r" x="1199"/></g></svg>
+        <span class="struck brush" aria-hidden="true">Whoever<svg viewBox="0 0 300 80" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M6 46C60 30 90 58 140 38S230 28 292 42C220 52 120 40 60 60"/></svg></span>
+        <span class="rule" aria-hidden="true"></span>
+        <input class="brush" id="name" type="text" maxlength="28" placeholder="Whoever," autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="nameHelp">
+      </span>
+    </label>
+    <p class="price"><span class="brush">€9.99</span> <span>a month</span></p>
+    <ul>
+      <li>A print, a letter signed by hand, stickers, and some months a stolen flower.</li>
+      <li>Posted once a month, to your door.</li>
+      <li>Cancel whenever you like.</li>
+    </ul>
+    <div class="wrap" id="finalCta"><button class="cta" type="button" data-join><span data-label>Save my place</span><small>€9.99 a month</small><svg viewBox="0 0 360 170"><use href="#mark"/></svg></button></div>
+    <p class="soon" id="soon">Subscriptions open soon. Save your place and I’ll write to you before anyone else.</p>
+  </section>
+</main>
+
+<footer>
+  <a class="home" href="/">yuvistark.com</a>
+  <a href="https://www.instagram.com/yuvistark/" rel="noopener">Instagram</a>
+  <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>
+  <a href="/terms/">Terms</a>
+  <a href="/shipping/">Shipping and returns</a>
+  <a href="/privacy/">Privacy</a>
+  <button type="button" id="cookieChange">Cookies</button>
+</footer>
+
+<div class="bar" id="bar"><div class="wrap"><button class="cta" type="button" data-join><span data-label>Save my place</span><small>€9.99 a month</small><svg viewBox="0 0 360 170"><use href="#mark"/></svg></button></div></div>
+
+<dialog id="sheet" class="paper" aria-labelledby="sheetTitle">
+  <button class="x" type="button" id="sheetClose" aria-label="Close"><svg viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l16 16M19 3L3 19"/></svg></button>
+  <form id="listForm" novalidate>
+    <h2 class="brush" id="sheetTitle">You’re early.</h2>
+    <p>The first envelopes aren’t in the post yet. Leave your email and you’ll hear the moment you can subscribe.</p>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="listErr">
+    <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="err" id="listErr" role="alert"></p>
+    <div class="wrap"><button class="cta" type="submit"><span>Save my place</span><svg viewBox="0 0 360 170"><use href="#mark"/></svg></button></div>
+    <p class="fine">I’ll email you about Dear Whoever, and you can unsubscribe at any time. Nothing is charged now. <a href="/privacy/">Privacy policy</a></p>
+  </form>
+  <div id="listDone" hidden tabindex="-1">
+    <h2 class="brush">You’re on the list.</h2>
+    <p id="listMsg"></p>
+  </div>
+</dialog>
+
+<div class="slip paper" id="slip" role="region" aria-label="Cookies" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+// ── Opening the club ─────────────────────────────────────────────────────────
+// Until both ids are filled in, nobody is told they have subscribed to anything:
+// the button says "Save my place" and collects an email through the same relay as
+// the newsletter. Paste the two ids and the same button becomes "Subscribe" and
+// goes straight to Shopify's checkout, in one tap.
+//
+//   1. In Shopify, install the free Shopify Subscriptions app. Create the product,
+//      9.99 €, with a plan that bills and delivers every month.
+//   2. variantId: the number at the end of the variant's address in the admin.
+//      sellingPlanId: the id of the monthly plan.
+//   3. The Storefront token below needs the unauthenticated_read_selling_plans
+//      permission (Headless or app settings, Storefront API access).
+//
+// A plain cart link cannot do this: Shopify ignores selling plans in those.
+const CLUB = { variantId: '', sellingPlanId: '', price: 9.99 };
+
+// Same public Storefront token as index.html. It can only read the catalogue and
+// build carts. Never put an Admin token or a secret here.
+const SHOPIFY = { domain: '1erwh1-5t.myshopify.com', token: '85a94c963114ba6b870d072041c95acf', version: '2026-01' };
+const LIST_API = 'https://yuvistark-newsletter.yuvraj11argal.workers.dev/';   // source: tools/newsletter-worker.js
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement, live = root.classList.contains('live');
+const isOpen = !!(CLUB.variantId && CLUB.sellingPlanId);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+                set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} } };
+
+if (isOpen) { $$('[data-label]').forEach(e => e.textContent = 'Subscribe'); $('#soon').remove(); }
+
+// the postmark carries today's date, like a real one
+const now = new Date();
+$$('.pm-day').forEach(e => e.textContent = now.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()]);
+$$('.pm-year').forEach(e => e.textContent = now.getFullYear());
+
+// once the greeting is written the masks have done their job
+const dry = () => $$('#front .hello [mask]').forEach(e => e.removeAttribute('mask'));
+$$('#front .nib path').pop().addEventListener('animationend', dry); setTimeout(dry, 4000);
+
+// ── The envelope ─────────────────────────────────────────────────────────────
+const env = $('#env'), front = $('#front'), back = $('#back'), flapIn = $('#flapIn'), flapOut = $('#flapOut'),
+      letter = $('#letter'), open = $('#open'), falls = $('#falls'), stage = open.querySelector('.stage'), pile = $('#pile');
+let M = {}, tilt = { x:0, y:0, tx:0, ty:0 };
+
+function measure(){
+  const cs = getComputedStyle(front), W = front.offsetWidth, H = front.offsetHeight, vw = root.clientWidth, vh = stage.offsetHeight;
+  const F = flapIn.offsetHeight, wide = W > H, sheetW = Math.min(vw, 720);
+  root.style.setProperty('--sheetW', sheetW + 'px');
+  M = { W, H, F, vw, vh, wide, sheetW, top: env.offsetTop, s1: wide ? .92 : .97,
+        foldY: vh * (wide ? .12 : .085) + F * (wide ? .92 : .97),
+        openTop: open.offsetTop, openLen: open.offsetHeight - vh,
+        fallTop: falls.offsetTop, fallLen: falls.offsetHeight - vh };
+  M.u = wide ? Math.min(1.75, vh / 560, vw / 900) : Math.min(vw / 390, (vh - 196 - 92) / 372);
+  pile.style.setProperty('--u', M.u.toFixed(4) + 'px');
+}
+// the rest of the letter starts right under the lines already on screen, on any phone
+function joinSheets(){
+  const page = $('#page'), last = letter.lastElementChild;
+  page.style.marginTop = -Math.max(0, stage.offsetHeight - (M.wide ? 40 : 0) - last.offsetTop - last.offsetHeight - 30) + 'px';
+  M.fallTop = falls.offsetTop;
+  // spare paper under the letter hides the gap when a phone's toolbars slide away
+  letter.style.height = Math.min(M.vh + 130, page.offsetTop + page.offsetHeight - M.openTop - M.openLen - 12) - (M.wide ? 40 : 0) + 'px';
+}
+
+function drawEnvelope(p){
+  p /= .86;
+  const { W, H, vh, s1, foldY, sheetW } = M;
+  const flip = ease(seg(p, .02, .27)), near = ease(seg(p, .22, .38)), lift = ease(seg(p, .37, .55)),
+        rise = ease(seg(p, .56, .75)), full = ease(seg(p, .74, .97));
+  const bob = Math.sin(Math.PI * flip);
+  const s = mix(mix(1, s1, near), 1, full) * (1 - .24 * bob);
+  const cy = mix(mix(M.top + H/2, vh/2, bob * .6), foldY + H * s1 / 2, near) + vh * 1.25 * full;
+  const a = flip * 180;
+  env.style.transform = `translate3d(0,${(cy - M.top - H/2).toFixed(1)}px,0) rotateZ(${(-5 * bob).toFixed(2)}deg) rotateX(${(tilt.y * (1 - near)).toFixed(2)}deg) rotateY(${(a + tilt.x * (1 - near)).toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  back.classList.toggle('gone', full >= 1);
+  front.style.pointerEvents = flip > .5 ? 'none' : '';
+
+  // the flap comes up towards you, and past the halfway point you see its lining
+  const th = lift * 180, past = th > 90;
+  flapOut.style.visibility = past ? 'hidden' : '';
+  flapIn.style.visibility = past ? 'visible' : 'hidden';
+  if (past) { flapIn.style.transform = `perspective(1100px) rotateX(${(th - 180).toFixed(2)}deg)`; flapIn.style.filter = `brightness(${(.62 + .38 * seg(th, 90, 180)).toFixed(3)})`; }
+  else flapOut.style.transform = `perspective(1100px) rotateX(${th.toFixed(2)}deg)`;
+
+  // the letter lives between the lining and the pocket, but ends up as the page itself
+  const l0 = W * .88 * s1 / sheetW, ls = mix(l0, 1, full), cx = M.vw / 2;
+  const ly = mix(mix(foldY + 12, vh * (M.wide ? .1 : .12), rise), M.wide ? 40 : 0, full), lx = cx - sheetW * ls / 2;
+  letter.style.visibility = near > .98 ? 'visible' : 'hidden';
+  letter.style.transform = `translate(${((lx - cx) / s + W/2).toFixed(2)}px,${((ly - cy) / s + H/2).toFixed(2)}px) scale(${(ls / s).toFixed(5)})`;
+}
+
+// ── What falls out ───────────────────────────────────────────────────────────
+// Each thing: where it waits, then where it lies at every step. [x, y, turn, size]
+const LIE = {
+  print : [[ 90,-640,-34,1.3],[  0,  2, -4,1.18],[-50,-20,-9,.88],[-62,-34,-11,.8],[-58,-30,-10,.8],[-58,-22, -8,.88]],
+  letter: [[260,-640, 44,1.3],[280,-640,40,1.3],[ 22, 14, 5,1.12],[ 58, 26,  9,.8],[ 62, 26, 11,.8],[ 60, 16,  8,.88]],
+  curls : [[-330,380,-60,1.3],[-330,380,-60,1.3],[-330,380,-60,1.3],[-92, 86,-12,1.04],[-118,104,-15,.9],[-116,104,-13,.9]],
+  fizz  : [[330,-420, 50,1.3],[330,-420, 50,1.3],[330,-420, 50,1.3],[ 74,-96, 8,1.02],[ 98,-118, 11,.9],[104,-130, 11,.9]],
+  red   : [[330, 420, 50,1.3],[330, 420, 50,1.3],[330, 420, 50,1.3],[ 96, 92, 10,1.04],[128,108, 14,.88],[128,106, 12,.88]],
+  badge : [[-330,-460,-50,1.3],[-330,-460,-50,1.3],[-330,-460,-50,1.3],[-78,-126,-8, 1],[-98,-142,-10,.84],[-98,-146, -9,.86]],
+  flower: [[150,-820, 74,1.2],[150,-820, 74,1.2],[150,-820, 74,1.2],[150,-820, 74,1.2],[ 6, 14, 17, 1],[ -2, 34, 23,.86]]
+};
+const things = $$('.thing').map((el, i) => ({ el, k: LIE[el.dataset.k], dx: 0, dy: 0, z: i + 1 }));
+const caps = $$('.cap');
+let top = things.length + 1;
+
+function place(t, q){
+  const i = clamp(Math.floor(q), 0, 4), f = ease(seg(q - i, .12, .86)), a = t.k[i], b = t.k[i + 1], u = M.u;
+  const [x, y, r, s] = a.map((v, n) => mix(v, b[n], f));
+  t.el.style.visibility = f === 0 && Math.abs(a[1]) > 300 ? 'hidden' : '';
+  t.el.style.transform = `translate3d(${(x * u + t.dx).toFixed(1)}px,${(y * u + t.dy).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+}
+function drawPile(q){
+  things.forEach(t => place(t, q));
+  caps.forEach((c, i) => {
+    const d = q - (i + 1), come = seg(d, -.5, -.28), go = i === 4 ? 0 : seg(d, .36, .5), o = come * (1 - go);
+    c.style.opacity = o.toFixed(3); c.style.visibility = o > 0 ? 'visible' : 'hidden';
+    c.style.transform = `translateY(${(26 * (1 - come) - 26 * go).toFixed(1)}px)`;
+  });
+}
+
+// pick anything up and put it down somewhere else
+things.forEach(t => {
+  const el = t.el; let from = null;
+  el.style.zIndex = t.z;
+  el.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    from = { x: e.clientX - t.dx, y: e.clientY - t.dy };
+    el.setPointerCapture(e.pointerId); el.classList.add('held');
+    if (el.classList.contains('t-sticker')) el.style.zIndex = ++top;
+  });
+  el.addEventListener('pointermove', e => { if (!from) return; t.dx = e.clientX - from.x; t.dy = e.clientY - from.y; live ? kick() : rest(); });
+  const drop = () => { from = null; el.classList.remove('held'); };
+  el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+});
+function rest(){ things.forEach(t => place(t, 5)); }
+
+// ── One loop, asleep unless something moves ──────────────────────────────────
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let y = 0, raf = 0;
+function frame(){
+  raf = 0;
+  const goal = window.scrollY, k = fine ? .16 : .42;
+  y = Math.abs(goal - y) < .4 ? goal : mix(y, goal, k);
+  ['x', 'y'].forEach(a => { const to = tilt['t' + a]; tilt[a] = Math.abs(tilt[a] - to) < .03 ? to : mix(tilt[a], to, .09); });
+  const p = (y - M.openTop) / M.openLen;
+  if (p < 1.25) drawEnvelope(clamp(p));
+  const into = (y - (M.fallTop - M.vh * .72)) / (M.vh * .72);
+  if (into > -.3) drawPile(into < 1 ? clamp(into) : 1 + clamp((y - M.fallTop) / M.fallLen) * 4);
+  if (y !== goal || tilt.x !== tilt.tx || tilt.y !== tilt.ty) kick();
+}
+function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+
+if (live) {
+  measure(); joinSheets(); y = window.scrollY; drawEnvelope(0); drawPile(0); kick();
+  addEventListener('scroll', () => kick(), { passive: true });
+  // phone toolbars resize the window all the time; only a real change of width matters
+  let w = innerWidth; const again = () => { measure(); joinSheets(); kick(); };
+  addEventListener('resize', () => { if (innerWidth !== w || fine) { w = innerWidth; again(); } });
+  addEventListener('load', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  if (fine) addEventListener('pointermove', e => { tilt.tx = (e.clientX / innerWidth - .5) * 9; tilt.ty = (.5 - e.clientY / innerHeight) * 6; if (scrollY < M.vh) kick(); });
+  // a small nudge after the postmark lands: this thing has another side
+  if (!fine) setTimeout(() => { if (scrollY < 8) { tilt.tx = -13; kick(); setTimeout(() => { tilt.tx = 0; kick(); }, 420); } }, 2900);
+
+  // tapping the envelope opens it, for anyone who taps before they scroll
+  let ride = 0;
+  const openIt = () => {
+    const a = scrollY, b = M.openTop + M.openLen, t0 = performance.now(), T = 4200; cancelAnimationFrame(ride);
+    const step = t => { const n = clamp((t - t0) / T); window.scrollTo(0, mix(a, b, n < .5 ? 2*n*n : 1 - Math.pow(-2*n + 2, 2) / 2)); if (n < 1) ride = requestAnimationFrame(step); };
+    ride = requestAnimationFrame(step);
+  };
+  front.addEventListener('click', openIt);
+  ['touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => cancelAnimationFrame(ride), { passive: true }));
+} else {
+  M.u = Math.min(root.clientWidth / 390, 1.1); pile.style.setProperty('--u', M.u + 'px'); rest();
+}
+// fetch what is inside as soon as the envelope itself is on screen
+addEventListener('load', () => ['liner', 'sig', 'print'].forEach(n => { new Image().src = `a/${n}.webp`; }));
+
+// ── Your name ────────────────────────────────────────────────────────────────
+const nameEl = $('#name'), yours = $('#yours'), pen = document.createElement('canvas').getContext('2d');
+function fitName(){
+  const box = nameEl.clientWidth - 10, max = nameEl.clientHeight * .98;
+  pen.font = '100px Brush, cursive';
+  const w = pen.measureText((nameEl.value || 'Whoever') + ',').width;
+  nameEl.style.setProperty('--fs', Math.max(26, Math.min(max, box / (w * 1.05) * 100)).toFixed(1) + 'px');
+  yours.classList.toggle('named', !!nameEl.value.trim());
+}
+nameEl.value = store.get('dw-name') || '';
+nameEl.addEventListener('input', () => { store.set('dw-name', nameEl.value.trim()); fitName(); });
+nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); } });
+addEventListener('resize', fitName); fitName();
+if (document.fonts && document.fonts.load) document.fonts.load('100px Brush').then(fitName, () => {});
+
+// the floating button steps aside when the full offer is on screen
+new IntersectionObserver(es => es.forEach(e => $('#bar').classList.toggle('away', e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '0px 0px -40px' }).observe($('#finalCta'));
+
+// ── Subscribe ────────────────────────────────────────────────────────────────
+const gid = (type, id) => /^gid:/.test(id) ? id : `gid://shopify/${type}/${id}`;
+const frank = btn => { btn.classList.add('hit'); yours.classList.add('posted'); if (navigator.vibrate) navigator.vibrate(14); };
+
+async function checkoutUrl(name){
+  const input = { lines: [{ merchandiseId: gid('ProductVariant', CLUB.variantId), sellingPlanId: gid('SellingPlan', CLUB.sellingPlanId), quantity: 1 }] };
+  if (name) input.attributes = [{ key: 'Dear', value: name }];      // shows on the order: the name to write on the letter
+  const res = await fetch(`https://${SHOPIFY.domain}/api/${SHOPIFY.version}/graphql.json`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': SHOPIFY.token },
+    body: JSON.stringify({ query: 'mutation Join($input: CartInput!) { cartCreate(input: $input) { cart { checkoutUrl } userErrors { message } } }', variables: { input } })
+  });
+  const json = await res.json(), made = json.data && json.data.cartCreate;
+  if (!made || !made.cart || made.userErrors.length) throw new Error(JSON.stringify(json.errors || (made && made.userErrors)));
+  return made.cart.checkoutUrl;
+}
+
+const sheet = $('#sheet');
+$$('[data-join]').forEach(btn => btn.addEventListener('click', async () => {
+  if (btn.disabled) return;
+  frank(btn);
+  if (!isOpen) { setTimeout(() => { btn.classList.remove('hit'); yours.classList.remove('posted'); sheet.showModal ? sheet.showModal() : sheet.setAttribute('open', ''); }, 330); return; }
+  const label = btn.querySelector('[data-label]');
+  btn.disabled = true;
+  pixel('InitiateCheckout', { content_name: 'Dear Whoever', value: CLUB.price, currency: 'EUR' });
+  try {
+    const [url] = await Promise.all([checkoutUrl(nameEl.value.trim()), new Promise(r => setTimeout(r, 420))]);
+    location.href = url;
+  } catch (err) {
+    console.warn('Dear Whoever checkout failed', err);
+    btn.disabled = false; btn.classList.remove('hit'); yours.classList.remove('posted'); label.textContent = 'Checkout didn’t open. Try again';
+    btn.querySelector('small').textContent = '';
+  }
+}));
+// coming back from the checkout with the back button must not leave a dead button
+addEventListener('pageshow', e => { if (e.persisted) $$('[data-join]').forEach(b => { b.disabled = false; b.classList.remove('hit'); yours.classList.remove('posted'); }); });
+
+const shut = () => sheet.close ? sheet.close() : sheet.removeAttribute('open');
+$('#sheetClose').addEventListener('click', shut);
+sheet.addEventListener('click', e => { if (e.target === sheet) shut(); });
+
+$('#listForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, email = $('#email'), err = $('#listErr'), btn = form.querySelector('.cta'), label = btn.querySelector('span'), to = email.value.trim(), name = nameEl.value.trim();
+  err.textContent = '';
+  if (!email.checkValidity()) { err.textContent = 'That email address doesn’t look complete.'; email.focus(); return; }
+  const done = () => { form.hidden = true; $('#listMsg').textContent = `${name ? name + ', you’ll' : 'You’ll'} hear from me at ${to} as soon as you can subscribe.`; const d = $('#listDone'); d.hidden = false; d.focus(); };
+  if (form.company.value) { done(); return; }        // only a bot fills in a field nobody can see
+  btn.disabled = true; label.textContent = 'Saving…';
+  try {
+    const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: to, consent: true, list: 'dear-whoever' }) });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json.ok) { frank(btn); pixel('Lead', { content_name: 'Dear Whoever' }); setTimeout(done, 420); return; }
+    err.textContent = json.error === 'invalid_email' ? 'That email address wasn’t accepted. Check it and try again.' : 'That didn’t go through. Try again, or write to hey@yuvistark.com.';
+  } catch (x) { err.textContent = 'That didn’t go through. Try again, or write to hey@yuvistark.com.'; }
+  btn.disabled = false; label.textContent = 'Save my place';
+});
+
+// ── Meta pixel, behind the same consent as the rest of the site ──────────────
+// Same key, same six months, same rule: nothing from Meta loads before a yes.
+// The question waits until the envelope has been opened.
+const PIXEL_ID = '1130133009967899', KEY = 'ys-consent', MONTHS = 6;
+const COPY = /^it\b/i.test(navigator.language || '')
+  ? ['Posso utilizzare il pixel di Meta per sapere quali inserzioni portano le persone fin qui? Installa cookie. Se non accetta, non viene caricato nulla.', 'Accetto', 'Rifiuto', 'Cookie']
+  : ['May I use Meta’s pixel to see which adverts bring people here? It sets cookies. Nothing loads unless you accept.', 'Accept', 'Decline', 'Cookie policy'];
+let consent = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return !v || !v.at || Date.now() - v.at > MONTHS * 30 * 864e5 ? null : v.state === 'granted' ? 'granted' : 'denied'; } catch (e) { return null; } })();
+let loaded = false;
+function loadPixel(){
+  if (loaded) return; loaded = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+  (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PIXEL_ID); fbq('track', 'PageView');
+}
+function pixel(event, data){ if (consent === 'granted' && window.fbq) fbq('track', event, data); }
+const slip = $('#slip');
+function ask(){
+  if (!slip.hidden) return;
+  slip.innerHTML = `<p>${COPY[0]}</p><div><button type="button">${COPY[2]}</button><button type="button">${COPY[1]}</button><a href="/cookies/">${COPY[3]}</a></div>`;
+  slip.hidden = false; setTimeout(() => slip.classList.add('show'), 60);
+  const [no, yes] = slip.querySelectorAll('button');
+  yes.onclick = () => answer('granted'); no.onclick = () => answer('denied');
+}
+function answer(state){
+  const had = consent === 'granted'; consent = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ state, at: Date.now() })); } catch (e) {}
+  slip.classList.remove('show'); setTimeout(() => { slip.hidden = true; }, 400);
+  if (state === 'granted') { loadPixel(); return; }
+  ['_fbp', '_fbc'].forEach(n => { const b = n + '=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/'; document.cookie = b; document.cookie = b + '; domain=.' + location.hostname.replace(/^www\./, ''); });
+  if (had) location.reload();
+}
+$('#cookieChange').addEventListener('click', ask);
+if (consent === 'granted') loadPixel();
+else if (consent === null) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); ask(); } })).observe($('#page'));
+})();
+</script>
+</body>
+</html>
