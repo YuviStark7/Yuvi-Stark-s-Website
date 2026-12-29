@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- The online withdrawal function (Consumer Code art. 54-bis). Written by hand, no
+     libraries, no cookies, no pixel. It must stay reachable for the whole withdrawal
+     period, so do not remove it or the links to it. -->
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Withdraw from contract | Yuvi Stark</title>
+  <meta name="description" content="Withdraw from an order placed with Yuvi Stark, online and without giving a reason. In English and Italian." />
+  <link rel="canonical" href="https://yuvistark.com/withdraw/" />
+  <meta name="tdm-reservation" content="1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yuvi Stark" />
+  <meta property="og:title" content="Withdraw from contract | Yuvi Stark" />
+  <meta property="og:url" content="https://yuvistark.com/withdraw/" />
+  <meta property="og:image" content="https://yuvistark.com/og.jpg" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="../fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    /* the same type and colours as the legal pages it belongs with */
+    @font-face { font-family:'Inter'; font-weight:100 900; font-display:swap; src:url(../fonts/inter-latin.woff2) format('woff2'); }
+    @font-face { font-family:'Montserrat'; font-weight:100 900; font-display:swap; src:url(../fonts/montserrat-latin.woff2) format('woff2'); }
+    :root { --ink:#0a0a0a; --soft:#5c5c5c; --line:#cfcfcf; --bad:#b00020; }
+    * { box-sizing:border-box; }
+    html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+    body { margin:0; background:#fff; color:var(--ink); font:300 15px/1.75 'Montserrat',Arial,sans-serif; }
+    a { color:inherit; text-underline-offset:3px; }
+    b { font-weight:600; }
+    [hidden] { display:none !important; }
+    /* both languages are in the page; the one not chosen is not shown or read out */
+    html[data-lang="en"] [data-l="it"], html[data-lang="it"] [data-l="en"] { display:none; }
+
+    .top { position:relative; max-width:760px; margin:0 auto; padding:20px 20px 0; display:flex; justify-content:center; }
+    .mark { display:flex; align-items:center; height:34px; padding:0 18px; border-radius:100px; background:var(--ink); }
+    .mark svg { display:block; width:97px; height:auto; fill:#fff; }
+    .lang { position:absolute; right:12px; top:15px; display:flex; align-items:center; font-size:11px; letter-spacing:0.14em; }
+    .lang button { min-width:38px; min-height:44px; padding:0 6px; border:0; background:none; font:inherit; letter-spacing:inherit; color:var(--soft); cursor:pointer; }
+    .lang button[aria-pressed="true"] { color:var(--ink); font-weight:700; }
+
+    main { max-width:560px; margin:0 auto; padding:58px 20px 40px; }
+    h1 { margin:0 0 14px; font:700 30px/1.15 'Inter',Arial,sans-serif; letter-spacing:-0.01em; outline:none; }
+    h2 { margin:34px 0 8px; font:700 17px/1.35 'Inter',Arial,sans-serif; }
+    p { margin:0 0 12px; }
+
+    form { margin:34px 0 0; }
+    .field { margin:0 0 24px; }
+    label { display:block; margin:0 0 7px; font-size:15px; font-weight:600; line-height:1.4; }
+    .hint { display:block; margin:7px 0 0; font-size:13px; line-height:1.55; font-weight:400; color:var(--soft); }
+    input { display:block; width:100%; height:52px; padding:0 18px; border:1px solid #8f8f8f; border-radius:14px;
+      background:#fff; color:var(--ink); font:400 16px/1.3 'Montserrat',Arial,sans-serif; appearance:none; }
+    input:focus { outline:2px solid var(--ink); outline-offset:1px; border-color:var(--ink); }
+    input[aria-invalid="true"] { border-color:var(--bad); }
+    .err { display:block; margin:7px 0 0; font-size:13.5px; font-weight:500; line-height:1.5; color:var(--bad); }
+
+    .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; padding:14px 26px; border:1px solid var(--ink); border-radius:100px;
+      background:var(--ink); color:#fff; font:600 15px/1.3 'Montserrat',Arial,sans-serif; text-align:center; text-decoration:none; cursor:pointer; }
+    .btn:disabled { background:#6b6b6b; border-color:#6b6b6b; cursor:default; }
+    .btn.plain { background:#fff; color:var(--ink); margin-top:10px; }
+    .btn:focus-visible, a:focus-visible, .lang button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+    .after { margin:16px 0 0; font-size:13px; line-height:1.65; font-weight:400; color:var(--soft); }
+    .fail { margin:26px 0 0; padding:20px; border:1px solid var(--bad); border-radius:14px; }
+    .fail p { font-weight:400; margin-bottom:16px; }
+
+    dl { margin:26px 0 0; border-bottom:1px solid var(--line); }
+    dl div { padding:12px 0; border-top:1px solid var(--line); }
+    dt { font-size:13px; font-weight:400; color:var(--soft); }
+    dd { margin:0; font-weight:500; overflow-wrap:anywhere; }
+    ol { margin:8px 0 0; padding:0 0 0 20px; }
+    li { margin:0 0 10px; padding-left:4px; }
+    li::marker { font-variant-numeric:normal; }
+
+    footer { max-width:560px; margin:0 auto; padding:0 20px 56px; font-size:13px; font-weight:400; color:var(--soft); }
+    footer nav { display:flex; flex-wrap:wrap; gap:4px 20px; padding-top:18px; border-top:1px solid var(--line); }
+    footer a { padding:8px 0; text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
+    @media (min-width:700px) { main { padding-top:84px; } h1 { font-size:36px; } }
+  </style>
+  <noscript><style>form, .lang { display:none; } html [data-l="it"] { display:block !important; }</style></noscript>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="/" aria-label="Yuvi Stark"><svg viewBox="0 0 201 17" aria-hidden="true" focusable="false"><path d="M8.358 15.897V9.849L0 0.273H6.069L10.92 6.027L15.855 0.273H21.378L13.251 9.849V15.897H8.358Z"/><path d="M34.8132 16.128H34.0572C25.6782 16.128 24.3132 10.794 24.3132 7.854V0.273H29.2272V7.56C29.2272 9.576 30.1302 12.075 34.3932 12.075C38.5932 12.075 39.5172 9.576 39.5172 7.56V0.273H44.4102V7.854C44.4102 10.794 42.8352 16.128 34.8132 16.128Z"/><path d="M61.7746 15.897H55.6846L47.5576 0.273H53.1016L58.8556 11.76L64.2526 0.273H69.3346L61.7746 15.897Z"/><path d="M77.5632 0.273V15.897H72.6702V0.273H77.5632Z"/><path d="M99.6644 16.17C91.4744 16.17 90.5294 12.642 90.5294 10.584V10.353H95.6324C95.6954 11.277 96.2414 12.831 100.273 12.831H100.567C104.683 12.831 105.145 12.012 105.145 11.172C105.145 10.269 104.662 9.681 101.05 9.597L98.3624 9.534C92.5244 9.366 90.7394 7.392 90.7394 4.956V4.767C90.7394 2.436 92.1464 0 99.2444 0H100.693C108.085 0 109.765 2.583 109.765 4.935V5.145H104.683C104.599 4.536 104.242 3.276 100.168 3.276H99.8324C96.0524 3.276 95.7794 3.969 95.7794 4.62C95.7794 5.271 96.1784 5.922 99.3914 5.964L102.016 6.006C107.896 6.132 110.269 7.539 110.269 10.647V10.941C110.269 13.524 108.967 16.17 101.113 16.17H99.6644Z"/><path d="M119.953 15.897V3.969H113.233V0.273H131.629V3.969H124.888V15.897H119.953Z"/><path d="M145.326 9.513L142.302 3.654L139.404 9.513H145.326ZM148.602 15.897L147.132 13.041H137.661L136.254 15.897H131.277L139.173 0.273H145.515L153.873 15.897H148.602Z"/><path d="M162.023 3.822V6.888H169.436C170.822 6.888 171.41 6.216 171.41 5.355V5.334C171.41 4.515 170.864 3.822 169.436 3.822H162.023ZM162.023 10.353V15.897H157.13V0.273H169.73C174.938 0.273 176.513 2.079 176.513 4.326V4.578C176.513 6.804 174.644 7.686 173.615 8.001C175.211 8.421 176.576 9.597 176.576 11.592V13.881C176.576 15.141 176.744 15.54 176.87 15.792V15.897H171.893C171.746 15.708 171.662 15.456 171.662 14.91V13.104C171.662 11.193 170.822 10.353 168.407 10.353H162.023Z"/><path d="M185.789 15.897H180.896V0.273H185.789V6.783L193.79 0.273H200.006L191.018 7.413L200.426 15.897H194.042L185.789 8.526V15.897Z"/></svg></a>
+  <div class="lang" role="group" aria-label="Language / Lingua">
+    <button type="button" data-set="en" aria-pressed="true" aria-label="English">EN</button><button type="button" data-set="it" aria-pressed="false" aria-label="Italiano">IT</button>
+  </div>
+</header>
+
+<main>
+  <section id="ask">
+    <h1><span data-l="en">Withdraw from contract</span><span data-l="it" lang="it">Recedere dal contratto</span></h1>
+    <p data-l="en">You can withdraw from an order within 14 days of the day it arrives, or before it arrives. You do not need to give a reason.</p>
+    <p data-l="it" lang="it">Può recedere da un ordine entro 14 giorni dal giorno in cui lo riceve, o prima che arrivi. Non deve indicarne il motivo.</p>
+
+    <noscript>
+      <p><b>This form needs JavaScript.</b> Write to <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a> with your name, your order number and the words “I withdraw from my contract”. It counts just the same.</p>
+      <p lang="it"><b>Questo modulo richiede JavaScript.</b> Scriva a <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a> indicando il Suo nome, il numero dell’ordine e le parole «Recedo dal contratto». Ha lo stesso valore.</p>
+    </noscript>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="name"><span data-l="en">Your name</span><span data-l="it" lang="it">Il Suo nome</span></label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required />
+        <span class="err" id="name-err" hidden></span>
+      </div>
+      <div class="field">
+        <label for="order"><span data-l="en">Your order</span><span data-l="it" lang="it">Il Suo ordine</span></label>
+        <input id="order" name="order" type="text" autocomplete="off" maxlength="300" required aria-describedby="order-hint" />
+        <span class="hint" id="order-hint"><span data-l="en">The number in your confirmation email, like #1001. No number? Write what you bought and when.</span><span data-l="it" lang="it">Il numero indicato nell’email di conferma, ad esempio #1001. Se non lo trova, scriva cosa ha acquistato e quando.</span></span>
+        <span class="err" id="order-err" hidden></span>
+      </div>
+      <div class="field">
+        <label for="email"><span data-l="en">Your email</span><span data-l="it" lang="it">La Sua email</span></label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="email-hint" />
+        <span class="hint" id="email-hint"><span data-l="en">We send your receipt here.</span><span data-l="it" lang="it">Le inviamo qui la ricevuta.</span></span>
+        <span class="err" id="email-err" hidden></span>
+      </div>
+
+      <button class="btn" id="confirm" type="submit"><span data-l="en">Confirm withdrawal</span><span data-l="it" lang="it">Conferma recesso</span></button>
+
+      <div class="fail" id="fail" role="alert" hidden>
+        <p id="fail-text"></p>
+        <a class="btn" id="by-mail" href="mailto:hey@yuvistark.com"><span data-l="en">Send it by email</span><span data-l="it" lang="it">Invia per email</span></a>
+      </div>
+
+      <p class="after" data-l="en">Or write to <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>; it counts just the same. Works made for you to order, such as commissions, cannot be returned. The rules are under <a href="/shipping/">Shipping and returns</a>. We use these details only to deal with your withdrawal (<a href="/privacy/">Privacy policy</a>).</p>
+      <p class="after" data-l="it" lang="it">Oppure scriva a <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>: ha lo stesso valore. Il recesso non si applica alle opere realizzate su misura, come quelle su commissione. Le regole sono in <a href="/shipping/">Spedizioni e resi</a>. Usiamo questi dati solo per gestire il Suo recesso (<a href="/privacy/">Privacy policy</a>).</p>
+    </form>
+  </section>
+
+  <section id="done" hidden>
+    <h1 tabindex="-1" id="done-title"><span data-l="en">Your withdrawal is sent</span><span data-l="it" lang="it">Il Suo recesso è stato inviato</span></h1>
+    <p><span data-l="en">Your receipt is on its way to</span><span data-l="it" lang="it">La ricevuta è in arrivo a</span> <b id="d-email" style="overflow-wrap:anywhere"></b>.</p>
+    <dl>
+      <div><dt><span data-l="en">Sent on</span><span data-l="it" lang="it">Inviato il</span></dt><dd id="d-at"></dd></div>
+      <div><dt><span data-l="en">Order</span><span data-l="it" lang="it">Ordine</span></dt><dd id="d-order"></dd></div>
+      <div><dt><span data-l="en">Name</span><span data-l="it" lang="it">Nome</span></dt><dd id="d-name"></dd></div>
+    </dl>
+    <h2><span data-l="en">What happens now</span><span data-l="it" lang="it">Cosa succede ora</span></h2>
+    <ol data-l="en">
+      <li>We write to you with the address for the return.</li>
+      <li>You send back what you received within 14 days, and pay the return postage. If it has not arrived yet, tell us by replying to the receipt.</li>
+      <li>We refund you within 14 days, the way you paid. We may wait until the parcel is back, or until you show that you have sent it.</li>
+    </ol>
+    <ol data-l="it" lang="it">
+      <li>Le scriviamo con l’indirizzo per la restituzione.</li>
+      <li>Rispedisce quanto ricevuto entro 14 giorni, a Sue spese. Se l’ordine non è ancora arrivato, ce lo dica rispondendo alla ricevuta.</li>
+      <li>La rimborsiamo entro 14 giorni, con lo stesso mezzo di pagamento. Possiamo attendere di aver ricevuto il pacco, o la prova che lo ha rispedito.</li>
+    </ol>
+    <p class="after" data-l="en">No receipt after a few minutes, or a mistake in the email? Look in your spam folder, then write to <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>.</p>
+    <p class="after" data-l="it" lang="it">Nessuna ricevuta dopo qualche minuto, o un errore nell’email? Controlli la posta indesiderata, poi scriva a <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="Yuvi Stark">
+    <a href="/">yuvistark.com</a>
+    <a href="/terms/"><span data-l="en">Terms</span><span data-l="it" lang="it">Termini</span></a>
+    <a href="/shipping/"><span data-l="en">Shipping and returns</span><span data-l="it" lang="it">Spedizioni e resi</span></a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+</footer>
+
+<script>
+{
+  // The address of the relay that emails the receipt (source and setup steps:
+  // tools/withdrawal-worker.js). While it is empty nothing is sent from here and
+  // the page says so: the button opens an email with the withdrawal written out.
+  const WITHDRAW_API = 'https://yuvistark-withdrawal.yuvraj11argal.workers.dev/';
+
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement, form = $('form'), FIELDS = ['name', 'order', 'email'];
+  const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/, LINK = /https?:|www\.|[<>]/i;   // same rules as the relay
+  const query = new URLSearchParams(location.search);
+  let lang = 'en', sentAt = null, failed = '';
+
+  const SAY = {
+    en: {
+      title: 'Withdraw from contract | Yuvi Stark',
+      name: 'Please write your name.', order: 'Please write your order number, or what you bought and when.',
+      email: 'Please write your email, like name@example.com.', link: 'Please leave out web addresses and the signs < and >.',
+      sending: 'Sending…',
+      fail: 'We could not confirm that it went through. Try again, or send it by email: it counts just the same.',
+      mail: 'Your email app is opening with your withdrawal written out. It is not sent until you press send there.',
+      subject: o => `Withdrawal from order ${o}`,
+      body: s => `I hereby give notice that I withdraw from my contract for the order below.\n\nOrder: ${s.order}\nName: ${s.name}\nEmail: ${s.email}\n`,
+      at: d => `${date(d, 'en-GB')} at ${time(d)} (Italian time)`
+    },
+    it: {
+      title: 'Recedere dal contratto | Yuvi Stark',
+      name: 'Scriva il Suo nome.', order: 'Scriva il numero dell’ordine, o cosa ha acquistato e quando.',
+      email: 'Scriva la Sua email, ad esempio nome@esempio.it.', link: 'Non inserisca indirizzi web né i segni < e >.',
+      sending: 'Invio in corso…',
+      fail: 'Non abbiamo la conferma che sia stato inviato. Riprovi, o lo invii per email: ha lo stesso valore.',
+      mail: 'Si apre la Sua app di posta con il recesso già scritto. Non è inviato finché non preme invio lì.',
+      subject: o => `Recesso dall’ordine ${o}`,
+      body: s => `Con la presente notifico il recesso dal mio contratto relativo all’ordine indicato qui sotto.\n\nOrdine: ${s.order}\nNome: ${s.name}\nEmail: ${s.email}\n`,
+      at: d => `${date(d, 'it-IT')}, ore ${time(d)} (ora italiana)`
+    }
+  };
+  const date = (d, l) => new Intl.DateTimeFormat(l, { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  const time = d => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
+  const said = () => Object.fromEntries(FIELDS.map(k => [k, $(k).value.replace(/\s+/g, ' ').trim()]));
+
+  // what is wrong with a field, as a key of SAY, or '' when it is fine
+  const wrong = k => { const v = said()[k]; return !v || (k === 'email' && !EMAIL.test(v)) ? k : k !== 'email' && LINK.test(v) ? 'link' : ''; };
+  const show = (k, why) => {
+    const box = $(k + '-err'), hint = $(k + '-hint') ? k + '-hint' : '';
+    box.dataset.why = why || ''; box.hidden = !why; box.textContent = why ? SAY[lang][why] : '';
+    if (why) $(k).setAttribute('aria-invalid', 'true'); else $(k).removeAttribute('aria-invalid');
+    const by = [hint, why && k + '-err'].filter(Boolean).join(' ');
+    if (by) $(k).setAttribute('aria-describedby', by); else $(k).removeAttribute('aria-describedby');
+  };
+
+  function paint() {                                    // everything written by script, in the chosen language
+    root.lang = root.dataset.lang = lang;
+    document.title = SAY[lang].title;
+    document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === lang));
+    FIELDS.forEach(k => show(k, $(k + '-err').dataset.why));
+    if (failed) $('fail-text').textContent = SAY[lang][failed];
+    if (sentAt) $('d-at').textContent = SAY[lang].at(sentAt);
+    letter();
+  }
+  function letter() {                                   // the same words, ready to go by email
+    const s = said();
+    $('by-mail').href = `mailto:hey@yuvistark.com?subject=${encodeURIComponent(SAY[lang].subject(s.order))}&body=${encodeURIComponent(SAY[lang].body(s))}`;
+  }
+  const fail = why => { failed = why; $('fail-text').textContent = SAY[lang][why]; $('fail').hidden = false; $('fail').scrollIntoView({ block: 'nearest' }); };
+
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.set; paint(); }));
+  FIELDS.forEach(k => $(k).addEventListener('input', () => { if ($(k + '-err').dataset.why && !wrong(k)) show(k, ''); letter(); }));
+
+  let busy = false;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const bad = FIELDS.filter(k => { const why = wrong(k); show(k, why); return why; });
+    if (bad.length) { $(bad[0]).focus(); return; }
+    failed = ''; $('fail').hidden = true; letter();
+    if (!WITHDRAW_API) { fail('mail'); location.href = $('by-mail').href; return; }
+
+    const s = said(), btn = $('confirm'), label = btn.innerHTML;
+    busy = true; btn.disabled = true; btn.textContent = SAY[lang].sending;
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+    let why = 'fail', at = null;
+    try {
+      const res = await fetch(WITHDRAW_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...s, lang }), signal: stop.signal });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok === true && !isNaN(Date.parse(out.at))) at = new Date(out.at);
+      else if (res.status === 400 && FIELDS.includes(out.error)) why = out.error;
+    } catch (err) { /* offline, blocked or too slow: said below */ }
+    clearTimeout(timer);
+    busy = false; btn.disabled = false; btn.innerHTML = label;
+
+    if (at) {                                           // only the relay's own answer counts as sent
+      sentAt = at;
+      $('d-email').textContent = s.email; $('d-order').textContent = s.order; $('d-name').textContent = s.name;
+      paint();
+      $('ask').hidden = true; $('done').hidden = false;
+      scrollTo(0, 0); $('done-title').focus({ preventScroll: true });
+      form.reset();
+    } else if (why === 'fail') fail('fail');
+    else { show(why, why); $(why).focus(); }
+  });
+
+  // Links can carry the order number and the language: /withdraw/?order=%231001&lang=it
+  if (query.get('order')) $('order').value = query.get('order').replace(/\s+/g, ' ').trim().slice(0, 300);
+  lang = /^(en|it)$/.test(query.get('lang') || '') ? query.get('lang') : /^it\b/i.test(navigator.language || '') ? 'it' : 'en';
+  paint();
+}
+</script>
+</body>
+</html>
