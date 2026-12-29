@@ -19,6 +19,10 @@ The website has three horizontal sections: Art Direction on the left, the landin
   - [Blend, for Illy Caffè (2025)](https://yuvistark.com/art-direction/illy-caffe/): a TV series concept and investor pitch deck, built on a generated visual library.
   - [The Timeless Ride (2024)](https://yuvistark.com/art-direction/the-timeless-ride/): a documentary concept, pitch deck and website.
 
+## Returns
+
+- [Withdraw from contract](https://yuvistark.com/withdraw/): the online form for withdrawing from an order within 14 days of delivery, in English and Italian. The full rules are under [Shipping and returns](https://yuvistark.com/shipping/).
+
 ## Commissions
 
 - [Commissions](https://yuvistark.com/commissions/): portraits (original, A4, from 100 €) and brand identity and art direction projects, by email.
