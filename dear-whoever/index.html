@@ -71,7 +71,9 @@
     .stage { position:relative; background:var(--desk); overflow:hidden; overflow:clip; }
     .live .stage { position:sticky; top:0; height:calc(var(--svh, 1vh) * 100); background:var(--paper); }
     .pile { position:relative; }
-    .live .pile { position:absolute; left:0; top:0; width:0; height:0; }
+    /* Everything that lies on the envelope hangs from the black bar, like the drawing does. A phone's
+       browser folds its own bars away while you scroll: what hung from the top would be left behind. */
+    .live .pile { position:fixed; left:0; bottom:var(--foot); width:0; height:var(--floor, 0px); }
     .thing { position:absolute; left:50%; top:50%; width:calc(var(--w)*var(--u)); height:calc(var(--h)*var(--u)); margin:calc(var(--h)*var(--u)/-2) 0 0 calc(var(--w)*var(--u)/-2);
       transform:translate(calc(var(--x)*var(--u)), calc(var(--y)*var(--u))) rotate(var(--r)) scale(var(--s)); }
     .live .thing { left:0; top:0; will-change:transform; cursor:grab; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -117,7 +119,7 @@
     /* ── the sleeve: one sheet of tracing paper over the whole page ────────── */
     /* everything that rests on the button hangs from the bottom edge, so it stays put when a
        phone's toolbars slide away */
-    .dock { position:fixed; left:0; right:0; bottom:0; height:0; pointer-events:none; }
+    .dock { position:fixed; left:0; right:0; bottom:var(--foot); height:0; pointer-events:none; }
     .sleeve { position:absolute; left:0; right:0; top:0; height:100vh; height:100lvh; will-change:transform; display:none; }
     .live .sleeve { display:block; }
     .vellum { position:absolute; inset:0; background:rgba(255,255,255,.6); -webkit-backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); transition:backdrop-filter 1.6s, -webkit-backdrop-filter 1.6s; }
@@ -141,7 +143,7 @@
 
     /* ── sealed, with your name on it ──────────────────────────────────────── */
     .you { position:relative; text-align:center; }
-    .live .you { position:sticky; top:0; z-index:34; height:calc(var(--svh, 1vh) * 100); margin-top:calc(var(--svh, 1vh) * -100); opacity:0; pointer-events:none; }
+    .live .you { position:fixed; left:0; right:0; bottom:var(--foot); z-index:34; height:var(--floor, 0px); opacity:0; pointer-events:none; }
     .live .you.on .yours { pointer-events:auto; }
     .form { padding:0 var(--gut); }
     .live .form { position:absolute; left:0; right:0; top:calc(var(--lip, 130px) + 74px); }
@@ -793,6 +795,7 @@ function measure(){
   root.style.setProperty('--svh', CSS.supports('height', '1svh') ? '1svh' : '1vh'); root.style.setProperty('--svh', stage.offsetHeight / 100 + 'px');
   const vw = root.clientWidth, vh = stage.offsetHeight, foot = slab.offsetHeight, rest = parseFloat(getComputedStyle(root).getPropertyValue('--rest'));
   const wide = vw >= vh * 1.05 && innerWidth >= 600, floor = vh - foot, lip = floor - rest;      // floor: where the ink begins
+  root.style.setProperty('--floor', floor + 'px');
   const iw = wide ? Math.max(vw * .62, vh * .98) : Math.max(vw * 1.3, vh * .7), ih = iw * 1425 / 1000;
   const A = { w: iw / .9006, x: vw * .5 - (wide ? .03 : .015) * iw, y: vh * (wide ? .36 : .37) + .072 * ih };       // the painting, close up: its middle, and how wide
   const colW = wide ? vw * .34 : Math.min(vw - 56, 430), most = wide ? clamp(vh * .2, 60, 190) : Math.min(vh * .165, 170);
@@ -827,7 +830,7 @@ function measure(){
 // the greeting is drawn for the size it is shown at: once large, once small
 let small = null;
 function fine_(is){ if (is === small) return; small = is; const { L } = M; inkDear.size(L.d0.s * 1000, is ? L.d1.s / L.d0.s * 1.25 : 1); inkWho.size(L.w0.s * 1000, is ? L.w1.s / L.w0.s * 1.25 : 1); }
-const put = (el, a, b, t, tx = t, ty = t) => { const s = mix(a.s, b.s, t) / a.s; el.style.transform = `translate3d(${mix(a.x, b.x, tx).toFixed(2)}px,${(mix(a.y, b.y, ty) - M.vh).toFixed(2)}px,0) scale(${s.toFixed(4)})`; };
+const put = (el, a, b, t, tx = t, ty = t) => { const s = mix(a.s, b.s, t) / a.s; el.style.transform = `translate3d(${mix(a.x, b.x, tx).toFixed(2)}px,${(mix(a.y, b.y, ty) - M.floor).toFixed(2)}px,0) scale(${s.toFixed(4)})`; };
 const rad = Math.PI / 180, DEEP = .26;      // DEEP: a thing 10px nearer moves 2.6px at a full tilt
 
 // where a thing is at q: [x, y, turn, size, height, tipX, tipY], how far along the way it is, and which part of the way
@@ -880,7 +883,7 @@ function petalsAt(s, q){
 let nudge = 0, tint = 0;
 function paint(){
   const { vh, vw, floor, rest, lip: low, seal, notch, L } = M, s = (y - M.top) / vh, q = qAt(s);
-  const away = s > SHEET + 1.05; glass.style.visibility = away ? 'hidden' : ''; if (away) { sleeve.style.visibility = 'hidden'; you.style.opacity = 0; you.classList.remove('on'); return; }   // (see-through, not hidden: the keyboard still finds the name)
+  const away = s > SHEET + 1.05; glass.style.visibility = away ? 'hidden' : ''; pile.style.display = away ? 'none' : ''; if (away) { sleeve.style.visibility = 'hidden'; you.style.opacity = 0; you.classList.remove('on'); return; }   // (see-through, not hidden: the keyboard still finds the name)
   const deep = (fine ? -2 : 2) * ease(seg(s, .95, 1.4)) * (1 - seg(q, 5.1, 5.6)); eye.x = sway.x * deep; eye.y = sway.y * deep;       // from the print to the flower
   const pull = seg(s, 0, .8), damp = seg(s, .05, .82), close = ease(seg(q, 5.18, 5.72));
   const lip = mix(mix(M.edge + nudge, low, Math.pow(pull, 1.15)), seal, close);
@@ -899,7 +902,7 @@ function paint(){
   });
   const pour = seg(q, 5.60, 5.78), press = ease(seg(q, 5.82, 5.90)), form = seg(q, 5.88, 5.99); you.style.opacity = form.toFixed(3); you.classList.toggle('on', form > .6);
   if (!GL || !root.classList.contains('gl')) {       // no 3D (yet): the same things, flat
-    sleeve.style.transform = `translate3d(0,${(lip - vh).toFixed(2)}px,0)`; sleeve.style.visibility = ''; vellum.style.backgroundColor = `rgba(255,255,255,${mix(mix(.6, .74, pull), mix(.8, .68, tint), close).toFixed(3)})`;
+    sleeve.style.transform = `translate3d(0,${(lip - floor).toFixed(2)}px,0)`; sleeve.style.visibility = ''; vellum.style.backgroundColor = `rgba(255,255,255,${mix(mix(.6, .74, pull), mix(.8, .68, tint), close).toFixed(3)})`;
     stage.style.backgroundColor = `rgb(${[236, 237, 238].map(v => Math.round(mix(255, v, seg(s, .84, 1.3)))).join()})`; things[0].el.style.opacity = seg(damp, .2, 1); wax.style.visibility = pour > 0 ? '' : 'hidden'; wax.style.opacity = pour; wax.style.transform = `translate3d(${vw / 2}px,${(notch * .35).toFixed(1)}px,0) rotate(-8deg) scale(${mix(1.6, 1, press).toFixed(3)})`; if (!GL) return;
   } else if (things[0].el.style.opacity) { things[0].el.style.opacity = stage.style.backgroundColor = ''; }
   const touch = finger.now * (1 - seg(s, .1, .5)); if (damp < 1) soak(damp, touch);
