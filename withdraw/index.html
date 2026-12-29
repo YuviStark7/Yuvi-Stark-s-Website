@@ -170,7 +170,7 @@
   // The address of the relay that emails the receipt (source and setup steps:
   // tools/withdrawal-worker.js). While it is empty nothing is sent from here and
   // the page says so: the button opens an email with the withdrawal written out.
-  const WITHDRAW_API = '';
+  const WITHDRAW_API = 'https://yuvistark-withdrawal.yuvraj11argal.workers.dev/';
 
   const $ = id => document.getElementById(id);
   const root = document.documentElement, form = $('form'), FIELDS = ['name', 'order', 'email'];
