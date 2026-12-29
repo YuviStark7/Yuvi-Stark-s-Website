@@ -81,11 +81,11 @@
     .held > .lift { transform:scale(1.06) rotate(-2deg); }
     .print .lift { background:var(--paper); padding:calc(var(--pad, 10.5*var(--u))); }
     .print::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:var(--sh, 1); box-shadow:0 calc(1*var(--k, var(--u))) calc(3*var(--k, var(--u))) rgba(20,24,30,.24), 0 calc(16*var(--k, var(--u))) calc(30*var(--k, var(--u))) calc(-8*var(--k, var(--u))) rgba(20,24,30,.38); }
-    .letter .lift { position:relative; font-family:'Hand', 'Bradley Hand', cursive; letter-spacing:0; font-size:calc(13.6*var(--u)); line-height:1.42; padding:calc(21*var(--u)) calc(19*var(--u));
+    .letter .lift { position:relative; font-family:'Hand', 'Bradley Hand', cursive; letter-spacing:0; font-size:calc(14.4*var(--u)); line-height:1.52; padding:calc(21*var(--u)) calc(19*var(--u));
       background:linear-gradient(rgba(30,36,44,0) 29%, rgba(30,36,44,.11) 33.1%, rgba(255,255,255,.95) 33.5%, rgba(30,36,44,0) 37%, rgba(30,36,44,0) 62%, rgba(30,36,44,.11) 66.3%, rgba(255,255,255,.95) 66.7%, rgba(30,36,44,0) 70%), #fbfbfa;
       box-shadow:0 1px 2px rgba(20,24,30,.26), 0 calc(16*var(--u)) calc(30*var(--u)) calc(-8*var(--u)) rgba(20,24,30,.38); }
     .letter span { display:block; white-space:nowrap; } .letter span:last-of-type { margin-top:.5em; }
-    .letter svg { position:absolute; width:37%; right:10%; bottom:11%; fill:currentColor; }
+    .letter svg { position:absolute; width:37%; right:10%; bottom:25%; fill:currentColor; }
     .live .sticker { touch-action:none; }
     .sticker img, .sticker svg { filter:drop-shadow(0 1px 1px rgba(20,24,30,.4)) drop-shadow(0 6px 8px rgba(20,24,30,.26)); }
     .sticker svg { width:100%; height:100%; overflow:visible; }
@@ -321,7 +321,7 @@
       </div>
       <div class="pile" id="pile">
         <div class="thing print" data-k="print" style="--w:211;--h:292;--x:-60;--y:-30;--r:-8deg;--s:.88"><div class="lift"><img src="a/face.webp" width="1000" height="1425" alt="A watercolour portrait by Yuvi Stark: a woman with one hand against her face, half of her in orange, half in blue" fetchpriority="low" draggable="false"></div></div>
-        <div class="thing letter" data-k="letter" style="--w:206;--h:288;--x:60;--y:12;--r:8deg;--s:.88"><div class="lift">Dear Whoever,<span data-line>I came here curious.</span><span data-line>Stayed for the plot.</span><span data-line>Painted a few worlds.</span><span data-line>Built a few dreams.</span><span data-line>Got lost, beautifully.</span><span data-line>Found stories worth sharing.</span><span data-line>Now, here’s yours.</span><svg viewBox="-174 -571 1494 847" role="img" aria-label="Yuvi"><use href="#g26" x="0" y="0"/><use href="#g27" x="435" y="0"/><use href="#g8" x="749" y="0"/><use href="#g11" x="1023" y="0"/></svg></div></div>
+        <div class="thing letter" data-k="letter" style="--w:206;--h:288;--x:60;--y:12;--r:8deg;--s:.88"><div class="lift">Dear Whoever,<span data-line>I came here curious.</span><span data-line>Stayed for the plot.</span><span data-line>Painted a few worlds.</span><span data-line>Got lost, beautifully.</span><span data-line>Saved you the best parts.</span><span data-line>You’re welcome.</span><svg viewBox="-174 -571 1494 847" role="img" aria-label="Yuvi"><use href="#g26" x="0" y="0"/><use href="#g27" x="435" y="0"/><use href="#g8" x="749" y="0"/><use href="#g11" x="1023" y="0"/></svg></div></div>
         <div class="thing sticker" data-k="curls" style="--w:112;--h:171;--x:-118;--y:88;--r:-13deg;--s:.94"><div class="lift"><img src="a/st-curls.webp" width="420" height="642" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
         <div class="thing sticker" data-k="fizz" style="--w:158;--h:125;--x:98;--y:-128;--r:11deg;--s:.9"><div class="lift"><img src="a/st-champagne.webp" width="480" height="380" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
         <div class="thing sticker" data-k="red" style="--w:108;--h:147;--x:128;--y:92;--r:12deg;--s:.9"><div class="lift"><img src="a/st-red.webp" width="420" height="572" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
@@ -730,7 +730,7 @@ function stain(box){
 // moment each word was written, so that scrolling writes it.
 const sheetOf = document.createElement('canvas'), LETTER = $$('.letter [data-line]').map(e => e.textContent);      // the text is in the page, one line each
 function writeLetter(){
-  if (!GL) return; const W = sheetOf.width = 1024, H = sheetOf.height = 1432, g = sheetOf.getContext('2d'), fs = 67, lh = 91, x0 = 96, wide = W - x0 * 1.9;
+  if (!GL) return; const W = sheetOf.width = 1024, H = sheetOf.height = 1432, g = sheetOf.getContext('2d'), fs = 72, lh = 104, x0 = 96, wide = W - x0 * 1.9;
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const font = n => `${n}px Hand, "Bradley Hand", cursive`, who = (nameEl.value.trim() || 'Whoever');
   const all = [`Dear ${who},`, ...LETTER], total = all.reduce((n, l) => n + l.length + 5, 0) * 1.16; let t = 0, y = 132;
   g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; const jot = [.004, -.006, .003, .007, -.004, .005, -.007, .002, -.003, .006];
