@@ -638,12 +638,13 @@
     .nl-msg.err { color:#b00020; opacity:0.95; }
 
     /* footer */
-    .site-foot { margin-top:64px; border-top:1px solid #ededed; padding:24px 0 44px;
+    .site-foot { margin-top:64px; border-top:1px solid #f7f7f7; padding:24px 0 44px;
       display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;
-      font-family:'Montserrat',sans-serif; font-size:11px; opacity:0.45; }
+      font-family:'Montserrat',sans-serif; font-size:11px; color:rgba(10,10,10,0.45); }
     .site-foot .links { display:flex; gap:20px; flex-wrap:wrap; }
     .site-foot a { color:inherit; text-decoration:none; cursor:pointer; }
     .site-foot a:hover { text-decoration:underline; }
+    .site-foot a.withdraw { color:#0a0a0a; font-weight:600; }   /* the law wants it easy to see */
 
     /* legal pages */
     #legal-overlay { background:#fff; }
@@ -661,6 +662,8 @@
     .legal-sec .todo { background:#fff6d6; border:1px solid #f0e2a8; border-radius:8px;
       padding:14px 16px; font-size:12.5px; line-height:1.7; opacity:1; margin-bottom:30px; }
     .legal-sec .legal-form { border-left:2px solid rgba(0,0,0,0.12); padding-left:16px; }
+    .legal-sec p.withdraw { opacity:1; margin:20px 0 22px; }
+    .legal-sec p.withdraw a { display:inline-block; font-size:13px; letter-spacing:0.02em; line-height:1.4; text-align:center; text-decoration:none; }
 
     /* Language switch at the right of the tabs. Each page holds one block per
        language; the overlay's data-lang decides which is shown. */
@@ -1095,7 +1098,7 @@
       <section class="legal-sec on" id="legal-terms">
       <div class="l10n" lang="en">
         <h1>Terms &amp; Conditions</h1>
-        <div class="upd">LAST UPDATED 11 SEPTEMBER 2026</div>
+        <div class="upd">LAST UPDATED 29 DECEMBER 2026</div>
         <div class="todo"><b>Before selling:</b> replace every [SQUARE BRACKET]. Italian law requires
           your full legal name, address and VAT number (P.IVA) to be shown to buyers (D.Lgs. 70/2003
           art. 7). Confirm your VAT regime with a commercialista, it decides the wording in section 7.</div>
@@ -1173,7 +1176,9 @@
 
         <h2>10. RIGHT OF WITHDRAWAL</h2>
         <p>Consumers have 14 days to withdraw from a purchase without giving a reason. How it works,
-          the model form, and the exceptions are set out under Shipping &amp; Returns.</p>
+          the model form, and the exceptions are set out under Shipping &amp; Returns. You can withdraw
+          online at any time in those 14 days: <a href="/withdraw/?lang=en" style="color:inherit">withdraw from
+          contract here</a>.</p>
 
         <h2>11. COMMISSIONS</h2>
         <p>Commissioned and made-to-order works are governed by a separate written agreement. Because
@@ -1206,7 +1211,7 @@
 
       <div class="l10n" lang="it">
         <h1>Termini e Condizioni</h1>
-        <div class="upd">ULTIMO AGGIORNAMENTO 11 SETTEMBRE 2026</div>
+        <div class="upd">ULTIMO AGGIORNAMENTO 29 DICEMBRE 2026</div>
         <div class="todo"><b>Prima di vendere:</b> sostituire ogni [PARENTESI QUADRA]. La legge italiana
           richiede che nome legale completo, indirizzo e Partita IVA siano indicati agli acquirenti
           (D.Lgs. 70/2003, art. 7). Verificare il regime IVA con un commercialista: determina la
@@ -1291,7 +1296,9 @@
 
         <h2>10. DIRITTO DI RECESSO</h2>
         <p>I consumatori dispongono di 14 giorni per recedere da un acquisto senza indicarne il motivo.
-          Modalità, modulo tipo ed eccezioni sono illustrati nella sezione Spedizioni e Resi.</p>
+          Modalità, modulo tipo ed eccezioni sono illustrati nella sezione Spedizioni e Resi. Può recedere
+          online in qualsiasi momento durante questi 14 giorni: <a href="/withdraw/?lang=it" style="color:inherit">recedere
+          dal contratto qui</a>.</p>
 
         <h2>11. OPERE SU COMMISSIONE</h2>
         <p>Le opere su commissione e realizzate su ordinazione sono disciplinate da un accordo scritto
@@ -1328,7 +1335,7 @@
       <section class="legal-sec" id="legal-privacy">
       <div class="l10n" lang="en">
         <h1>Privacy Policy</h1>
-        <div class="upd">LAST UPDATED 8 OCTOBER 2026</div>
+        <div class="upd">LAST UPDATED 29 DECEMBER 2026</div>
         <div class="todo"><b>Before selling:</b> replace the [SQUARE BRACKETS].</div>
 
         <h2>1. WHO IS RESPONSIBLE</h2>
@@ -1340,7 +1347,8 @@
         <p>This website uses no analytics, and the only tracking on it is Meta&rsquo;s advertising
           pixel, which loads only if you accept it in the banner. Decline and nothing is loaded and
           nothing is set. Apart from that we collect personal data only when you choose to give it: to
-          buy a work, to join the mailing list, or to write to us. We never sell it.</p>
+          buy a work, to withdraw from an order, to join the mailing list, or to write to us. We never
+          sell it.</p>
 
         <h2>3. WHAT WE COLLECT, WHY, AND ON WHAT LEGAL BASIS</h2>
         <ul>
@@ -1357,6 +1365,9 @@
             details go directly to Shopify&rsquo;s payment partners and are never seen or stored by
             us. Basis: performing our contract with you (art. 6(1)(b)), and our legal obligations
             under Italian tax and accounting law (art. 6(1)(c)).</li>
+          <li><b>Withdrawing from an order.</b> Your name, your email address, your order and the date and
+            time, which you send us with the online function. We use them to email you the receipt and to
+            refund you. Basis: our legal obligations under consumer law (art. 6(1)(c)).</li>
           <li><b>Joining the mailing list.</b> Your email address, kept in our Shopify customer list
             with the date and means of your consent. Basis: your consent (art. 6(1)(a)), which you
             can withdraw at any time using the unsubscribe link in every email, or by writing to us.</li>
@@ -1370,19 +1381,22 @@
 
         <h2>4. WHAT YOU HAVE TO GIVE</h2>
         <p>Giving us personal data is voluntary. To complete a purchase we need your name, email and
-          delivery address; without them we cannot deliver your order. The mailing list needs only
-          an email address.</p>
+          delivery address; without them we cannot deliver your order. To withdraw online we need your
+          name, your order and an email address for the receipt. The mailing list needs only an email
+          address.</p>
 
         <h2>5. WHO ELSE RECEIVES IT</h2>
         <p>We share data only with the providers we need. GitHub, Shopify, which also runs our mailing
-          list, and Cloudflare process it on our behalf, under a data processing agreement. The courier and our
+          list, Cloudflare and Resend process it on our behalf, under a data processing agreement. The courier and our
           accountant receive only what they need to deliver your order and keep our accounts.</p>
         <ul>
           <li>GitHub, Inc. (website hosting), United States.</li>
           <li>Shopify International Limited (shop, checkout, orders and mailing list), Ireland, with
             processing in Canada and elsewhere.</li>
-          <li>Cloudflare, Inc. (passes mailing list sign-ups on to Shopify and does not store them),
-            United States.</li>
+          <li>Cloudflare, Inc. (passes mailing list sign-ups on to Shopify and online withdrawals on to
+            Resend, and does not store them), United States.</li>
+          <li>Plus Five Five, Inc., known as Resend (sends the receipt for an online withdrawal), United
+            States.</li>
           <li>Meta Platforms Ireland Limited (advertising pixel, only if you accept it), Ireland, with
             processing in the United States.</li>
           <li>The courier delivering your order, which receives your name, address and phone number.</li>
@@ -1402,6 +1416,8 @@
         <h2>7. HOW LONG WE KEEP IT</h2>
         <ul>
           <li><b>Orders and invoices:</b> 10 years, as Italian law requires (Civil Code, art. 2220).</li>
+          <li><b>Withdrawals:</b> kept with the order they belong to, for the same 10 years. Resend deletes
+            its copy of the emails after about 30 days.</li>
           <li><b>Mailing list:</b> until you unsubscribe. Afterwards we keep only the record of your
             consent and its withdrawal, as proof.</li>
           <li><b>Emails:</b> for as long as needed to deal with your request, and no more than two
@@ -1436,7 +1452,7 @@
 
       <div class="l10n" lang="it">
         <h1>Informativa sulla Privacy</h1>
-        <div class="upd">ULTIMO AGGIORNAMENTO 8 OTTOBRE 2026</div>
+        <div class="upd">ULTIMO AGGIORNAMENTO 29 DICEMBRE 2026</div>
         <div class="todo"><b>Prima di vendere:</b> sostituire le [PARENTESI QUADRE].</div>
 
         <h2>1. TITOLARE DEL TRATTAMENTO</h2>
@@ -1448,7 +1464,8 @@
         <p>Questo sito non utilizza strumenti di analisi e l’unico strumento di tracciamento presente è
           il pixel pubblicitario di Meta, che viene caricato solo se Lei lo accetta nel banner. Se
           rifiuta, non viene caricato né installato nulla. Per il resto raccogliamo dati personali solo
-          quando è Lei a fornirceli: per acquistare un’opera, iscriversi alla newsletter o scriverci.
+          quando è Lei a fornirceli: per acquistare un’opera, recedere da un ordine, iscriversi alla
+          newsletter o scriverci.
           Non li vendiamo mai.</p>
 
         <h2>3. QUALI DATI, PERCHÉ E SU QUALE BASE GIURIDICA</h2>
@@ -1469,6 +1486,10 @@
             Shopify e non vengono mai visti né conservati da noi. Base giuridica: l’esecuzione del
             contratto (art. 6, par. 1, lett. b) e l’adempimento degli obblighi di legge in materia
             fiscale e contabile (art. 6, par. 1, lett. c).</li>
+          <li><b>Recesso da un ordine.</b> Nome, indirizzo email, ordine, data e ora, che ci invia tramite la
+            funzione online. Li utilizziamo per inviarLe la ricevuta via email e per rimborsarLa. Base
+            giuridica: l’adempimento degli obblighi di legge a tutela dei consumatori (art. 6, par. 1,
+            lett. c).</li>
           <li><b>Iscrizione alla newsletter.</b> Il Suo indirizzo email, conservato nell’elenco clienti
             di Shopify insieme alla data e alle modalità del consenso. Base giuridica: il Suo consenso
             (art. 6, par. 1, lett. a), revocabile in qualsiasi momento tramite il link di disiscrizione
@@ -1485,20 +1506,23 @@
 
         <h2>4. NATURA DEL CONFERIMENTO</h2>
         <p>Il conferimento dei dati è facoltativo. Per completare un acquisto sono necessari nome, email
-          e indirizzo di spedizione; in loro assenza non è possibile consegnare l’ordine. Per la
+          e indirizzo di spedizione; in loro assenza non è possibile consegnare l’ordine. Per
+          recedere online sono necessari il nome, l’ordine e un indirizzo email per la ricevuta. Per la
           newsletter è sufficiente l’indirizzo email.</p>
 
         <h2>5. DESTINATARI DEI DATI</h2>
         <p>Condividiamo i dati solo con i fornitori necessari. GitHub, Shopify, che gestisce anche la
-          newsletter, e Cloudflare li trattano per nostro conto, in qualità di responsabili del trattamento, sulla
+          newsletter, Cloudflare e Resend li trattano per nostro conto, in qualità di responsabili del trattamento, sulla
           base di un accordo sul trattamento dei dati. Il corriere e il nostro commercialista ricevono
           solo quanto necessario a consegnare l’ordine e a tenere la contabilità.</p>
         <ul>
           <li>GitHub, Inc. (hosting del sito), Stati Uniti.</li>
           <li>Shopify International Limited (shop, checkout, ordini e newsletter), Irlanda, con
             trattamenti in Canada e altrove.</li>
-          <li>Cloudflare, Inc. (inoltra a Shopify le iscrizioni alla newsletter e non le conserva),
-            Stati Uniti.</li>
+          <li>Cloudflare, Inc. (inoltra a Shopify le iscrizioni alla newsletter e a Resend i recessi
+            online, e non li conserva), Stati Uniti.</li>
+          <li>Plus Five Five, Inc., nota come Resend (invia la ricevuta del recesso online), Stati
+            Uniti.</li>
           <li>Meta Platforms Ireland Limited (pixel pubblicitario, solo se lo accetta), Irlanda, con
             trattamenti negli Stati Uniti.</li>
           <li>Il corriere che consegna l’ordine, che riceve nome, indirizzo e numero di telefono.</li>
@@ -1519,6 +1543,8 @@
         <ul>
           <li><b>Ordini e fatture:</b> 10 anni, come previsto dalla legge italiana (Codice Civile, art.
             2220).</li>
+          <li><b>Recessi:</b> conservati insieme all’ordine a cui si riferiscono, per gli stessi 10 anni.
+            Resend elimina la propria copia delle email dopo circa 30 giorni.</li>
           <li><b>Newsletter:</b> fino alla disiscrizione. Successivamente conserviamo solo la
             registrazione del consenso e della sua revoca, a fini probatori.</li>
           <li><b>Email:</b> per il tempo necessario a gestire la richiesta, e comunque non oltre due anni
@@ -1683,7 +1709,7 @@
       <section class="legal-sec" id="legal-shipping">
       <div class="l10n" lang="en">
         <h1>Shipping &amp; Returns</h1>
-        <div class="upd">LAST UPDATED 11 SEPTEMBER 2026</div>
+        <div class="upd">LAST UPDATED 29 DECEMBER 2026</div>
 
         <h2>DISPATCH</h2>
         <p>Each original is framed and packed by hand before it ships, which usually takes about a
@@ -1709,7 +1735,10 @@
           without giving any reason. The withdrawal period expires 14 days after the day on which
           you, or a third party you have named other than the carrier, take physical possession of
           the work.</p>
-        <p>To exercise it, tell us of your decision by a clear statement, for example an email to
+        <p>To exercise it, use the online function here. We email you a receipt straight away, with what
+          you sent and the date and time.</p>
+        <p class="withdraw"><a class="btn-primary" href="/withdraw/?lang=en">Withdraw from contract here</a></p>
+        <p>You can also tell us of your decision by any other clear statement, for example an email to
           hey@yuvistark.com. You may use the model form below, but you do not have to. It is enough
           to send your notice before the period expires.</p>
         <p><b>Refund.</b> We will refund all payments received from you, including the cost of
@@ -1750,7 +1779,7 @@
 
       <div class="l10n" lang="it">
         <h1>Spedizioni e Resi</h1>
-        <div class="upd">ULTIMO AGGIORNAMENTO 11 SETTEMBRE 2026</div>
+        <div class="upd">ULTIMO AGGIORNAMENTO 29 DICEMBRE 2026</div>
 
         <h2>SPEDIZIONE</h2>
         <p>Ogni originale viene incorniciato e imballato a mano prima della spedizione, operazione che
@@ -1777,10 +1806,13 @@
         <p>Se è un consumatore, ha il diritto di recedere dal presente contratto, senza indicarne le
           ragioni, entro 14 giorni. Il periodo di recesso scade dopo 14 giorni dal giorno in cui Lei, o
           un terzo diverso dal vettore e da Lei designato, acquisisce il possesso fisico dell’opera.</p>
-        <p>Per esercitare il diritto di recesso, è tenuto a informarci della Sua decisione tramite una
-          dichiarazione esplicita, ad esempio un’email a hey@yuvistark.com. A tal fine può utilizzare il
-          modulo tipo di recesso riportato di seguito, ma non è obbligatorio. Per rispettare il termine
-          è sufficiente inviare la comunicazione prima della scadenza del periodo di recesso.</p>
+        <p>Per esercitare il diritto di recesso può usare la funzione online qui sotto. Le inviamo subito via
+          email una ricevuta con il contenuto della Sua dichiarazione, la data e l’ora.</p>
+        <p class="withdraw"><a class="btn-primary" href="/withdraw/?lang=it">Recedere dal contratto qui</a></p>
+        <p>Può informarci della Sua decisione anche tramite qualsiasi altra dichiarazione esplicita, ad
+          esempio un’email a hey@yuvistark.com. A tal fine può utilizzare il modulo tipo di recesso
+          riportato di seguito, ma non è obbligatorio. Per rispettare il termine è sufficiente inviare
+          la comunicazione prima della scadenza del periodo di recesso.</p>
         <p><b>Rimborso.</b> Se recede dal contratto, Le saranno rimborsati tutti i pagamenti effettuati a
           nostro favore, compresi i costi di consegna (ad eccezione dei costi supplementari derivanti
           dalla Sua eventuale scelta di un tipo di consegna diverso dal tipo meno costoso di consegna
@@ -2340,6 +2372,7 @@ function footerHTML(){
       <a data-legal="privacy">Privacy</a>
       <a data-legal="cookies">Cookies</a>
       <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>
+      <a class="withdraw" href="/withdraw/">Withdraw from contract here</a>
     </span>`;
 }
 

@@ -19,6 +19,10 @@ The website has three horizontal sections: Art Direction on the left, the landin
   - [Blend, for Illy Caffè (2025)](https://yuvistark.com/art-direction/illy-caffe/): a TV series concept and investor pitch deck, built on a generated visual library.
   - [The Timeless Ride (2024)](https://yuvistark.com/art-direction/the-timeless-ride/): a documentary concept, pitch deck and website.
 
+## Returns
+
+- [Withdraw from contract](https://yuvistark.com/withdraw/): the online form for withdrawing from an order within 14 days of delivery, in English and Italian. The full rules are under [Shipping and returns](https://yuvistark.com/shipping/).
+
 ## Mail club
 
 - [Dear Whoever](https://yuvistark.com/dear-whoever/): a monthly mail club by post, €9.99 a month with postage included, sent worldwide from Italy. Each envelope holds an art print, a letter signed by hand and stickers, and some months a stolen flower (a painted one outside the EU). Subscriptions open soon; the page takes emails until then.
