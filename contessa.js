@@ -155,7 +155,7 @@ const NOW = {}, AIM = {}, REST = { head:0, hx:0, hy:0, shades:0, lid:0, look:0, 
 Object.assign(NOW, REST); Object.assign(AIM, REST);
 const SPEED = { head:10, shades:8, lid:22, look:7, arm:9, lean:8, legF:22, legB:22, sit:9, hold:7 };
 // body and gaze are angles: 0 faces you, 50 is the sheet's view to the right, -50 to the left
-const me = { x:-300, y:-300, face:1, body:VIEW, gaze:VIEW, size:.3, sizeAim:.3, rot:0, squash:1, sv:0, flying:false, back:false, letter:false, mode:'stand', clip:0, z:525, alpha:1, blink:2 };
+const me = { x:-300, y:-300, face:1, body:VIEW, gaze:VIEW, size:.3, sizeAim:.3, rot:0, squash:1, sv:0, flying:false, back:false, letter:false, mode:'stand', peek:0, peekAim:0, z:525, alpha:1, blink:2 };
 const settle = () => { Object.assign(AIM, REST); mark(null); me.back = false; };
 const bump = v => { me.sv += v; };
 const turnTo = (k, to, w, dt) => { const v = 'v' + k; dt = Math.min(dt, .05); me[v] = (me[v] || 0) + ((to - me[k]) * w * w - 2 * w * (me[v] || 0)) * dt; me[k] += me[v] * dt; };   // eases in and out
@@ -245,6 +245,7 @@ function hull(pts){
 }
 function draw(t, dt){
   for (const k in NOW) NOW[k] += (AIM[k] - NOW[k]) * (1 - Math.exp(-dt * (SPEED[k] || 10)));
+  me.peek += (me.peekAim - me.peek) * (1 - Math.exp(-dt * 8));
   me.size += (me.sizeAim - me.size) * (1 - Math.exp(-dt * 6));
   me.sv += ((1 - me.squash) * 420 - me.sv * 17) * dt; me.squash = clamp(me.squash + me.sv * dt, .62, 1.3);
   // the head leads and the body follows, as it does with anyone
@@ -255,11 +256,9 @@ function draw(t, dt){
   svg.style.width = 320 * u + 'px'; svg.style.height = 300 * u + 'px'; svg.style.left = -FX * u + 'px'; svg.style.top = -FY * u + 'px';
   host.style.transform = `translate3d(${me.x.toFixed(2)}px,${me.y.toFixed(2)}px,0)`;
   host.style.opacity = me.alpha; host.style.zIndex = me.z;
-  // clip: only what is past this line shows, for looking round the end of the pill
-  svg.style.clipPath = me.clip ? (me.face > 0 ? `inset(-200% -200% -200% ${me.clip * u}px)` : `inset(-200% ${me.clip * u}px -200% -200%)`) : '';
   const sy = me.squash + breath, sx = 1 + (1 - me.squash) * .55 - breath * .6, scale = `translate(${FX} ${FY}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-FX} ${-FY})`;
   if (me.flying) T(part.all, `rotate(${(me.rot * Math.sin(me.body * RAD)).toFixed(2)} 160 130) ${scale}`);
-  else T(part.all, `translate(0 ${NOW.sit * 58}) rotate(${(me.face * NOW.lean + me.rot).toFixed(2)} ${FX} ${FY}) ${scale}`);
+  else T(part.all, `translate(0 ${NOW.sit * 58}) ${me.mode === 'head' ? `rotate(${(me.face * 17 * me.peek).toFixed(2)} ${FX} 112)` : `rotate(${(me.face * NOW.lean + me.rot).toFixed(2)} ${FX} ${FY})`} ${scale}`);
   drawHead(t, drawBody(t));
   const head = me.mode === 'head'; ['trunk', 'tailInk', 'bodyInk'].forEach(k => show(k, !head)); if (head) { show('legs', false); show('crease', false); show('wrist', false); }
   part.cup.style.display = AIM.cup > .5 ? '' : 'none';
@@ -322,8 +321,12 @@ function onTop(el, at){
 }
 const floor = at => { const home = surface(); return { kind: 'floor', at: () => surface() === home ? { x: innerWidth * at, y: innerHeight - 1 } : null }; };
 const side  = (dir, at) => { const home = surface(); return { kind: 'side', face: dir, at: () => surface() !== home ? null : { x: dir > 0 ? 40 * baseSize() : innerWidth - 40 * baseSize(), y: innerHeight * at } }; };
-const pillEnd = dir => { const home = surface(); return { kind: 'pill', face: dir, at: () => { if (surface() !== home) return null; const r = pill();
-  return { x: dir > 0 ? r.right + 2 : r.left - 2, y: r.top + r.height / 2 + 224 * pillSize() }; } }; };
+// Behind the end of the pill. TUCKED and PEEKING are sizes at which nothing of her is taller
+// than the pill, so it hides her by itself: she flies in behind it, then puts her head out.
+const TUCKED = .15, PEEKING = .22;
+const pillEnd = dir => { const home = surface(); return { kind: 'pill', face: dir, at: () => { if (surface() !== home) return null;
+  const r = pill(), end = dir > 0 ? r.right : r.left, mid = r.top + r.height / 2;
+  return me.mode === 'head' ? { x: end + dir * (mix(-42, -1, me.peek) + Math.max(0, NOW.look) * .13), y: mid + 208 * PEEKING } : { x: end - dir * 42, y: mid + 175 * TUCKED }; } }; };
 
 function choose(not){
   const s = surface(), root = s || document, out = [];
@@ -361,6 +364,7 @@ function follow(){
     const work = clamp((vy < 0 ? .9 : .35) + (p.t < .2 || p.t > .78 ? .6 : 0), .3, 1);
     p.phase += (now - (p.lt ?? now)) * mix(9, 17, work); p.lt = now;
     NOW.beat = AIM.beat = mix(.1, Math.sin(p.phase), mix(.45, 1, work));
+    if (p.behind && p.t > .22) { p.behind = false; me.z = 525; }   // out from behind the pill
     if (p.grow) me.size = me.sizeAim = mix(p.grow, p.size, smooth(p.t));
     if (p.t >= 1) { path = null; p.done = true; }
   } else if (perch && !me.flying) {
@@ -371,9 +375,10 @@ function follow(){
 async function fly(to, o = {}){
   if (calm) { await blink(() => { me.x = to().x; me.y = to().y; }); return; }
   const a = { x: me.x, y: me.y }, z = to(), d = Math.hypot(z.x - a.x, z.y - a.y), lift = o.lift ?? rnd(60, 170);
-  me.flying = true; me.mode = 'stand'; me.clip = 0; me.z = o.z || 525; perch = null; me.back = false; mark(null);
+  const behind = me.z === 499 && perch && perch.kind === 'pill' && !o.z;
+  me.flying = true; me.mode = 'stand'; me.z = behind ? 499 : o.z || 525; perch = null; me.back = false; mark(null);
   Object.assign(AIM, REST);
-  const p = path = { a, t: 0, last: now, phase: 0, end: z, to, dur: o.dur || clamp(d / 260, 1.2, 3.4), grow: o.grow, size: o.size || baseSize(),
+  const p = path = { a, behind, t: 0, last: now, phase: 0, end: z, to, dur: o.dur || clamp(d / 260, 1.2, 3.4), grow: o.grow, size: o.size || baseSize(),
     b: { x: a.x + (z.x - a.x) * rnd(.1, .4) + rnd(-90, 90), y: Math.min(a.y, innerHeight) - lift }, cx: (a.x < z.x ? -1 : 1) * rnd(50, 130), cy: -(o.drop ?? rnd(50, 120)) };
   if (!o.grow) me.sizeAim = p.size;
   await until(() => p.done);
@@ -381,18 +386,19 @@ async function fly(to, o = {}){
 async function blink(change){
   for (let i = 1; i >= 0; i -= .2) { me.alpha = i; await wait(.03); } change(); for (let i = 0; i <= 1; i += .2) { me.alpha = i; await wait(.03); } me.alpha = 1;
 }
-async function takeOff(){ if (calm || me.flying) return; mark(null); me.back = false; Object.assign(AIM, REST); if (me.mode === 'head') return; me.sv = -5; await wait(.16); }
+async function takeOff(){ if (calm || me.flying) return; mark(null); me.back = false; Object.assign(AIM, REST); if (me.mode === 'head') { me.peekAim = 0; await wait(.45); me.mode = 'stand'; me.size = TUCKED; const a = perch && perch.at(); if (a) { me.x = a.x; me.y = a.y; } return; } me.sv = -5; await wait(.16); }
 function land(p){
   perch = p; me.flying = false; me.rot = 0; me.squash = calm ? 1 : .8; me.z = p.kind === 'pill' ? 499 : 525; settle();
   Object.assign(NOW, { sit: 0, arm: 0 });
-  if (p.kind === 'pill') { me.mode = 'head'; me.clip = 154; me.size = me.sizeAim = pillSize(); }
-  else { me.mode = 'stand'; me.clip = 0; me.sizeAim = baseSize(); }
+  if (p.kind === 'pill') { me.mode = 'head'; me.squash = 1; me.size = me.sizeAim = PEEKING; me.peek = calm ? 1 : 0; me.peekAim = 1; }
+  else { me.mode = 'stand'; me.sizeAim = baseSize(); }
   if (p.face) me.face = p.face; else me.face = me.x > innerWidth * .62 ? -1 : me.x < innerWidth * .38 ? 1 : me.face;
   if (p.kind === 'side') { NOW.lean = 0; AIM.lean = 13; AIM.sit = NOW.sit = 1; }
   AIM.hold = me.letter && p.kind !== 'pill' ? 1 : 0;
   if (calm) faceNow();
 }
-async function moveTo(p, o){ await takeOff(); await fly(() => p.at(), o); if (!p.at()) return moveTo(choose(), o); land(p); await wait(.45); }
+const flight = (p, o) => p.kind === 'pill' ? { ...o, size: TUCKED, z: 499 } : o;
+async function moveTo(p, o){ await takeOff(); await fly(() => p.at(), flight(p, o)); if (!p.at()) return moveTo(choose(), o); land(p); await wait(.45); }
 
 // ── What she does with herself ───────────────────────────────────────────────
 const upright = () => perch && perch.kind !== 'side' && perch.kind !== 'pill';
@@ -439,7 +445,7 @@ function call(){
     const p = choose(), s = startPoint(); Object.assign(me, s, { face: s.x < innerWidth / 2 ? 1 : -1, back: false }); faceNow();
     host.classList.add('here'); if (!raf) raf = requestAnimationFrame(frame);
     // from far off she starts small, and grows as she comes in
-    await fly(() => p.at() || p.end, { dur: rnd(3.2, 4.2), grow: baseSize() * rnd(.45, .8), lift: rnd(-40, 160) });
+    await fly(() => p.at() || p.end, flight(p, { dur: rnd(3.2, 4.2), grow: baseSize() * rnd(.45, .8), lift: rnd(-40, 160) }));
     if (p.at()) land(p); else await moveTo(choose()); state = 'sitting'; stay = now + STAYS; spot = now + rnd(16, 24); await wait(.5); base(); await lounge();
   });
   return true;
@@ -529,6 +535,7 @@ function deliver(){
   });
 }
 let touched = false;
+btn.addEventListener('mousedown', e => e.preventDefault());   // no focus ring for a mouse or a finger, only for the keyboard
 btn.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   if (state === 'offering') deliver();
