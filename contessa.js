@@ -29,64 +29,43 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const smooth = t => t * t * (3 - 2 * t);
 
 // ── The drawing ──────────────────────────────────────────────────────────────
-// Traced from the character sheet. One unit is one pixel of the sheet's large pose; she
-// faces right and her heels stand at (160, 276).
-const G = '#03482f', C = '#f45b43', S = '#7a3526', O = '#e58b3d', W = '#fffaf2';
-const FX = 160, FY = 276;
-const boot = 'M-7 -4 L8 -4 L10 12 L15 13 C17 24 24 31 34 35 C39 37 40 43 35 44 L17 44 L8 33 L8 43 L0 44 C-1 34 -4 26 -4 15 L-6 13 Z';
-const star = (x, y, r) => `<path d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r * .8} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r * .8} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${W}"/>`;
+// She is a small solid figure drawn in ink, not a flat picture: every frame her parts are
+// placed round an upright axis, turned, and outlined again. So when she looks the other way
+// her beak, glasses, scarf and tail really travel round her. The proportions are measured
+// from the character sheet, which shows her three quarters on (that is VIEW below).
+// One unit is one pixel of the sheet's large pose; she stands at (160, 290).
+const G = '#03573a', C = '#fc6a53', S = '#bf3a20', O = '#f7743a', W = '#fffaf2', GOLD = '#ffe9b8';
+const FX = 160, FY = 290;
+const VIEW = 50, AWAY = 122, RAD = Math.PI / 180, S0 = Math.sin(VIEW * RAD), C0 = Math.cos(VIEW * RAD);
+const star = (x, y, r) => `<path d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r * .8} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r * .8} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${GOLD}"/>`;
+const p = (name, more = '') => `<path data-p="${name}" ${more}/>`;
 
 const ART = `
-<svg class="ct-svg" viewBox="0 0 310 285" aria-hidden="true" focusable="false">
-<g data-p="flip"><g data-p="all" fill="none" stroke="${G}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
-  <g data-p="stand">
-    <g data-p="legB"><g stroke="${W}"><path d="M0 -8 L0 14" stroke-width="19"/><path transform="translate(0 16)" d="${boot}" stroke-width="10"/></g><path d="M0 -14 L0 14" stroke-width="12"/><path transform="translate(0 16)" d="${boot}" fill="${G}" stroke-width="2"/></g>
-    <g data-p="legF"><g stroke="${W}"><path d="M0 -8 L0 14" stroke-width="19"/><path transform="translate(0 16)" d="${boot}" stroke-width="10"/></g><path d="M0 -14 L0 14" stroke-width="12"/><path transform="translate(0 16)" d="${boot}" fill="${G}" stroke-width="2"/></g>
-    <g data-p="body">
-      <path d="M150 90 L128 122 L90 171 L54 136 C46 126 33 127 31 137 C30 142 32 146 34 148 C25 144 17 152 19 161 C20 165 21 167 23 168 C13 165 8 172 11 181 C20 204 66 226 125 230 C178 233 226 208 229 160 C230 148 229 138 225 126 L200 90 Z" fill="${W}" stroke="none"/>
-      <path d="M132 116 L90 171 L81 181 M90 171 L54 136 C46 126 33 127 31 137 C30 146 42 153 52 164 M34 148 C25 144 17 152 19 161 C21 169 33 173 43 181 M23 168 C13 165 8 172 11 181 C20 204 66 226 125 230 C178 233 226 208 229 160 C230 148 229 138 225 126"/>
-    </g>
-  </g>
-  <g data-p="fly">
-    <path data-p="wingB" fill="${W}"/>
-    <path d="M132 96 C96 108 74 126 62 150 C40 152 10 150 -6 154 C-22 157 -24 168 -14 173 C-28 176 -28 190 -14 192 C-24 198 -20 211 -4 208 C-8 218 4 224 18 219 C40 214 60 204 76 199 C100 207 150 204 180 172 C202 148 214 128 213 108 L180 80 Z" fill="${W}" stroke="none"/>
-    <path d="M134 104 C104 112 78 128 62 150 C40 152 10 150 -6 154 C-22 157 -22 171 -12 173 C-4 175 4 176 14 176 M-14 173 C-28 176 -28 190 -14 192 C-4 193 6 191 16 189 M-14 192 C-24 198 -20 211 -4 208 C-8 218 4 224 18 219 C40 214 60 204 76 199 C100 207 150 204 180 172 C202 148 214 128 213 108"/>
-    <path data-p="wingF" fill="${W}"/>
-  </g>
+<svg class="ct-svg" viewBox="0 0 320 300" aria-hidden="true" focusable="false">
+<g data-p="all" fill="none" stroke="${G}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+  <g data-p="legs"><g stroke="${W}">${p('legAh', 'stroke-width="18"')}${p('bootAh', 'stroke-width="9"')}${p('legBh', 'stroke-width="18"')}${p('bootBh', 'stroke-width="9"')}</g>
+    ${p('legA', 'stroke-width="12"')}${p('bootA', `fill="${G}" stroke-width="2"`)}${p('legB', 'stroke-width="12"')}${p('bootB', `fill="${G}" stroke-width="2"`)}</g>
+  ${p('wingFar', `fill="${W}"`)}
+  ${p('wrist', `fill="${W}"`)}
+  <g stroke-width="10.8">${p('tailInk')}${p('bodyInk')}</g>
+  <g data-p="trunk"><g data-p="tail">${p('tailFill', `fill="${W}" stroke="none"`)}${p('tailLines')}</g>${p('bodyFill', `fill="${W}" stroke="none"`)}</g>
+  ${p('crease')}
+  ${p('wingNear', `fill="${W}"`)}
   <g data-p="head">
-    <g data-p="letter">
-      <path d="M218 73 L283 50 L300 97 L236 115 Z" fill="${W}"/>
-      <path d="M224 76 L262 84 L281 56" stroke-width="2" opacity=".35"/>
-      <path d="M262 92 C254 88 248 82 251 76 C254 71 260 73 261 77 C262 72 268 70 270 75 C272 81 267 87 262 92 Z" fill="${G}" stroke-width="1"/>
+    <g data-p="fore">
+      <g data-p="tieBox" fill="${C}" stroke="${S}" stroke-width="3.8"><path data-p="tieA" d="M-2 5 C-14 14 -17 32 -7 47 C5 38 8 22 3 5 Z"/><path data-p="tieB" d="M2 5 C14 14 17 30 7 43 C-5 36 -8 22 -3 5 Z"/><circle r="8.4"/></g>
+      <g data-p="letter"><path d="M-33 -23 H33 V23 H-33 Z" fill="${W}"/><path d="M-29 -19 L0 5 L29 -19" stroke-width="2" opacity=".3"/><path d="M0 13 C-9 7 -13 1 -10 -5 C-7 -10 -2 -8 0 -3 C2 -8 7 -10 10 -5 C13 1 9 7 0 13 Z" fill="${G}" stroke-width="1"/></g>
+      ${p('beak', `fill="${O}" stroke-width="4"`)}${p('mouth', 'stroke-width="3"')}
+      ${p('frames', `fill="${W}" stroke-width="4.4"`)}${p('lenses', `fill="${G}" stroke="none"`)}
     </g>
-    <g data-p="face">
-      <path d="M160 19 C192 14 215 36 219 60 C223 78 220 98 211 110 L150 92 Z" fill="${W}" stroke="none"/>
-      <path d="M160 19 C188 15 209 30 215 50 M217 70 C221 84 219 98 213 107"/>
-      <g data-p="eyes" opacity="0">
-        <path d="M168 41 Q180 32 192 42 Q181 52 168 41 Z" fill="#fff" stroke-width="3"/><circle data-p="pupil" cx="183" cy="42" r="4.6" fill="${G}" stroke="none"/>
-        <path d="M165 40 Q180 30 194 41" stroke-width="5"/><path d="M165 40 L159 35 M169 36 L165 30" stroke-width="3"/>
-        <path data-p="brow" d="M168 27 Q180 18 192 26" stroke-width="4"/>
-        <path d="M207 42 Q212 36 217 44 Q213 49 207 42 Z" fill="#fff" stroke-width="3"/><circle cx="213" cy="43" r="3" fill="${G}" stroke="none"/>
-      </g>
-      <path d="M165 19 C139 22 121 45 115 78 C110 105 108 122 99 139 C113 137 127 122 145 116 C165 110 186 112 206 115 C210 111 208 108 203 106 C180 97 160 84 155 63 C151 47 153 32 165 19 Z" fill="${C}" stroke="none"/>
-      <path d="M165 19 C139 22 121 45 115 78 C110 105 108 122 99 139 C113 137 127 122 145 116 C165 110 186 112 206 115" stroke="${S}" stroke-width="3.6"/>
-      <g data-p="hoop"><path d="M153 107 C141 111 142 135 156 136 C171 136 172 112 160 107" stroke-width="8.6"/><path d="M153 107 C141 111 142 135 156 136 C171 136 172 112 160 107" stroke="${W}" stroke-width="2.6"/></g>
-      <g fill="${C}" stroke="${S}" stroke-width="3.6">
-        <path d="M216 104 L223 92 L225 110 Z"/>
-        <g data-p="tie"><path d="M210 118 C196 125 191 142 200 157 C212 150 217 134 214 118 Z"/><path d="M216 117 C222 134 231 142 241 146 C243 133 233 118 220 111 Z"/></g>
-        <circle cx="212" cy="111" r="8"/>
-      </g>
-      <g data-p="beak"><path d="M207 58 C213 55 224 58 232 64 C225 71 215 76 208 73 C202 69 202 62 207 58 Z" fill="${O}" stroke-width="4"/><path data-p="mouth" d="M207 67 C214 65 222 65 230 64" stroke-width="3"/></g>
-      <g data-p="shades">
-        <path d="M147 48 C158 42 186 40 201 51 Q205 47 209 48 C209 37 216 28 227 24 C233 31 233 45 226 57 C219 58 213 55 209 50 Q205 50 201 54 C202 64 194 72 180 72 C165 72 153 62 147 48 Z" fill="${W}" stroke-width="4.2"/>
-        <path d="M157 52 C168 47 188 47 196 55 C193 63 184 67 177 66 C168 64 161 59 157 52 Z M213 47 C214 40 220 34 226 32 C228 40 226 48 222 53 C218 53 215 51 213 47 Z" fill="${G}" stroke="none"/>
-      </g>
-    </g>
-    <g data-p="back" opacity="0">
-      <path d="M124 44 L112 34 C107 45 110 60 121 66 Z" fill="${G}" stroke-width="3"/>
-      <path d="M124 58 C113 56 102 61 94 68 C103 74 115 78 124 76 Z" fill="${O}" stroke-width="4"/><path d="M96 68 L122 67" stroke-width="3"/>
-      <path d="M175 19 C148 19 128 42 121 70 C115 96 110 112 101 126 C116 126 130 113 152 114 C176 116 192 130 212 137 C221 139 227 134 228 126 C233 104 234 84 228 64 C221 38 201 19 175 19 Z" fill="${C}" stroke="${S}" stroke-width="3.6"/>
-      <path d="M196 34 C208 46 214 62 215 80" stroke="${S}" stroke-width="2.4" opacity=".45"/>
+    <g data-p="skull">
+      ${p('scarf', `fill="${C}" stroke="${S}" stroke-width="4"`)}
+      ${p('face', `fill="${W}" stroke-width="5"`)}
+      ${p('hem', `stroke="${S}" stroke-width="4"`)}
+      ${p('fold', `stroke="${S}" stroke-width="2.4" opacity=".4"`)}
+      ${p('pupilA', `fill="${G}" stroke="none"`)}${p('pupilB', `fill="${G}" stroke="none"`)}
+      ${p('lidA', 'stroke-width="4.2"')}${p('lidB', 'stroke-width="4.2"')}${p('lash', 'stroke-width="3.4"')}
+      ${['A', 'B'].map(k => `<g data-p="hoop${k}"><path d="M-3 -14 C-17 -10 -16 15 0 15 C16 15 17 -10 3 -14" stroke-width="9"/><path d="M-3 -14 C-17 -10 -16 15 0 15 C16 15 17 -10 3 -14" stroke="${GOLD}" stroke-width="3"/><circle cy="-13" r="3.6" fill="#ffc3a0" stroke="none"/></g>`).join('')}
     </g>
   </g>
   <g data-p="arm" opacity="0">
@@ -98,11 +77,11 @@ const ART = `
     <g data-m="hey"><path d="M236 18 L240 2 M249 23 L261 10 M255 36 L271 32"/></g>
     <g data-m="huff"><path d="M240 -4 Q242 8 231 11 M252 -2 Q250 9 262 13 M239 30 Q242 20 231 19 M252 30 Q250 21 262 21"/></g>
     <g data-m="bang"><path d="M246 -14 L245 8" stroke-width="7"/><circle cx="244" cy="21" r="2" stroke-width="5"/></g>
-    <g data-m="shine" stroke-width="3.4">${star(250, 6, 15)}${star(275, 27, 10)}</g>
+    <g data-m="shine" stroke-width="3.8">${star(262, 0, 16)}${star(288, 30, 11)}</g>
     <g data-m="heart"><path d="M252 22 C240 14 233 5 238 -3 C243 -9 250 -5 252 1 C254 -6 263 -9 267 -2 C270 6 262 15 252 22 Z" fill="${G}"/></g>
     <g data-m="dots"><circle cx="240" cy="14" r="2"/><circle cx="254" cy="12" r="2"/><circle cx="268" cy="10" r="2"/></g>
   </g>
-</g></g></svg>`;
+</g></svg>`;
 
 const css = document.createElement('style');
 css.textContent = `
@@ -130,64 +109,162 @@ const svg = host.querySelector('svg'), btn = host.querySelector('button');
 const part = {}; host.querySelectorAll('[data-p]').forEach(e => { part[e.dataset.p] = e; });
 const mark = name => host.querySelectorAll('[data-m]').forEach(e => e.classList.toggle('on', e.dataset.m === name));
 
-// A wing is a handful of points moved one by one, so the ink keeps its width all the way
-// through the beat instead of thinning as a squashed drawing would.
-const WING = [[150,92],[122,60],[88,8],[62,-24],[46,-32],[36,-20],[44,-4], [30,-14],[14,-6],[20,14],[28,24], [12,18],[0,32],[8,48],[20,56], [6,56],[0,70],[8,84],[28,104],[44,126],[72,146]];
-function wing(k, dx, dy){
-  // k: 1 is up, -1 is down. It swings back round the shoulder, and the tip lags behind.
+// ── Turning ──────────────────────────────────────────────────────────────────
+const n1 = v => v.toFixed(1);
+// a smooth line through points
+function curve(pts, closed){
+  const n = pts.length, at = i => closed ? pts[(i + n) % n] : pts[clamp(i, 0, n - 1)]; let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+    d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`; }
+  return d + (closed ? 'Z' : '');
+}
+// svg path text whose points go through fn(x, y); only absolute M L C Q Z
+const bend = (d, fn) => d.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_, x, y) => { const q = fn(+x, +y); return `${n1(q[0])} ${n1(q[1])}`; });
+const table = (rows, y, k) => { let i = 0; while (i < rows.length - 2 && rows[i + 1][0] < y) i++; const a = rows[i], b = rows[i + 1]; return mix(a[k], b[k], clamp((y - a[0]) / (b[0] - a[0]), 0, 1)); };
+const put = (name, d) => part[name].setAttribute('d', d);
+const show = (name, on) => { part[name].style.display = on ? '' : 'none'; };
+
+// outlines by height: [y, left on the sheet, right on the sheet, half width seen from the front]
+const TRUNK = [[98,-20,42,32],[120,-31,62,44],[140,-47,68.5,55],[160,-62,69,62],[180,-72,65,64],[200,-76,53,58],[215,-68,36,46],[227,-42,8,24]];
+const DOME  = [[14,-1,10,5],[20,-20,27,26],[34,-34,42,43],[56,-47,55,53],[78,-55,57,56],[98,-61,52,57]];
+const edge = (rows, sn, cs, side) => rows.map(r => { const X = r[side], B = side === 1 ? -r[3] : r[3]; return [(X - B * C0) / S0 * sn + B * Math.abs(cs), r[0]]; });
+const HEM   = a => { const b = (1 - Math.cos(a)) / 2; return { r: mix(50, 97, b * b * b) + 9 * Math.sin(a) ** 2, y: 112 + 3 * Math.sin(a) ** 2 + 29 * b ** 4 }; };   // the edge of the scarf, all the way round
+const SKIN  = [[14,3],[20,25],[34,43],[56,55],[74,57],[90,54],[104,47],[112,40]];                                                         // the head under it
+const OPEN  = [[15,80],[24,70],[38,69],[52,67],[70,60],[86,48],[96,33],[103,17],[108,2]];                                                 // how far round the face shows
+const TAIL  = 'M150 100 L90 171 L54 136 C46 126 33 127 31 137 C30 142 32 146 34 148 C25 144 17 152 19 161 C20 165 21 167 23 168 C13 165 8 172 11 181 C20 204 66 226 125 230 L170 200 Z';
+const NOTCH = 'M31 137 C30 146 42 153 52 164 M19 161 C21 169 33 173 43 181 M34 148 C32 146 31 142 31 137 M23 168 C21 166 20 164 19 161';
+const GLIDE = 'M134 104 C104 112 78 128 62 150 C40 152 10 150 -6 154 C-22 157 -24 168 -14 173 C-28 176 -28 190 -14 192 C-24 198 -20 211 -4 208 C-8 218 4 224 18 219 C40 214 60 204 76 199 C100 207 150 204 180 172 C202 148 214 128 213 108 L170 90 Z';
+const GNOTCH = 'M-14 173 C-6 175 4 176 14 176 M-14 192 C-4 193 6 191 16 189';
+// her body in the air, same columns as TRUNK
+const PUFF  = [[92,-28,42,28],[108,-48,52,42],[128,-62,50,50],[150,-70,42,52],[170,-74,26,46],[186,-74,4,34],[198,-66,-22,18],[203,-54,-36,8]];
+const BOOT  = 'M-9 2 L10 -2 L12 3 C16 14 25 27 35 31 C38 33 37 36 34 36 L14 36 C10 35 5 28 1 23 L0 35 L-7 36 L-9 34 Z';
+const LENS  = 'M10 50 C26 45 48 42 66 31 C69 50 60 68 42 70 C24 71 13 63 10 50 Z', GLASS = 'M17 53 C30 49 48 47 60 40 C60 52 53 63 41 64 C28 65 20 61 17 53 Z';
+const WING  = [[150,92],[122,60],[88,8],[62,-24],[46,-32],[36,-20],[44,-4], [30,-14],[14,-6],[20,14],[28,24], [12,18],[0,32],[8,48],[20,56], [6,56],[0,70],[8,84],[28,104],[44,126],[72,146]];
+
+// k: 1 is up, -1 is down. It swings back round the shoulder, and the tip lags behind.
+function wing(k, place){
   const q = WING.map(([x, y]) => {
     const rx = x - 128, ry = y - 112, far = clamp(Math.hypot(rx, ry) / 170, 0, 1);
     const a = -(1 - k) / 2 * 1.62 * mix(.72, 1.06, far), s = 1 - .16 * (1 - Math.abs(k)), c = Math.cos(a) * s, d = Math.sin(a) * s;
-    return [(128 + rx * c - ry * d + dx).toFixed(1), (112 + rx * d + ry * c + dy).toFixed(1)]; });
-  const p = i => q[i].join(' ');
-  return `M${p(0)} Q${p(1)} ${p(2)} C${p(3)} ${p(4)} ${p(5)} Q${p(5)} ${p(6)} C${p(7)} ${p(8)} ${p(9)} L${p(10)} C${p(11)} ${p(12)} ${p(13)} L${p(14)} C${p(15)} ${p(16)} ${p(17)} Q${p(18)} ${p(19)} ${p(20)}`;
+    return `${n1(place(128 + rx * c - ry * d))} ${n1(112 + rx * d + ry * c)}`; });
+  return `M${q[0]} Q${q[1]} ${q[2]} C${q[3]} ${q[4]} ${q[5]} Q${q[5]} ${q[6]} C${q[7]} ${q[8]} ${q[9]} L${q[10]} C${q[11]} ${q[12]} ${q[13]} L${q[14]} C${q[15]} ${q[16]} ${q[17]} Q${q[18]} ${q[19]} ${q[20]}`;
 }
 
 // ── Pose: everything that can move, and where it is heading ──────────────────
-const NOW = {}, AIM = {}, REST = { head:0, hx:0, hy:0, shades:0, eyes:0, arm:0, cup:1, armY:0, lean:0, sit:0, legB:0, legF:0, tie:0, beat:0 };
+const NOW = {}, AIM = {}, REST = { head:0, hx:0, hy:0, shades:0, lid:0, look:0, arm:0, cup:1, armY:0, lean:0, sit:0, legB:0, legF:0, tie:0, beat:0, hold:0 };
 Object.assign(NOW, REST); Object.assign(AIM, REST);
-const SPEED = { head:10, shades:9, eyes:14, arm:9, lean:8, legF:22, legB:22, sit:9 };
-const me = { x:-300, y:-300, face:1, turn:1, size:.34, sizeAim:.34, rot:0, squash:1, sv:0, flying:false, back:false, letter:false, mode:'stand', clip:0, z:525, alpha:1 };
+const SPEED = { head:10, shades:8, lid:22, look:7, arm:9, lean:8, legF:22, legB:22, sit:9, hold:7 };
+// body and gaze are angles: 0 faces you, 50 is the sheet's view to the right, -50 to the left
+const me = { x:-300, y:-300, face:1, body:VIEW, gaze:VIEW, size:.3, sizeAim:.3, rot:0, squash:1, sv:0, flying:false, back:false, letter:false, mode:'stand', clip:0, z:525, alpha:1, blink:2 };
 const settle = () => { Object.assign(AIM, REST); mark(null); me.back = false; };
 const bump = v => { me.sv += v; };
+const turnTo = (k, to, w, dt) => { const v = 'v' + k; dt = Math.min(dt, .05); me[v] = (me[v] || 0) + ((to - me[k]) * w * w - 2 * w * (me[v] || 0)) * dt; me[k] += me[v] * dt; };   // eases in and out
+const faceNow = () => { me.vgaze = me.vbody = 0; me.body = me.gaze = me.face * (me.back ? AWAY : VIEW); };
 
 const T = (e, s) => e.setAttribute('transform', s);
+function drawBody(t){
+  const g = me.body < 0 ? -1 : 1, a = Math.abs(me.body) * RAD, sn = Math.sin(a), cs = Math.cos(a), s = sn / S0, X = v => 160 + g * v, fore = x => X((x - 160) * s);
+  const fly = me.flying, away = cs < 0;
+  ['legs', 'crease'].forEach(k => show(k, !fly && !(k === 'legs' && NOW.sit > .5))); ['wingNear', 'wingFar'].forEach(k => show(k, fly));
+  const map = (x, y) => [fore(x), y], low = clamp(s * 1.5, .35, 1), glide = (x, y) => [fore(x), 150 + (y - 150) * low], tail = bend(fly ? GLIDE : TAIL, fly ? glide : map); put('tailInk', tail); put('tailFill', tail); put('tailLines', bend(fly ? GNOTCH : NOTCH, fly ? glide : map));
+  const rows = fly ? PUFF : TRUNK, L = edge(rows, sn, cs, 1), R = edge(rows, sn, cs, 2), end = rows.length - 1;
+  const trunk = curve([...L, [(L[end][0] + R[end][0]) / 2, rows[end][0] + 3], ...R.slice().reverse()].map(q => [X(q[0]), q[1]]), true);
+  put('bodyInk', trunk); put('bodyFill', trunk);
+  // the tail is behind her until she turns her back
+  const first = part.trunk.firstElementChild; if (away !== (first === part.bodyFill)) part.trunk.append(away ? part.tail : part.bodyFill);
+  if (fly) {
+    const k = NOW.beat, w = x => -(x - 150) * .38 / C0;
+    put('wingNear', wing(k, x => X(-10 * s + (x - 150) * .62 * s - w(x) * cs))); put('wingFar', wing(clamp(k * .94 + .06, -1, 1), x => X(-10 * s + (x - 150) * .62 * s + w(x) * cs + 8 * s)));
+  } else {
+    const c = away ? 0 : clamp((s - .55) * 3, 0, 1); part.crease.setAttribute('opacity', c); put('crease', bend('M90 171 L81 181', map));
+    for (const [k, z, step] of [['A', -30, -6], ['B', 30, 6]]) {
+      const swing = k === 'A' ? NOW.legB : NOW.legF, hx = X((-13 + step) * s + z * cs), turn = (g * swing + (k === 'A' ? 5 : -3) * g * s) * RAD, toe = Math.sin(a + Math.sign(z) * .42 * cs * cs) / S0;
+      const spin = (x, y) => [hx + x * Math.cos(turn) - (y - 234) * Math.sin(turn), 234 + x * Math.sin(turn) + (y - 234) * Math.cos(turn)];
+      const leg = bend('M0 226 L0 254', spin), boot = bend(BOOT, (x, y) => { const c = clamp(x, -8, 9); return spin(g * (toe < 0 ? -1 : 1) * (c + (x - c) * Math.abs(toe)), y + 254); });
+      for (const h of ['', 'h']) { put('leg' + k + h, leg); put('boot' + k + h, boot); }
+    }
+  }
+  // the wing that holds the letter out, seen past her chest
+  const h = me.letter ? NOW.hold : 0; show('wrist', h > .05 && !fly && me.mode !== 'head');
+  if (h > .05) put('wrist', bend('M222 190 C244 184 260 166 261 138 L240 128 L215 150 Z', (x, y) => [fore(mix(215, x, h)), mix(175, y, h)]));
+  T(part.arm, `translate(160 0) scale(${n1(g * clamp(s, .2, 1.1) * 10) / 10} 1) translate(-160 0) translate(0 ${NOW.armY.toFixed(1)}) rotate(${((1 - clamp(NOW.arm, 0, 1)) * 62).toFixed(2)} 197 184) translate(197 184) scale(${mix(.45, 1, clamp(NOW.arm, 0, 1)).toFixed(3)}) translate(-197 -184)`);
+  part.arm.setAttribute('opacity', NOW.arm > .06 ? 1 : 0);
+  return { g, s, sn, cs };
+}
+function drawHead(t, b){
+  const g = me.gaze < 0 ? -1 : 1, a = Math.abs(me.gaze) * RAD, sn = Math.sin(a), cs = Math.cos(a), s = sn / S0, X0 = 160 + b.g * 13 * b.s, X = v => X0 + g * v, away = cs < -.08;
+  // solid: a point on the head, deg degrees round from her beak
+  const round = (deg, r) => r * Math.sin(deg * RAD + a), front = deg => Math.cos(deg * RAD + a);
+  const skin = y => table(SKIN, y, 1);
+  // scarf: its outline down each side, then the edge that faces us
+  const ring = []; for (let i = 0; i < 36; i++) { const h = HEM(i * 10 * RAD); ring.push([h.r * Math.sin(i * 10 * RAD + a), h.y, Math.cos(i * 10 * RAD + a)]); }
+  let lo = 0, hi = 0; ring.forEach((q, i) => { if (q[0] < ring[lo][0]) lo = i; if (q[0] > ring[hi][0]) hi = i; });
+  const near = []; for (let i = lo; ; i = (i + 1) % 36) { near.push(ring[i]); if (i === hi) break; }
+  const L = edge(DOME, sn, cs, 1), R = edge(DOME, sn, cs, 2).map(([x, y]) => [Math.max(x, skin(y) * Math.sin(clamp(a - table(OPEN, y, 1) * RAD, -Math.PI / 2, Math.PI / 2)) + 1), y]), pt = q => [X(q[0]), q[1]];
+  const up = curve([near[near.length - 1], ...R.slice().reverse(), ...L, near[0]].map(pt)), low = curve(near.map(pt));
+  put('scarf', up + low.replace(/^M/, 'L') + 'Z');
+  // face: the opening in the scarf, cut off where her head curves out of sight
+  const lim = (deg, y) => { const v = deg * RAD + a; return [skin(y) * Math.sin(clamp(v, -Math.PI / 2, Math.PI / 2)), y]; };
+  const l = OPEN.map(([y, o]) => lim(-o, y)), r = OPEN.map(([y, o]) => lim(o, y)), wide = Math.max(...r.map((q, i) => q[0] - l[i][0]));
+  show('face', wide > 2.5); show('hem', wide > 2.5 && !away);
+  put('face', curve([...l, ...r.slice().reverse()].map(pt), true));
+  const hem = [l, r].map(side => side.slice(3)).filter((side, i) => front(i ? 55 : -55) > .15).map(side => curve(side.map(pt))).join(''); put('hem', hem || 'M0 0');
+  show('fold', away); if (away) put('fold', bend('M18 34 C30 46 36 62 36 82', (x, y) => [X(x), y]));
+  // eyes: an upper lid with lashes and a point of an iris, nothing underneath
+  const shut = clamp(NOW.lid, 0, 1);
+  for (const [k, m] of [['A', -1], ['B', 1]]) {
+    const vis = front(m * 36) > .3, P = (deg, y) => [X(round(m * deg, skin(y))), y];
+    show('lid' + k, vis); show('pupil' + k, vis && shut < .8); if (!vis) continue;
+    const dy = shut * 9, c = P(31, 56), w = 9.6 * Math.max(.35, front(m * 36)), top = 52 + dy * .9;
+    put('lid' + k, curve([P(50, 52.5 + dy * .5), P(41, 50.5 + dy), P(29, 50 + dy), P(17, 52 + dy), P(7, 58.500 + dy * .3)]) + `M${P(49, 52).map(n1).join(' ')} Q${P(55, 51 + dy * .6).map(n1).join(' ')} ${P(58, 46 + dy).map(n1).join(' ')}M${P(44, 51 + dy * .6).map(n1).join(' ')} Q${P(51, 49 + dy * .7).map(n1).join(' ')} ${P(53, 43.500 + dy).map(n1).join(' ')}`);
+    const h = 15.5 * (1 - shut); put('pupil' + k, `M${n1(c[0] - w)} ${n1(top)} C${n1(c[0] - w)} ${n1(top + h * 1.15)} ${n1(c[0] + w)} ${n1(top + h * 1.15)} ${n1(c[0] + w)} ${n1(top)} Z`);
+  }
+  // the far eye's lashes still show past her cheek
+  show('lash', front(36) <= .3 && front(36) > -.35 && NOW.shades > .5); put('lash', `M${n1(X(56))} 53 Q${n1(X(62))} 53 ${n1(X(64))} 46`);
+  for (const [k, m] of [['A', -1], ['B', 1]]) { const f = front(m * 66); show('hoop' + k, f > .12); T(part['hoop' + k], `translate(${n1(X(round(m * 66, 57)))} 121) rotate(${n1(-g * NOW.head * .9 + (me.flying ? 14 * g : 0))}) scale(${n1(Math.max(.4, Math.min(1, f * 1.15)) * 10) / 10} 1)`); }
+  // things that stick out in front of her face, placed by how far forward (f) and sideways (z)
+  const put3 = (f, z) => X(f * sn + z * cs);
+  const beak = [[50, -12, 65], [57, 0, 55], [50, 12, 65], [55, 0, 77], [79, 0, 63]].map(([f, z, y]) => [put3(f, z), y]);
+  put('beak', hull(beak)); put('mouth', `M${n1(put3(52, -10))} 68 Q${n1(put3(68, -4))} 67 ${n1(put3(78, 0))} 64 Q${n1(put3(68, 4))} 67 ${n1(put3(52, 10))} 68`);
+  const k = NOW.shades, rim = m => (z, y) => [put3((52 - .0035 * z * z) * mix(1, .55, Math.max(0, k)) + 4, m * z * mix(1, .8, Math.max(0, k))), mix(y, 25 + (y - 52) * .66, k)];
+  put('frames', bend(LENS, rim(-1)) + bend(LENS, rim(1)) + bend('M-11 52 Q0 47 11 52 L11 54 Q0 50 -11 54 Z', rim(1))); put('lenses', bend(GLASS, rim(-1)) + bend(GLASS, rim(1)));
+  const sway = NOW.tie + (me.flying ? 24 + Math.sin(t * 13) * 7 : Math.sin(t * 1.7) * 2);
+  T(part.tieBox, `translate(${n1(put3(52, 0))} 111)`); T(part.tieA, `rotate(${n1(mix(24, g * 6, clamp(s, 0, 1)) + (g < 0 ? clamp(s, 0, 1) * 40 : 0) + g * sway)})`); T(part.tieB, `rotate(${n1(mix(-24, -g * 6, clamp(s, 0, 1)) - (g > 0 ? clamp(s, 0, 1) * 40 : 0) + g * sway)})`);
+  // the letter: in her beak, or held out in her wing (which belongs to the body, not the head)
+  const h = me.flying || me.mode === 'head' ? 0 : NOW.hold, bx = put3(84, 0) + g * 30 * s, by = 84 + 12 * (1 - Math.min(1, s)), wx = 160 + b.g * 107 * b.s, wy = 112 + 30 * (1 - Math.min(1, b.s));
+  T(part.letter, `translate(${n1(mix(bx, wx, h))} ${n1(mix(by, wy, h))}) rotate(${n1(-19 * mix(g * s, b.g * b.s, h))})`);
+  show('letter', me.letter);
+  const f = part.head.firstElementChild; if (away !== (f === part.fore)) part.head.append(away ? part.skull : part.fore);
+  T(part.marks, `translate(${n1(X0)} 0) scale(${g} 1) translate(-172 0)`);
+  T(part.head, `translate(${(g * NOW.hx).toFixed(2)} ${NOW.hy.toFixed(2)}) rotate(${(g * NOW.head).toFixed(2)} ${n1(X0)} 112)`);
+}
+function hull(pts){
+  const q = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => { const h = []; for (const v of list) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], v) <= 0) h.pop(); h.push(v); } h.pop(); return h; };
+  return curve([...half(q), ...half(q.reverse())], true);
+}
 function draw(t, dt){
   for (const k in NOW) NOW[k] += (AIM[k] - NOW[k]) * (1 - Math.exp(-dt * (SPEED[k] || 10)));
   me.size += (me.sizeAim - me.size) * (1 - Math.exp(-dt * 6));
-  me.turn += (me.face - me.turn) * (1 - Math.exp(-dt * 16));
   me.sv += ((1 - me.squash) * 420 - me.sv * 17) * dt; me.squash = clamp(me.squash + me.sv * dt, .62, 1.3);
+  // the head leads and the body follows, as it does with anyone
+  const aim = me.face * (me.back ? AWAY : me.flying ? 60 : VIEW);
+  turnTo('gaze', me.face * (me.back ? AWAY : (me.flying ? 60 : VIEW) - NOW.look), 11, dt); turnTo('body', aim, 7.5, dt);
+  if (!calm && AIM.lid === 0 && (me.blink -= dt) < 0) { NOW.lid = 1; me.blink = rnd(2, 5); }
   const u = me.size, breath = calm || me.flying ? 0 : Math.sin(t * 2.3) * .008;
-  svg.style.width = 310 * u + 'px'; svg.style.height = 285 * u + 'px'; svg.style.left = -FX * u + 'px'; svg.style.top = -FY * u + 'px';
+  svg.style.width = 320 * u + 'px'; svg.style.height = 300 * u + 'px'; svg.style.left = -FX * u + 'px'; svg.style.top = -FY * u + 'px';
   host.style.transform = `translate3d(${me.x.toFixed(2)}px,${me.y.toFixed(2)}px,0)`;
   host.style.opacity = me.alpha; host.style.zIndex = me.z;
-  const f = Math.abs(me.turn) < .12 ? .12 * (me.face) : me.turn;
-  T(part.flip, `translate(${FX} 0) scale(${f.toFixed(3)} 1) translate(${-FX} 0)`);
-  // clip: only what is to the right of this line shows, for looking round the end of the pill
-  svg.style.clipPath = me.clip ? (me.face > 0 ? `inset(-200% -200% -200% ${me.clip * u}px)` : `inset(-200% ${(310 - (2 * FX - me.clip)) * u}px -200% -200%)`) : '';
-  const sy = me.squash + breath, sx = 1 + (1 - me.squash) * .55 - breath * .6;
-  if (me.flying) {
-    T(part.all, `rotate(${me.rot.toFixed(2)} 150 120) translate(${FX} ${FY}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-FX} ${-FY})`);
-    const k = NOW.beat;
-    part.wingF.setAttribute('d', wing(k, 0, 0)); part.wingB.setAttribute('d', wing(clamp(k * .92 + .08, -1, 1), 34, 2));
-  } else {
-    T(part.all, `translate(${FX} ${FY + NOW.sit * 46}) rotate(${(NOW.lean + me.rot).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-FX} ${-FY})`);
-    T(part.legB, `translate(122 230) rotate(${(10 + NOW.legB).toFixed(1)})`); T(part.legF, `translate(172 230) rotate(${(-4 + NOW.legF).toFixed(1)})`);
-  }
-  part.stand.style.display = me.flying || me.mode === 'head' ? 'none' : ''; part.fly.style.display = me.flying ? '' : 'none';
-  const legs = NOW.sit > .5 ? 'none' : ''; part.legB.style.display = part.legF.style.display = legs;
-  T(part.head, `translate(${NOW.hx.toFixed(2)} ${NOW.hy.toFixed(2)}) rotate(${NOW.head.toFixed(2)} 168 112)`);
-  part.face.setAttribute('opacity', me.back ? 0 : 1); part.back.setAttribute('opacity', me.back ? 1 : 0);
-  part.letter.style.display = me.letter && !me.back ? '' : 'none';
-  T(part.shades, `translate(${(NOW.shades * 1).toFixed(2)} ${(NOW.shades * 13).toFixed(2)}) rotate(${(NOW.shades * 7).toFixed(2)} 205 52)`);
-  part.eyes.setAttribute('opacity', NOW.eyes.toFixed(2)); T(part.brow, `translate(0 ${(-NOW.eyes * 3 + 3).toFixed(1)})`);
-  T(part.tie, `rotate(${(NOW.tie + (me.flying ? 24 + Math.sin(t * 13) * 7 : Math.sin(t * 1.7) * 2)).toFixed(2)} 212 111)`);
-  T(part.hoop, `rotate(${(-NOW.head * .9 + (me.flying ? 16 : 0)).toFixed(2)} 156 107)`);
-  const a = clamp(NOW.arm, 0, 1); part.arm.setAttribute('opacity', a > .06 ? 1 : 0);
-  T(part.arm, `translate(0 ${NOW.armY.toFixed(1)}) rotate(${((1 - a) * 62).toFixed(2)} 197 184) translate(197 184) scale(${mix(.45, 1, a).toFixed(3)}) translate(-197 -184)`);
+  // clip: only what is past this line shows, for looking round the end of the pill
+  svg.style.clipPath = me.clip ? (me.face > 0 ? `inset(-200% -200% -200% ${me.clip * u}px)` : `inset(-200% ${me.clip * u}px -200% -200%)`) : '';
+  const sy = me.squash + breath, sx = 1 + (1 - me.squash) * .55 - breath * .6, scale = `translate(${FX} ${FY}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-FX} ${-FY})`;
+  if (me.flying) T(part.all, `rotate(${(me.rot * Math.sin(me.body * RAD)).toFixed(2)} 160 130) ${scale}`);
+  else T(part.all, `translate(0 ${NOW.sit * 58}) rotate(${(me.face * NOW.lean + me.rot).toFixed(2)} ${FX} ${FY}) ${scale}`);
+  drawHead(t, drawBody(t));
+  const head = me.mode === 'head'; ['trunk', 'tailInk', 'bodyInk'].forEach(k => show(k, !head)); if (head) { show('legs', false); show('crease', false); show('wrist', false); }
   part.cup.style.display = AIM.cup > .5 ? '' : 'none';
   if (AIM.cup > .5) part.steam.setAttribute('opacity', (.5 + Math.sin(t * 3) * .4).toFixed(2));
-  const head = me.mode === 'head', bw = Math.max(44, (head ? 96 : 196) * u), bh = Math.max(44, (head ? 130 : 262) * u), cx = (head ? 44 : -14) * u * me.face, cy = (head ? 72 : 145) * u - FY * u;
+  const bw = Math.max(48, (head ? 96 : 196) * u), bh = Math.max(48, (head ? 130 : 262) * u), cx = (head ? 44 : -14) * u * me.face, cy = (head ? 72 : 152) * u - FY * u;
   btn.style.width = bw + 'px'; btn.style.height = bh + 'px'; btn.style.left = cx - bw / 2 + 'px'; btn.style.top = cy - bh / 2 + 'px';
 }
 // ── Time ─────────────────────────────────────────────────────────────────────
@@ -218,11 +295,12 @@ const KEEP_OFF = '.btn-primary, .btn-ghost, .ov-share, .ov-close, #consent, inpu
 const PERCH    = '.pl, .g-thumb, .s-media, .chip, .pdp-shot, .land-ind span, .gallery-title';
 const pill     = () => $('#island').getBoundingClientRect();
 const small    = () => innerWidth < 700;
-const baseSize = () => small() ? .34 : .42;
+const pillSize = () => Math.min(.3, baseSize());
+const baseSize = () => small() ? .255 : .273;
 const seen     = r => r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
 
 function clear(x, y, size){
-  const w = 98 * size * 1.05, box = { l: x - w * 1.5, r: x + w * 1.5, t: y - 270 * size, b: y - 3 };
+  const w = 98 * size * 1.05, box = { l: x - w * 1.5, r: x + w * 1.5, t: y - 284 * size, b: y - 3 };
   const p = pill(); if (box.t < p.bottom + 4 && box.l < p.right + 20 && box.r > p.left - 20) return false;
   if (box.t < 6 || y > innerHeight + 2) return false;
   for (const e of document.querySelectorAll(KEEP_OFF)) {
@@ -239,13 +317,13 @@ function onTop(el, at){
     if (!el.isConnected || surface() !== home) return null;
     const r = el.getBoundingClientRect(); if (!seen(r)) return null;
     const x = r.left + r.width * at, y = r.top + 2;
-    return x > 50 && x < innerWidth - 50 && y > 270 * size + 8 && y < innerHeight ? { x, y } : null;
+    return x > 50 && x < innerWidth - 50 && y > 284 * size + 8 && y < innerHeight ? { x, y } : null;
   } };
 }
 const floor = at => { const home = surface(); return { kind: 'floor', at: () => surface() === home ? { x: innerWidth * at, y: innerHeight - 1 } : null }; };
 const side  = (dir, at) => { const home = surface(); return { kind: 'side', face: dir, at: () => surface() !== home ? null : { x: dir > 0 ? 40 * baseSize() : innerWidth - 40 * baseSize(), y: innerHeight * at } }; };
 const pillEnd = dir => { const home = surface(); return { kind: 'pill', face: dir, at: () => { if (surface() !== home) return null; const r = pill();
-  return { x: dir > 0 ? r.right + 2 : r.left - 2, y: r.top + r.height / 2 + 208 * .32 }; } }; };
+  return { x: dir > 0 ? r.right + 2 : r.left - 2, y: r.top + r.height / 2 + 224 * pillSize() }; } }; };
 
 function choose(not){
   const s = surface(), root = s || document, out = [];
@@ -307,28 +385,30 @@ async function takeOff(){ if (calm || me.flying) return; mark(null); me.back = f
 function land(p){
   perch = p; me.flying = false; me.rot = 0; me.squash = calm ? 1 : .8; me.z = p.kind === 'pill' ? 499 : 525; settle();
   Object.assign(NOW, { sit: 0, arm: 0 });
-  if (p.kind === 'pill') { me.mode = 'head'; me.clip = 152; me.size = me.sizeAim = .32; }
+  if (p.kind === 'pill') { me.mode = 'head'; me.clip = 154; me.size = me.sizeAim = pillSize(); }
   else { me.mode = 'stand'; me.clip = 0; me.sizeAim = baseSize(); }
   if (p.face) me.face = p.face; else me.face = me.x > innerWidth * .62 ? -1 : me.x < innerWidth * .38 ? 1 : me.face;
-  if (p.kind === 'side') { AIM.lean = NOW.lean = 0; AIM.lean = 13; AIM.sit = NOW.sit = 1; }
-  if (calm) me.turn = me.face;
+  if (p.kind === 'side') { NOW.lean = 0; AIM.lean = 13; AIM.sit = NOW.sit = 1; }
+  AIM.hold = me.letter && p.kind !== 'pill' ? 1 : 0;
+  if (calm) faceNow();
 }
 async function moveTo(p, o){ await takeOff(); await fly(() => p.at(), o); if (!p.at()) return moveTo(choose(), o); land(p); await wait(.45); }
 
 // ── What she does with herself ───────────────────────────────────────────────
 const upright = () => perch && perch.kind !== 'side' && perch.kind !== 'pill';
-const base = () => { Object.assign(AIM, REST, perch && perch.kind === 'side' ? { lean: 13, sit: 1 } : {}); mark(null); me.back = false; };
+const base = () => { Object.assign(AIM, REST, { hold: me.letter ? 1 : 0 }, perch && perch.kind === 'side' ? { lean: 13, sit: 1 } : {}); mark(null); me.back = false; };
 const ACTS = {
   async coffee(){ AIM.arm = 1; AIM.cup = 1; await wait(1.1); AIM.head = 7; AIM.hx = 3; await wait(.9); AIM.head = -4; AIM.hx = 0; await wait(.8); AIM.head = 7; await wait(.8); AIM.head = -7; mark('shine'); await wait(.9); },
   async shades(){ AIM.cup = 0; AIM.armY = -34; AIM.arm = 1; await wait(.4); AIM.shades = .25; await wait(.25); AIM.shades = -.08; AIM.head = -6; mark('hey'); await wait(.7); },
-  async peer(){ AIM.shades = 1; AIM.eyes = 1; AIM.head = 5; await wait(1.5); AIM.head = -5; AIM.shades = 0; AIM.eyes = 0; await wait(.5); },
+  async peer(){ AIM.shades = 1; await wait(.35); AIM.look = 48; AIM.head = 4; await wait(1.7); AIM.look = 0; AIM.head = -5; await wait(.5); AIM.shades = 0; await wait(.4); },
+  async around(){ AIM.look = 100; await wait(1.2); AIM.look = -14; await wait(1); AIM.look = 40; await wait(.8); },
   async tap(){ mark('dots'); for (let i = 0; i < 7; i++) { AIM.legF = -20; await wait(.14); AIM.legF = 0; await wait(.17); } },
   async strut(){ AIM.head = -9; for (let i = 0; i < 4; i++) { AIM.lean = i % 2 ? 4 : -4; AIM.legF = i % 2 ? -12 : 10; AIM.legB = i % 2 ? 10 : -12; bump(-1.6); await wait(.24); } },
   async away(){ me.back = true; bump(-1.5); await wait(1.6); me.back = false; bump(-1.5); await wait(.3); },
   async sigh(){ AIM.hy = 5; AIM.head = 10; me.sv = -2.2; mark('dots'); await wait(1.3); },
 };
 async function idle(){
-  const names = perch.kind === 'side' ? ['shades', 'peer', 'sigh', 'coffee'] : perch.kind === 'pill' ? ['peer', 'sigh', 'nod'] : ['coffee', 'shades', 'peer', 'tap', 'strut', 'away', 'sigh'];
+  const names = perch.kind === 'side' ? ['shades', 'peer', 'sigh', 'coffee', 'around'] : perch.kind === 'pill' ? ['peer', 'sigh', 'nod'] : ['coffee', 'shades', 'peer', 'around', 'tap', 'strut', 'away', 'sigh'];
   const n = pick(names.filter(x => x !== idle.was)); idle.was = n;
   if (n === 'nod') { AIM.hx = 14; await wait(.6); AIM.hx = -10; await wait(.7); } else await ACTS[n]();
   base();
@@ -337,7 +417,7 @@ async function nag(i){
   // with the letter in her beak there is no coffee: she wants you to look
   const n = i % 3;
   if (n === 0) for (let k = 0; k < 3; k++) { AIM.head = -12; bump(-3.4); mark('hey'); await wait(.2); AIM.head = 9; await wait(.24); }
-  else if (n === 1) { mark('shine'); AIM.shades = 1; AIM.eyes = 1; AIM.head = 4; await wait(1.5); }
+  else if (n === 1) { mark('shine'); AIM.shades = 1; AIM.look = 40; AIM.head = 4; await wait(1.9); }
   else { mark('heart'); for (let k = 0; k < 4; k++) { AIM.head = k % 2 ? 9 : -9; AIM.lean = (perch.kind === 'side' ? 13 : 0) + (k % 2 ? 3 : -3); await wait(.22); } }
   base();
 }
@@ -356,7 +436,7 @@ function call(){
   poked = 0; me.letter = false; me.alpha = calm ? 0 : 1; state = 'arriving'; lights();
   label('Contessa, a bird in sunglasses'); btn.tabIndex = 0;
   begin(async () => {
-    const p = choose(), s = startPoint(); Object.assign(me, s, { face: s.x < innerWidth / 2 ? 1 : -1, turn: s.x < innerWidth / 2 ? 1 : -1 });
+    const p = choose(), s = startPoint(); Object.assign(me, s, { face: s.x < innerWidth / 2 ? 1 : -1, back: false }); faceNow();
     host.classList.add('here'); if (!raf) raf = requestAnimationFrame(frame);
     // from far off she starts small, and grows as she comes in
     await fly(() => p.at() || p.end, { dur: rnd(3.2, 4.2), grow: baseSize() * rnd(.45, .8), lift: rnd(-40, 160) });
@@ -387,8 +467,8 @@ function gone(){ state = 'gone'; job++; path = null; perch = null; host.classLis
 function snub(){
   poked = 1; state = 'snubbing'; begin(async () => {
     base(); mark('bang'); bump(-4); await wait(.35);
-    mark(null); AIM.shades = 1; AIM.eyes = 1; AIM.head = 6; await wait(1.05);
-    AIM.shades = 0; AIM.eyes = 0; AIM.head = -14; mark('huff'); await wait(.55);
+    mark(null); AIM.shades = 1; await wait(.3); AIM.look = 50; AIM.head = 5; await wait(1); AIM.lid = .55; await wait(.55);
+    AIM.lid = 0; AIM.look = 0; AIM.head = -13; mark('huff'); await wait(.4); AIM.shades = 0; await wait(.35);
     if (perch.kind !== 'pill') { me.back = true; bump(-2); await wait(.75); }
     const was = { x: me.x, y: me.y }; await moveTo(choose(was));
     if (perch.kind !== 'pill') me.back = true; state = 'sulking'; touched = false;
@@ -404,9 +484,9 @@ async function fetchLetter(){
   if (calm) { me.letter = true; }
   else {
     // up behind the pill: her head disappears into it, her boots do not
-    const at = () => { const r = pill(); return { x: r.left + r.width / 2 - 2, y: r.top + r.height / 2 + 208 * .33 }; };
-    await takeOff(); await fly(() => { const a = at(); return { x: a.x, y: a.y + 46 }; }, { size: .33, lift: 20, drop: -90 });
-    me.flying = false; me.rot = 0; me.z = 499; me.mode = 'stand'; me.sizeAim = .33; settle(); me.squash = .9;
+    const at = () => { const r = pill(); return { x: r.left + r.width / 2 - 2, y: r.top + r.height / 2 + 224 * pillSize() }; };
+    await takeOff(); await fly(() => { const a = at(); return { x: a.x, y: a.y + 40 }; }, { size: pillSize(), lift: 20, drop: -90 });
+    me.flying = false; me.rot = 0; me.z = 499; me.mode = 'stand'; me.sizeAim = pillSize(); settle(); me.squash = .9;
     const from = me.y, t0 = now; await until(() => { const k = clamp((now - t0) / .3, 0, 1); const a = at(); me.x = a.x; me.y = mix(from, a.y, smooth(k)); return k >= 1; });
     const isl = $('#island');
     for (let i = 0; i < 9; i++) {
@@ -444,7 +524,7 @@ function deliver(){
     const s0 = Math.max(.08, r.width / 290), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, cx = innerWidth / 2, cy = innerHeight / 2, big = Math.min(1.25, innerWidth / 340);
     const k = (x, y, s, a) => `translate(${x - 130}px,${y - 85}px) scale(${s}) rotate(${a}deg)`;
     const full = Math.max(innerWidth / 200, innerHeight / 110) * 1.3;
-    const an = post.animate([{ transform: k(x0, y0, s0, -16 * me.face), easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: k(cx, cy, big, 4), offset: .5, easing: 'linear' }, { transform: k(cx, cy, big * 1.03, 0), offset: .68, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: k(cx, cy + 34 * full * .2, full, 0) }], { duration: 1500, fill: 'forwards' });
+    const an = post.animate([{ transform: k(x0, y0, s0, -19 * me.face), easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: k(cx, cy, big, 4), offset: .5, easing: 'linear' }, { transform: k(cx, cy, big * 1.03, 0), offset: .68, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: k(cx, cy + 34 * full * .2, full, 0) }], { duration: 1500, fill: 'forwards' });
     mark('shine'); await wait(1.45); openClub(); await wait(1.2); an.cancel(); post.remove(); gone();
   });
 }
