@@ -67,11 +67,13 @@
 
     /* ── one pinned table: the cover, and what comes out of it ─────────────── */
     .open { position:relative; }
-    .live .open { height:calc(var(--svh, 1vh) * 920); }
+    .live .open { height:calc(var(--svh, 1vh) * 825); }
     .stage { position:relative; background:var(--desk); overflow:hidden; overflow:clip; }
     .live .stage { position:sticky; top:0; height:calc(var(--svh, 1vh) * 100); background:var(--paper); }
     .pile { position:relative; }
-    .live .pile { position:absolute; left:0; top:0; width:0; height:0; }
+    /* Everything that lies on the envelope hangs from the black bar, like the drawing does. A phone's
+       browser folds its own bars away while you scroll: what hung from the top would be left behind. */
+    .live .pile { position:fixed; left:0; bottom:var(--foot); width:0; height:var(--floor, 0px); }
     .thing { position:absolute; left:50%; top:50%; width:calc(var(--w)*var(--u)); height:calc(var(--h)*var(--u)); margin:calc(var(--h)*var(--u)/-2) 0 0 calc(var(--w)*var(--u)/-2);
       transform:translate(calc(var(--x)*var(--u)), calc(var(--y)*var(--u))) rotate(var(--r)) scale(var(--s)); }
     .live .thing { left:0; top:0; will-change:transform; cursor:grab; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -109,7 +111,9 @@
     .cap p { max-width:19em; margin:14px auto 0; }
     .live .cap { position:absolute; left:0; right:0; top:var(--capt, 20px); opacity:0; visibility:hidden; }
 
-    .tilt { position:absolute; left:50%; top:100%; transform:translateX(-50%); background:none; border:0; cursor:pointer; font-size:17px; font-weight:600; padding:8px 16px 10px; white-space:nowrap; }
+    .tilt { position:absolute; left:50%; top:calc(100% + 14px); transform:translateX(-50%); display:flex; align-items:center; gap:11px; height:46px; padding:0 21px 0 18px; background:var(--paper); border:0; border-radius:23px; box-shadow:0 1px 2px rgba(20,24,30,.2), 0 10px 24px -10px rgba(20,24,30,.42); color:var(--ink); cursor:pointer; font-size:17px; font-weight:600; white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+    .tilt svg { width:15px; height:25px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; transform:rotate(var(--lean, 0deg)); }
+    .tilt:active { background:var(--ink); color:var(--paper); }
     .tilt[hidden] { display:none; }
     .pitch { position:fixed; z-index:31; left:0; right:0; margin:0 auto; top:max(26px, calc((100svh - var(--foot) - 52.6vw - 139px) / 2)); /* measured again by the script */ width:min(15.5em, calc(100vw - 2*var(--gut))); text-align:center; font-size:22px; line-height:1.3; letter-spacing:-.02em; }
     .hint { position:fixed; z-index:31; left:50%; transform:translateX(-50%); background:none; border:0; cursor:pointer; font-size:19px; font-weight:600; padding:12px 16px; white-space:nowrap; }
@@ -117,7 +121,7 @@
     /* ── the sleeve: one sheet of tracing paper over the whole page ────────── */
     /* everything that rests on the button hangs from the bottom edge, so it stays put when a
        phone's toolbars slide away */
-    .dock { position:fixed; left:0; right:0; bottom:0; height:0; pointer-events:none; }
+    .dock { position:fixed; left:0; right:0; bottom:var(--foot); height:0; pointer-events:none; }
     .sleeve { position:absolute; left:0; right:0; top:0; height:100vh; height:100lvh; will-change:transform; display:none; }
     .live .sleeve { display:block; }
     .vellum { position:absolute; inset:0; background:rgba(255,255,255,.6); -webkit-backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); transition:backdrop-filter 1.6s, -webkit-backdrop-filter 1.6s; }
@@ -141,7 +145,7 @@
 
     /* ── sealed, with your name on it ──────────────────────────────────────── */
     .you { position:relative; text-align:center; }
-    .live .you { position:sticky; top:0; z-index:34; height:calc(var(--svh, 1vh) * 100); margin-top:calc(var(--svh, 1vh) * -100); opacity:0; pointer-events:none; }
+    .live .you { position:fixed; left:0; right:0; bottom:var(--foot); z-index:34; height:var(--floor, 0px); opacity:0; pointer-events:none; }
     .live .you.on .yours { pointer-events:auto; }
     .form { padding:0 var(--gut); }
     .live .form { position:absolute; left:0; right:0; top:calc(var(--lip, 130px) + 74px); }
@@ -313,7 +317,7 @@
     <button class="hint" id="hint" type="button">Scroll to open it</button>
     <div class="stage">
       <div class="caps">
-        <div class="cap"><h2 class="script" data-w="print">A print</h2><p>High quality, of something I made that month. A sketch, a portrait, a painting.</p><button class="tilt" id="tilt" type="button" hidden>Move it with your phone</button></div>
+        <div class="cap"><h2 class="script" data-w="print">A print</h2><p>High quality, of something I made that month. A sketch, a portrait, a painting.</p><button class="tilt" id="tilt" type="button" hidden><svg viewBox="0 0 15 25" aria-hidden="true"><rect x="1" y="1" width="13" height="23" rx="3.2"/><path d="M6 4.3h3"/></svg>Tap, then tilt your phone</button></div>
         <div class="cap"><h2 class="script" data-w="letter">A letter</h2><p>From me to you, signed by hand.</p></div>
         <div class="cap"><h2 class="script" data-w="stickers">Stickers</h2><p>For your laptop, your fridge, your suitcase. Go on, move these around.</p></div>
         <div class="cap"><h2 class="script" data-w="flower">A stolen flower</h2><p>Some months. I stole some flowers, and I guess you deserve them.</p></div>
@@ -764,19 +768,20 @@ const open = $('.open'), stage = $('.stage'), pile = $('#pile'), sleeve = $('#sl
       dear = $('#dear'), who = $('#who'), pitch = $('.pitch'), hint = $('#hint'), you = $('#you'), slab = $('#slab'), last = $('.last'), caps = $$('.cap'), tilt = $('#tilt');
 let inkDear, inkWho, heads = [], ends = [];
 if (live) { letters(); inkDear = ink(dear, 'dear'); inkWho = ink(who, 'who'); heads = $$('.cap .script').map(heading); ends = $$('.last [data-w]').map(heading); }
-const SCROLL = [[0,0],[1.5,1],[1.8,1.28],[2.15,1.95],[2.6,2.5],[3.2,3.05],[3.55,3.35],[4.35,4.1],[4.65,4.4],[5.3,5],[5.55,5.15],[6.7,6]];       // screens of scrolling → q
-const SEALED = 6.7, SHEET = 7.4;
+const SCROLL = [[0,0],[1.5,1],[1.75,1.28],[2.1,1.95],[2.5,2.5],[2.95,3.05],[3.25,3.35],[3.85,4.1],[4.1,4.4],[4.5,5],[4.85,5.15],[5.75,6]];       // screens of scrolling → q
+const SEALED = 5.75, SHEET = 6.45;
 const qAt = s => { let i = 0; while (i < SCROLL.length - 2 && s >= SCROLL[i + 1][0]) i++; const [a, b] = [SCROLL[i], SCROLL[i + 1]]; return mix(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]))); };
 // where each thing lies, and from when: q, then x, y, turn, size, height above the table, tip towards you, tip sideways.
-// B is out of sight, down in the sleeve: everything comes up out of it.
+// B is out of sight, down in the sleeve: everything comes up out of it, goes straight to its place
+// and stays there. Nothing lifts, drops or swings on the way: scrolled fast, that is only a twitch.
 const B = 1e4, WAY = {
-  print : [[1, 0,34,-2.5,1.5,0,0,0],[1.28, 0,34,-2.5,1.5,0,0,0],[1.92, -34,4,-9,1.03,0,0,0],[2.52, -34,4,-9,1.03,0,0,0],[3.0, -54,-14,-9,1,0,0,0],[3.34, -54,-14,-9,1,0,0,0],[3.95, -60,8,-10,.86,0,0,0],[4.4, -60,8,-10,.86,0,0,0],[4.98, -60,-24,-8,.94,0,0,0],[5.15, -60,-24,-8,.94,0,0,0],[5.72, -58,-52,-7,.97,0,0,0]],
-  letter: [[1.28, 16,B,12,1.3,40,-24,0],[1.86, 0,52,1.4,1.6,26,0,0],[2.08, 0,44,1.4,1.6,8,0,0],[2.42, 0,-66,1.2,1.6,8,0,0],[2.52, 0,-66,1.2,1.6,8,0,0],[3.0, 54,12,7,.98,0,0,0],[3.34, 54,12,7,.98,0,0,0],[3.95, 58,34,10,.86,0,0,0],[4.4, 58,34,10,.86,0,0,0],[4.98, 60,16,8,.94,0,0,0],[5.15, 60,16,8,.94,0,0,0],[5.72, 54,-34,6,.97,0,0,0]],
-  curls : [[2.60, -60,B,-60,1.2,120,-30,20],[3.0, -106,82,-12,1.4,0,0,0],[3.34, -106,82,-12,1.4,0,0,0],[3.95, -128,104,-15,.95,0,0,0],[4.4, -128,104,-15,.95,0,0,0],[4.98, -120,92,-13,1,0,0,0],[5.15, -120,92,-13,1,0,0,0],[5.72, -114,74,-13,1,0,0,0]],
-  fizz  : [[2.68, 60,B,50,1.2,120,-30,-20],[3.08, 88,-104,8,1.32,0,0,0],[3.36, 88,-104,8,1.32,0,0,0],[3.95, 112,-96,11,.9,0,0,0],[4.4, 112,-96,11,.9,0,0,0],[4.98, 100,-118,11,.95,0,0,0],[5.15, 100,-118,11,.95,0,0,0],[5.72, 84,152,8,.9,0,0,0]],
-  red   : [[2.76, 60,B,60,1.2,120,-30,-20],[3.15, 114,92,10,1.36,0,0,0],[3.36, 114,92,10,1.36,0,0,0],[3.95, 134,108,14,.92,0,0,0],[4.4, 134,108,14,.92,0,0,0],[4.98, 130,96,12,.97,0,0,0],[5.15, 130,96,12,.97,0,0,0],[5.72, 128,20,12,.95,0,0,0]],
-  badge : [[2.84, -40,B,-50,1.2,120,-30,20],[3.22, -90,-128,-8,1.26,0,0,0],[3.38, -90,-128,-8,1.26,0,0,0],[3.95, -112,-104,-10,.9,0,0,0],[4.4, -112,-104,-10,.9,0,0,0],[4.98, -104,-140,-9,.92,0,0,0],[5.15, -104,-140,-9,.92,0,0,0],[5.72, -60,-196,-8,.9,0,0,0]],
-  flower: [[3.36, 70,B,-10,2.0,60,-14,0],[4.02, -6,206,3,1.98,64,-7,2],[4.42, -10,202,4,2.04,64,-3,-2],[5.0, 34,36,11,1.02,2,0,0],[5.15, 34,36,11,1.02,2,0,0],[5.74, 58,-108,14,1,2,0,0]]
+  print : [[1, 0,34,-2.5,1.5,0,0,0],[1.28, 0,34,-2.5,1.5,0,0,0],[1.92, -60,-24,-8,.94,0,0,0],[5.15, -60,-24,-8,.94,0,0,0],[5.72, -58,-52,-7,.97,0,0,0]],
+  letter: [[1.28, 8,B,5,1.6,0,0,0],[1.86, 0,48,1.4,1.6,0,0,0],[2.08, 0,48,1.4,1.6,0,0,0],[2.46, 0,-66,1.2,1.6,0,0,0],[2.52, 0,-66,1.2,1.6,0,0,0],[3.0, 60,16,8,.94,0,0,0],[5.15, 60,16,8,.94,0,0,0],[5.72, 54,-34,6,.97,0,0,0]],
+  curls : [[2.60, -120,B,-26,1,0,0,0],[3.06, -120,92,-13,1,0,0,0],[5.15, -120,92,-13,1,0,0,0],[5.72, -114,74,-13,1,0,0,0]],
+  fizz  : [[2.68, 100,B,24,.95,0,0,0],[3.14, 100,-118,11,.95,0,0,0],[5.15, 100,-118,11,.95,0,0,0],[5.72, 84,152,8,.9,0,0,0]],
+  red   : [[2.76, 130,B,26,.97,0,0,0],[3.22, 130,96,12,.97,0,0,0],[5.15, 130,96,12,.97,0,0,0],[5.72, 128,20,12,.95,0,0,0]],
+  badge : [[2.84, -104,B,-22,.92,0,0,0],[3.30, -104,-140,-9,.92,0,0,0],[5.15, -104,-140,-9,.92,0,0,0],[5.72, -60,-196,-8,.9,0,0,0]],
+  flower: [[3.36, 6,B,3,2.0,40,0,0],[4.02, -8,204,3.5,2.0,40,0,0],[4.42, -8,204,3.5,2.0,40,0,0],[5.0, 34,36,11,1.02,2,0,0],[5.15, 34,36,11,1.02,2,0,0],[5.74, 58,-108,14,1,2,0,0]]
 };
 // how near each thing is when you look in from the side, and how near what its shadow falls on
 const NEAR = { print: [-26,-46], letter: [0,-24], curls: [34,-4], fizz: [42,-4], red: [36,-4], badge: [54,-14], flower: [22,0] };
@@ -786,13 +791,16 @@ const order = things.slice();
 
 let M = {}, y = 0, raf = 0, GL = null, dpr = 1, start = 0;
 let wrote = 0, room = 0;
-const eye = { x: 0, y: 0 }, held = { x: 0, y: 0, on: false }, float = { now: 0, until: 0 }, push = { x: 0, y: 0, from: null };
+const eye = { x: 0, y: 0 }, held = { x: 0, y: 0, on: false }, float = { now: 0, until: 0 }, push = { x: 0, from: null };
 const finger = { x: 0, y: 0, on: 0, now: 0 }, sway = { x: 0, y: 0, nx: 0, ny: 0 };
 
+let more = 0;      // what a phone's toolbars gave back when they folded away
 function measure(){
   root.style.setProperty('--svh', CSS.supports('height', '1svh') ? '1svh' : '1vh'); root.style.setProperty('--svh', stage.offsetHeight / 100 + 'px');
-  const vw = root.clientWidth, vh = stage.offsetHeight, foot = slab.offsetHeight, rest = parseFloat(getComputedStyle(root).getPropertyValue('--rest'));
+  const vw = root.clientWidth, full = stage.offsetHeight, seen = slab.getBoundingClientRect().bottom, vh = seen > full * .7 ? Math.min(full, seen) : full, foot = slab.offsetHeight, rest = parseFloat(getComputedStyle(root).getPropertyValue('--rest'));
+  if (vh < full) root.style.setProperty('--svh', vh / 100 + 'px');      // an app that lays its own bar over the page says the screen is taller than what is left of it
   const wide = vw >= vh * 1.05 && innerWidth >= 600, floor = vh - foot, lip = floor - rest;      // floor: where the ink begins
+  root.style.setProperty('--floor', floor + 'px');
   const iw = wide ? Math.max(vw * .62, vh * .98) : Math.max(vw * 1.3, vh * .7), ih = iw * 1425 / 1000;
   const A = { w: iw / .9006, x: vw * .5 - (wide ? .03 : .015) * iw, y: vh * (wide ? .36 : .37) + .072 * ih };       // the painting, close up: its middle, and how wide
   const colW = wide ? vw * .34 : Math.min(vw - 56, 430), most = wide ? clamp(vh * .2, 60, 190) : Math.min(vh * .165, 170);
@@ -801,7 +809,7 @@ function measure(){
   const capH = Math.max(...caps.map(c => c.offsetHeight));
   const u = wide ? Math.min(vw / 780, (lip - 14) / 366) : Math.min(vw / 384, (lip - 20 - capH) / 348), spare = wide ? 0 : Math.max(0, lip - 20 - capH - 348 * u);
   const cx = wide ? vw * .69 : vw / 2, cy = wide ? lip - 172 * u : lip - 146 * u - spare * .22;
-  root.style.setProperty('--u', u.toFixed(4) + 'px'); root.style.setProperty('--capt', (wide ? 0 : 20 + spare * .34).toFixed(1) + 'px');
+  root.style.setProperty('--u', u.toFixed(4) + 'px'); root.style.setProperty('--capt', (wide ? 0 : 20 + spare * .2).toFixed(1) + 'px');
   // the greeting: two lines as wide as the phone, one line on a wide screen, and the ink at the
   // bottom of the page takes the feet off it (CUT of the height of a capital)
   const L = {}, D = inkDear.W, O = inkWho.W, CUT = .1, tall = -O.b[1], gap = D.a + 150 - O.b[0] * .5, run = gap + O.b[2] - D.b[0];
@@ -812,22 +820,27 @@ function measure(){
   }
   const u1 = Math.min(vw * .82, vh < 480 ? 300 : 570) / run, x1 = (vw - run * u1) / 2 - D.b[0] * u1;
   L.d1 = { s: u1, x: x1, y: floor + 30 * u1 }; L.w1 = { s: u1, x: x1 + gap * u1, y: floor + 30 * u1 };
-  const seal = Math.round(wide ? vh * .17 : vh * .165); root.style.setProperty('--lip', seal + 'px');           // where the lip stops when the envelope is closed
-  M = { edge: wide ? 14 : 10, vw, vh, wide, floor, foot, rest, lip, seal, L, A, u, cx, cy, sy: seal + 232 * Math.min(u, (floor - seal) / 440), low: (vh - cy) / u + 30, top: open.offsetTop, waxR: wide ? clamp(vh * .067, 27, 60) : 40 };
-  M.ask = wide ? 0 : clamp(caps[0].offsetTop + caps[0].offsetHeight + 40 - (cy + (34 - things[0].h * .765) * u), 0, 60);      // the button under the words needs this much of the print's room
-  small = null; fine_(false);
+  // where the lip stops when the envelope is closed: it covers six tenths of the page, or what the question needs
+  root.style.setProperty('--lip', '0px'); const form = $('.form'), seal = Math.round(wide ? vh * .17 : Math.max(58, floor - Math.max(floor * .6, form.offsetTop + form.offsetHeight + 26))); root.style.setProperty('--lip', seal + 'px');
+  M = { edge: wide ? 14 : 10, vw, vh, wide, floor, foot, rest, lip, seal, L, A, u, cx, cy, sy: seal + (wide ? 232 : 184) * Math.min(u, (floor - seal) / (wide ? 440 : 380)), low: (vh - cy) / u + 30, top: open.offsetTop, waxR: wide ? clamp(vh * .067, 27, 60) : 40 };
+  M.ask = wide ? 0 : clamp(caps[0].offsetTop + caps[0].offsetHeight + 74 - (cy + (34 - things[0].h * .765) * u), 0, 84);      // the button under the words needs this much of the print's room
+  small = null; fine_(false); more = Math.max(0, slab.getBoundingClientRect().top - floor);
   const c = vw / 2, r = wide ? 46 : 32, d = wide ? 30 : 22; M.notch = d; M.nr = r;                               // the opening of the sleeve, with a thumb notch
   { const line = `M0 .5H${c - r * 1.7}C${c - r} .5 ${c - r} ${d} ${c} ${d}S${c + r} .5 ${c + r * 1.7} .5H${vw}`; vellum.style.clipPath = `path('${line}V${vh * 1.4}H0Z')`; $$('.lip path').forEach(p => p.setAttribute('d', line)); }
-  // the two lines stand in the middle of the empty paper above the greeting
+  // the two lines stand in the middle of the empty paper above the greeting, a little over it as the eye likes it
   const head = wide ? L.w0.y - tall * L.w0.s : L.d0.y + D.b[1] * L.d0.s, block = pitch.offsetHeight + hint.offsetHeight + 6;
-  pitch.style.top = Math.max(26, (head - block) * .5) + 'px'; hint.style.top = pitch.offsetTop + pitch.offsetHeight + 6 + 'px';
+  pitch.style.top = Math.max(26, (head - block) * .44) + 'px'; hint.style.top = pitch.offsetTop + pitch.offsetHeight + 6 + 'px';
   if (!finger.x) { finger.x = vw * .5; finger.y = floor * .4; }
   if (GL) { wet.width = Math.ceil(vw / 4); wet.height = Math.ceil(floor / 4); wetAt = ''; GL.size(glass.clientWidth, glass.clientHeight, dpr); }
 }
 // the greeting is drawn for the size it is shown at: once large, once small
 let small = null;
 function fine_(is){ if (is === small) return; small = is; const { L } = M; inkDear.size(L.d0.s * 1000, is ? L.d1.s / L.d0.s * 1.25 : 1); inkWho.size(L.w0.s * 1000, is ? L.w1.s / L.w0.s * 1.25 : 1); }
-const put = (el, a, b, t, tx = t, ty = t) => { const s = mix(a.s, b.s, t) / a.s; el.style.transform = `translate3d(${mix(a.x, b.x, tx).toFixed(2)}px,${(mix(a.y, b.y, ty) - M.vh).toFixed(2)}px,0) scale(${s.toFixed(4)})`; };
+const put = (el, a, b, t, tx = t, ty = t) => { const s = mix(a.s, b.s, t) / a.s; el.style.transform = `translate3d(${mix(a.x, b.x, tx).toFixed(2)}px,${(mix(a.y, b.y, ty) - M.floor).toFixed(2)}px,0) scale(${s.toFixed(4)})`; };
+// When everything has found its place it all bounces once, together, as if someone tapped the table.
+// It runs by the clock and not by the scroll, so nobody can rush it; whoever scrolls on leaves it behind.
+const hop = { on: false, t: 0, done: false, much: 1 }, HOP = 1150, ball = (n, a, b, h) => { const x = (n - a) / (b - a); return x > 0 && x < 1 ? h * 4 * x * (1 - x) : 0; };
+const hopAt = i => { const n = (hop.t - i * 42) / (HOP - 252); return hop.much * (ball(n, 0, .5, 1) + ball(n, .5, .8, .32) + ball(n, .8, 1, .09)); };
 const rad = Math.PI / 180, DEEP = .26;      // DEEP: a thing 10px nearer moves 2.6px at a full tilt
 
 // where a thing is at q: [x, y, turn, size, height, tipX, tipY], how far along the way it is, and which part of the way
@@ -842,14 +855,14 @@ function lay(t, q, s){
   const cx = M.px, cy = M.py;
   if (t.k === 'print' && q <= 1) {                             // the painting steps back and turns out to be a print
     const { A } = M, b = WAY.print[0], z0 = A.w / (t.w * u), k = ease(seg(s, .84, 1.5)), g = Math.exp(Math.log(b[4] / z0) * k), f = (g - 1) / (b[4] / z0 - 1);
-    X = mix(A.x, cx + b[1] * u, f); Y = mix(A.y, cy + b[2] * u + room, f); S = z0 * g; R = b[3] * k; Z = Math.sin(Math.PI * k) * 70 * u; rx = -9 * Math.sin(Math.PI * k) - eye.y * 3; ry = eye.x * 3.5; bow = mix(0, .0016, Math.sin(Math.PI * k)) / u + .00016 * k; dry = seg(s, .05, .82) >= 1 ? 1 : 0; shade = seg(k, 0, .4); lit = .55 * k;
+    X = mix(A.x, cx + b[1] * u, f); Y = mix(A.y, cy + b[2] * u + room, f); S = z0 * g; R = b[3] * k; rx = -eye.y * 3; ry = eye.x * 3.5; Z = 0; bow = .00016 * k; dry = seg(s, .05, .82) >= 1 ? 1 : 0; shade = seg(k, 0, .4); lit = .55 * k;
   } else {
-    p = whereIs(t, q); if (!p) return null; const v = p.v, arc = Math.sin(Math.PI * p.f);
+    p = whereIs(t, q); if (!p) return null; const v = p.v;
     X = cx + v[0] * u + t.dx; Y = cy + v[1] * u + t.dy + (t.k === 'print' ? room * (1 - seg(q, 1.28, 1.8)) : 0); R = v[2]; S = v[3]; Z = v[4] * u; rx = v[5]; ry = v[6];
     if (t.k === 'flower') { rx -= eye.y * 4; ry += eye.x * 5; } else if (!t.sticker) { rx -= eye.y * 3; ry += eye.x * 3.5; }
     if (M.wide) { const top = t.k === 'flower' ? 1.1 : 1.2; if (S > top) { const was = S; S = top + (S - top) * (t.k === 'flower' ? .5 : t.k === 'letter' ? .06 : .35); if (t.k === 'letter' && v[1] < B / 9) Y = cy + mix(v[1], v[1] * .3 + 6, seg(was, 1.2, 1.5)) * u + t.dy; if (t.k === 'flower' && v[1] < 400) Y -= (was - S) * 22 * u; } }
-    if (p.first) { if (t.sticker) { Z += arc * 90 * u; } } else if (p.i && p.f > 0 && p.f < 1) { Z += lift = arc * (t.k === 'flower' ? 26 : 34) * u; rx -= arc * 7; bow += arc * .0009 / u; }
-    if (t.k === 'print') bow += .0007 / u * (1 - seg(q, 1, 1.24)); if (t.k === 'letter') { const o = seg(q, 1.62, 2.0), a = ease(seg(o, 0, .72)), b = ease(seg(o, .3, 1)); fold = [mix(2.98, .10, a), mix(3.06, .075, b)]; if (q > 2) fold = [.10, .075].map(n => mix(n, n * .55, seg(q, 2, 3))); bow = .00007 / u; lit = .30; }
+    { const h = hop.on && !t.hold ? hopAt(t.z) : 0; Z += lift = h * 46 * u; Y -= h * 13 * u; S *= 1 + h * .055; R += h * (t.z % 2 ? 1.6 : -1.6); }      // the one bounce, at the end
+    if (t.k === 'letter') { const o = seg(q, 1.62, 2.0), a = ease(seg(o, 0, .72)), b = ease(seg(o, .3, 1)); fold = [mix(2.98, .10, a), mix(3.06, .075, b)]; if (q > 2) fold = [.10, .075].map(n => mix(n, n * .55, seg(q, 2, 3))); bow = .00007 / u; lit = .30; }
   }
   const hold = t.up; Z += hold * 30 * u; S *= 1 + hold * .03; R += hold * -2;
   const o = { kind: KIND[t.k], tex: PIC[t.k], w: t.w * u, h: t.h * u, s: S, fold, arch: [.92, .39, bow], peel: [0, 1, 0, 0], T: [X, Y, Z], up: Math.max(0, Z), shade, lit, gloss: 0, fade, dry, mask: MASK[t.k] || 0, r: R * rad, near: NEAR[t.k][0] * u - (t.k === 'flower' ? lift + (Z - lift) * 1.5 : lift), under: NEAR[t.k][1] * u };
@@ -880,7 +893,7 @@ function petalsAt(s, q){
 let nudge = 0, tint = 0;
 function paint(){
   const { vh, vw, floor, rest, lip: low, seal, notch, L } = M, s = (y - M.top) / vh, q = qAt(s);
-  const away = s > SHEET + 1.05; glass.style.visibility = away ? 'hidden' : ''; if (away) { sleeve.style.visibility = 'hidden'; you.style.opacity = 0; you.classList.remove('on'); return; }   // (see-through, not hidden: the keyboard still finds the name)
+  const away = s > SHEET + 1.05; glass.style.visibility = away ? 'hidden' : ''; pile.style.display = away ? 'none' : ''; if (away) { sleeve.style.visibility = 'hidden'; you.style.opacity = 0; you.classList.remove('on'); return; }   // (see-through, not hidden: the keyboard still finds the name)
   const deep = (fine ? -2 : 2) * ease(seg(s, .95, 1.4)) * (1 - seg(q, 5.1, 5.6)); eye.x = sway.x * deep; eye.y = sway.y * deep;       // from the print to the flower
   const pull = seg(s, 0, .8), damp = seg(s, .05, .82), close = ease(seg(q, 5.18, 5.72));
   const lip = mix(mix(M.edge + nudge, low, Math.pow(pull, 1.15)), seal, close);
@@ -899,11 +912,11 @@ function paint(){
   });
   const pour = seg(q, 5.60, 5.78), press = ease(seg(q, 5.82, 5.90)), form = seg(q, 5.88, 5.99); you.style.opacity = form.toFixed(3); you.classList.toggle('on', form > .6);
   if (!GL || !root.classList.contains('gl')) {       // no 3D (yet): the same things, flat
-    sleeve.style.transform = `translate3d(0,${(lip - vh).toFixed(2)}px,0)`; sleeve.style.visibility = ''; vellum.style.backgroundColor = `rgba(255,255,255,${mix(mix(.6, .74, pull), mix(.8, .68, tint), close).toFixed(3)})`;
+    sleeve.style.transform = `translate3d(0,${(lip - floor).toFixed(2)}px,0)`; sleeve.style.visibility = ''; vellum.style.backgroundColor = `rgba(255,255,255,${mix(mix(.6, .74, pull), mix(.8, .68, tint), close).toFixed(3)})`;
     stage.style.backgroundColor = `rgb(${[236, 237, 238].map(v => Math.round(mix(255, v, seg(s, .84, 1.3)))).join()})`; things[0].el.style.opacity = seg(damp, .2, 1); wax.style.visibility = pour > 0 ? '' : 'hidden'; wax.style.opacity = pour; wax.style.transform = `translate3d(${vw / 2}px,${(notch * .35).toFixed(1)}px,0) rotate(-8deg) scale(${mix(1.6, 1, press).toFixed(3)})`; if (!GL) return;
   } else if (things[0].el.style.opacity) { things[0].el.style.opacity = stage.style.backgroundColor = ''; }
   const touch = finger.now * (1 - seg(s, .1, .5)); if (damp < 1) soak(damp, touch);
-  const H = glass.clientHeight, tilt = 15 * rad * (Math.sin(Math.PI * seg(q, 1.28, 1.95)) * .5 + Math.sin(Math.PI * seg(q, 2.55, 3.15)) * .8 + Math.sin(Math.PI * seg(q, 3.4, 4.95)) * .9) + sway.y * .05, back = seg(s, .84, 1.3);
+  const H = glass.clientHeight, tilt = sway.y * .05, back = seg(s, .84, 1.3);
   GL.draw({
     V: [vw, H, vw / 2, floor * .52], C: [Math.max(1050, vh * 1.7), Math.sin(tilt), Math.cos(tilt), H - floor],
     light: [vw * (.5 - .62 + sway.x * .5), floor * (-.12 + sway.y * .3), Math.max(vw, vh) * 1.15], off: M.throw, desk: [mix(1, .925, back), mix(1, .929, back), mix(1, .934, back)], look: [eye.x * DEEP, eye.y * DEEP], items, petals: petalsAt(s, q),
@@ -919,11 +932,16 @@ function frame(now){
   const s = (y - M.top) / M.vh, q = qAt(s), by = seg(q, 1.9, 2.42); let writing = false;
   if (q < 1.6) wrote = 0; else if (q > 1.86 && wrote < 1) { wrote = Math.min(1, wrote + dt * 16.7 / (q > 2.6 ? 500 : wrote < by ? 1000 : 3600)); writing = true; }
   if (!fine) {        // where a phone is held, and the thumb; without a sensor the table just drifts a little while you are there
-    const there = s > 1 && q < 5.4, idle = !held.on && there && now < float.until; float.now = clamp(float.now + (idle ? 1 : -1) * dt * 16.7 / 1100); const a = now / 1000, sail = float.now * float.now * (3 - 2 * float.now);
-    push.y = near(push.y, clamp((y - goal) / M.vh * 1.1, -.22, .22), .2); if (!push.from) push.x = near(push.x, 0, .06);
-    sway.nx = clamp(held.x + push.x + sail * .30 * Math.sin(a * .83), -.5, .5); sway.ny = clamp(held.y + push.y + sail * .20 * Math.sin(a * 1.13 + 1), -.5, .5); if (float.now || push.x || push.y) writing = true;
+    const there = s > 1 && q < 5.4, asks = !tilt.hidden && q < 1.36, idle = !held.on && there && (asks || now < float.until); float.now = clamp(float.now + (idle ? 1 : -1) * dt * 16.7 / 1100); const a = now / 1000, sail = float.now * float.now * (3 - 2 * float.now);
+    if (!push.from) push.x = near(push.x, 0, .06);
+    sway.nx = clamp(held.x + push.x + sail * .30 * Math.sin(a * .83), -.5, .5); sway.ny = clamp(held.y + sail * .20 * Math.sin(a * 1.13 + 1), -.5, .5); if (float.now || push.x) writing = true;
   }
-  { const to = tilt.hidden ? 0 : M.ask; room = near(room, to, .1, .3); if (room !== to) writing = true; }
+  if (!tilt.hidden && q < 1.4) tilt.style.setProperty('--lean', (sway.x * 60).toFixed(1) + 'deg');      // the little phone leans as the print does: that is what the button is for
+  { const to = tilt.hidden ? 0 : Math.max(0, M.ask - more); room = near(room, to, .1, .3); if (room !== to) writing = true; }
+  if (q < 4.6) { hop.done = hop.on = false; }
+  if (!hop.done && q >= 4.985) { if (q >= 5.13) hop.done = true; else if (Math.abs(goal - y) < M.vh * .05) { hop.done = hop.on = true; hop.t = 0; hop.much = 1; } }      // not while flying past
+  else if (hop.on) { hop.t += dt * 16.7; hop.much = 1 - seg(q, 5.15, 5.3); if (hop.t > HOP) hop.on = false; }
+  if (hop.on) writing = true;
   let busy = writing || y !== goal || tint !== (root.classList.contains('named') ? 1 : 0) || sway.x !== sway.nx || sway.y !== sway.ny || finger.now !== finger.on;
   things.forEach(t => { const to = t.hold ? 1 : 0; t.up = near(t.up, to, .24); if (t.up !== to) busy = true; });
   paint();
@@ -954,7 +972,7 @@ if (live) {
     requestAnimationFrame(go);
   }, 80);
   addEventListener('scroll', kick, { passive: true });
-  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w || fine) { w = innerWidth; again(); } else if (GL) { GL.size(glass.clientWidth, glass.clientHeight, dpr); kick(); } });
+  let w = innerWidth; addEventListener('resize', () => { more = Math.max(0, slab.getBoundingClientRect().top - M.floor); if (innerWidth !== w || fine) { w = innerWidth; again(); } else if (document.activeElement !== nameEl && slab.getBoundingClientRect().bottom < M.vh - 30) again(); else if (GL) { GL.size(glass.clientWidth, glass.clientHeight, dpr); kick(); } });
   addEventListener('load', again); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
   // the greeting is written as the page opens
   if (scrollY < M.vh * .3) { inkDear.write(950, 120); inkWho.write(1350, 980); } else { inkDear.stop(1); inkWho.stop(1); }
