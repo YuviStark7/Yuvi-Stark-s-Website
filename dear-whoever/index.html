@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dear Whoever | Yuvi Stark</title>
+  <meta name="description" content="A mail club by Yuvi Stark. Once a month: a print of something new, a letter signed by hand, stickers, and some months a stolen flower. €9.99 a month, postage included." />
+  <meta name="author" content="Yuvi Stark" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="canonical" href="https://yuvistark.com/dear-whoever/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yuvi Stark" />
+  <meta property="og:title" content="Dear Whoever" />
+  <meta property="og:description" content="Once a month I post a print, a hand-signed letter and some stickers to people I’ve never met. €9.99 a month, postage included." />
+  <meta property="og:url" content="https://yuvistark.com/dear-whoever/" />
+  <meta property="og:image" content="https://yuvistark.com/dear-whoever/a/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Everything in the envelope: a watercolour print, a handwritten letter, stickers and a white anemone, above the words Dear, Whoever" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="tdm-reservation" content="1" />
+  <link rel="preload" href="../fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    // The sleeve and the water are for people whose device has not asked for calm. Without
+    // this class (or without JavaScript) the page is a plain, complete, static one.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('live');
+    if (window.WebGL2RenderingContext) document.documentElement.classList.add('try');       // and the table may become three dimensional
+  </script>
+  <style>
+    @font-face { font-family:'Inter Tight'; src:url(../fonts/inter-tight-latin.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+    @font-face { font-family:'Script'; src:url(../fonts/luxurious-script-latin.woff2) format('woff2'); font-display:swap; }
+    @font-face { font-family:'Script'; src:url(../fonts/luxurious-script-latin-ext.woff2) format('woff2'); font-display:swap; unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF; }
+    @font-face { font-family:'Hand'; src:url(../fonts/dear-whoever-hand.woff2) format('woff2'); font-display:swap; }
+
+    :root {
+      --ink:#000;
+      --paper:#fff;
+      --desk:#ecedee;        /* cool white: the table everything is laid on */
+      --graphite:#54575b;
+      --slab:64px;           /* the ink at the bottom, which is also the button */
+      --rest:80px;           /* how much of the sleeve stays in view above it */
+      --foot:calc(var(--slab) + env(safe-area-inset-bottom));
+      --gut:max(20px, env(safe-area-inset-left));
+      --u:1px;               /* everything in the envelope is measured in this */
+      /* one voice in two hands: the plain text is always about a quarter of the script above it */
+      --script:'Script', 'Snell Roundhand', cursive;
+      --big:min(84px, 21vw); --text:19px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { background:var(--paper); -webkit-text-size-adjust:100%; }
+    body { font:400 var(--text)/1.36 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; letter-spacing:-.014em; color:var(--ink); background:var(--desk); overflow-x:hidden; overflow-x:clip; -webkit-font-smoothing:antialiased; }
+    img, svg, canvas { display:block; }
+    img { max-width:100%; height:auto; }
+    a { color:inherit; text-underline-offset:3px; text-decoration-thickness:1px; }
+    button, input { font:inherit; color:inherit; letter-spacing:inherit; }
+    :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+    .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    main { display:block; }
+
+    .script { font:400 var(--big)/1 var(--script); letter-spacing:0; white-space:nowrap; }
+    /* the same words, written by a pen on a canvas (see Handwriting, below) */
+    .ink { position:relative; margin-inline:auto; }
+    .ink canvas { position:absolute; margin:var(--base) 0 0 var(--dx); pointer-events:none; }
+
+    /* ── one pinned table: the cover, and what comes out of it ─────────────── */
+    .open { position:relative; }
+    .live .open { height:calc(var(--svh, 1vh) * 825); }
+    .stage { position:relative; background:var(--desk); overflow:hidden; overflow:clip; }
+    .live .stage { position:sticky; top:0; height:calc(var(--svh, 1vh) * 100); background:var(--paper); }
+    .pile { position:relative; }
+    /* Everything that lies on the envelope hangs from the black bar, like the drawing does. A phone's
+       browser folds its own bars away while you scroll: what hung from the top would be left behind. */
+    .live .pile { position:fixed; left:0; bottom:var(--foot); width:0; height:var(--floor, 0px); }
+    .thing { position:absolute; left:50%; top:50%; width:calc(var(--w)*var(--u)); height:calc(var(--h)*var(--u)); margin:calc(var(--h)*var(--u)/-2) 0 0 calc(var(--w)*var(--u)/-2);
+      transform:translate(calc(var(--x)*var(--u)), calc(var(--y)*var(--u))) rotate(var(--r)) scale(var(--s)); }
+    .live .thing { left:0; top:0; will-change:transform; cursor:grab; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+    .live .thing.held { cursor:grabbing; }
+    .thing img { width:100%; height:100%; pointer-events:none; -webkit-user-drag:none; }
+    .lift { width:100%; height:100%; transition:transform .22s cubic-bezier(.2,.8,.3,1); }
+    .held > .lift { transform:scale(1.06) rotate(-2deg); }
+    .print .lift { background:var(--paper); padding:calc(var(--pad, 10.5*var(--u))); }
+    .print::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:var(--sh, 1); box-shadow:0 calc(1*var(--k, var(--u))) calc(3*var(--k, var(--u))) rgba(20,24,30,.24), 0 calc(16*var(--k, var(--u))) calc(30*var(--k, var(--u))) calc(-8*var(--k, var(--u))) rgba(20,24,30,.38); }
+    .letter .lift { position:relative; font-family:'Hand', 'Bradley Hand', cursive; letter-spacing:0; font-size:calc(14.4*var(--u)); line-height:1.52; padding:calc(21*var(--u)) calc(19*var(--u));
+      background:linear-gradient(rgba(30,36,44,0) 29%, rgba(30,36,44,.11) 33.1%, rgba(255,255,255,.95) 33.5%, rgba(30,36,44,0) 37%, rgba(30,36,44,0) 62%, rgba(30,36,44,.11) 66.3%, rgba(255,255,255,.95) 66.7%, rgba(30,36,44,0) 70%), #fbfbfa;
+      box-shadow:0 1px 2px rgba(20,24,30,.26), 0 calc(16*var(--u)) calc(30*var(--u)) calc(-8*var(--u)) rgba(20,24,30,.38); }
+    .letter span { display:block; white-space:nowrap; } .letter span:last-of-type { margin-top:.5em; }
+    .letter svg { position:absolute; width:37%; right:10%; bottom:25%; fill:currentColor; }
+    .live .sticker { touch-action:none; }
+    .sticker img, .sticker svg { filter:drop-shadow(0 1px 1px rgba(20,24,30,.4)) drop-shadow(0 6px 8px rgba(20,24,30,.26)); }
+    .sticker svg { width:100%; height:100%; overflow:visible; }
+    .live .flower { pointer-events:none; }
+    /* the table in three dimensions. It hangs from the button and reaches as high as the screen can
+       get, so nothing jumps when a phone's toolbars slide away. In front of it the things of the
+       page are only the places a hand can take hold of */
+    .glass { display:none; position:fixed; left:0; bottom:var(--foot); width:100%; height:calc(100vh - var(--foot)); height:calc(100lvh - var(--foot)); z-index:0; pointer-events:none; }
+    .live.gl .glass, .live.try .glass { display:block; }
+    .live.try:not(.gl) .glass { visibility:hidden; }
+    .live.try .flower img { display:none; }
+    .live.gl :is(.lift, .thing > img) { display:none; }
+    .live.gl .print::after, .live.gl :is(.sleeve, .wax) { display:none; }
+    .live.gl .stage { background:none; z-index:1; }
+    .flower img { position:absolute; inset:0; width:100%; height:100%; }
+    /* nothing is shown until it has been put in its place */
+    .live:not(.set) :is(.pile, .word, .sleeve, .hint) { visibility:hidden; }
+
+    .cap { text-align:center; padding:0 var(--gut); }
+    .cap p, .pitch, .ask { text-wrap:balance; }
+    .cap p { max-width:19em; margin:14px auto 0; }
+    .live .cap { position:absolute; left:0; right:0; top:var(--capt, 20px); opacity:0; visibility:hidden; }
+
+    .tilt { position:absolute; left:50%; top:calc(100% + 14px); transform:translateX(-50%); display:flex; align-items:center; gap:11px; height:46px; padding:0 21px 0 18px; background:var(--paper); border:0; border-radius:23px; box-shadow:0 1px 2px rgba(20,24,30,.2), 0 10px 24px -10px rgba(20,24,30,.42); color:var(--ink); cursor:pointer; font-size:17px; font-weight:600; white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+    .tilt svg { width:15px; height:25px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; transform:rotate(var(--lean, 0deg)); }
+    .tilt:active { background:var(--ink); color:var(--paper); }
+    .tilt[hidden] { display:none; }
+    .pitch { position:fixed; z-index:31; left:0; right:0; margin:0 auto; top:max(26px, calc((100svh - var(--foot) - 52.6vw - 139px) / 2)); /* measured again by the script */ width:min(15.5em, calc(100vw - 2*var(--gut))); text-align:center; font-size:22px; line-height:1.3; letter-spacing:-.02em; }
+    .hint { position:fixed; z-index:31; left:50%; transform:translateX(-50%); background:none; border:0; cursor:pointer; font-size:19px; font-weight:600; padding:12px 16px; white-space:nowrap; }
+
+    /* ── the sleeve: one sheet of tracing paper over the whole page ────────── */
+    /* everything that rests on the button hangs from the bottom edge, so it stays put when a
+       phone's toolbars slide away */
+    .dock { position:fixed; left:0; right:0; bottom:var(--foot); height:0; pointer-events:none; }
+    .sleeve { position:absolute; left:0; right:0; top:0; height:100vh; height:100lvh; will-change:transform; display:none; }
+    .live .sleeve { display:block; }
+    .vellum { position:absolute; inset:0; background:rgba(255,255,255,.6); -webkit-backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); backdrop-filter:grayscale(1) contrast(.92) blur(1.1px); transition:backdrop-filter 1.6s, -webkit-backdrop-filter 1.6s; }
+    .named .vellum { -webkit-backdrop-filter:grayscale(0) contrast(1) blur(1.1px); backdrop-filter:grayscale(0) contrast(1) blur(1.1px); }
+    .vellum::after { content:''; position:absolute; inset:0; background:url(a/grain.webp) 0 0 / 300px; filter:grayscale(1); mix-blend-mode:multiply; opacity:.16; }
+    .lip { position:absolute; left:0; top:0; width:100%; height:40px; overflow:visible; fill:none; }
+    .lip path { stroke:rgba(0,0,0,.5); stroke-width:1; }
+    .lip path + path { stroke:rgba(20,24,30,.12); stroke-width:7; filter:blur(3px); transform:translateY(-3px); }
+    .word { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; display:none; }
+    .live .word { display:block; }
+    .word canvas { position:absolute; }
+    .wax { position:absolute; left:0; top:0; width:96px; height:96px; margin:-48px 0 0 -48px; display:none; will-change:transform; }
+    .live .wax { display:block; }
+    .wax img { width:100%; }
+
+    /* the ink at the bottom of the page is the button */
+    .slab { position:fixed; z-index:40; left:0; right:0; bottom:0; height:var(--foot); padding:0 var(--gut) env(safe-area-inset-bottom); background:var(--ink); color:var(--paper); border:0; border-radius:0; width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:20px; font-weight:550; letter-spacing:-.02em; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; }
+    .slab small { font-size:17px; font-weight:450; }
+    .slab:focus-visible { outline-offset:-6px; outline-color:#fff; }
+    .slab:active { background:#2a2b2d; }
+
+    /* ── sealed, with your name on it ──────────────────────────────────────── */
+    .you { position:relative; text-align:center; }
+    .live .you { position:fixed; left:0; right:0; bottom:var(--foot); z-index:34; height:var(--floor, 0px); opacity:0; pointer-events:none; }
+    .live .you.on .yours { pointer-events:auto; }
+    .form { padding:0 var(--gut); }
+    .live .form { position:absolute; left:0; right:0; top:calc(var(--lip, 130px) + 74px); }
+    .ask { max-width:18em; margin:0 auto; }
+    .yours { display:block; position:relative; margin:38px auto 0; width:min(100%, 366px); cursor:text; }
+    .yours > svg { overflow:visible; }
+    .yours .to { width:42%; margin:0 auto; }
+    .yours .name { position:relative; margin-top:1%; }
+    .yours .name .blank { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transition:opacity .2s; }
+    .yours input { position:absolute; left:-3%; width:106%; top:-30%; height:170%; text-align:center; background:none; border:0; outline:0; padding:0; border-radius:0; -webkit-appearance:none; font:400 var(--fs, 100px)/1 var(--script); letter-spacing:0; caret-color:var(--ink); }
+    .yours input::placeholder { color:transparent; }
+    .named .yours .name .blank { opacity:0; }
+    .yours .name:has(input:not(:placeholder-shown)) .blank { opacity:0; }
+    .yours .rule { position:absolute; left:4%; right:4%; bottom:-7%; height:1.5px; background:var(--ink); }
+    .yours:focus-within .rule { height:3px; }
+    /* an empty line has to say that it is one: once the envelope is sealed a cursor comes and
+       clicks on Whoever, which goes pale and breathes until somebody writes there */
+    .here { display:block; margin-top:20px; font-size:16px; line-height:1.2; color:var(--graphite); transition:opacity .3s; }
+    .named .here { opacity:0; }
+    .caret { position:absolute; left:.5%; top:6%; bottom:2%; width:2px; background:var(--ink); opacity:0; }
+    .mouse { position:absolute; left:50%; top:62%; width:27px; opacity:0; overflow:visible; pointer-events:none; filter:drop-shadow(0 3px 4px rgba(20,24,30,.3)); }
+    .mouse path { fill:var(--ink); stroke:#fff; stroke-width:1.6; stroke-linejoin:round; }
+    .mouse circle { fill:none; stroke:var(--ink); stroke-width:1.5; opacity:0; transform-origin:4px 3px; }
+    .live .yours .name .blank { transition:none; }
+    .live .you.on .blank { animation:pale .45s 1.25s both, breathe 1.9s 1.7s ease-in-out infinite alternate; }
+    .live .you.on .caret { animation:blink 1.06s 1.3s steps(1) infinite; }
+    .live .you.on .mouse { animation:come 2.5s .1s cubic-bezier(.3,.7,.2,1) both; }
+    .live .you.on .mouse circle { animation:ring .6s 1.22s ease-out both; }
+    .live .yours:focus-within .blank { animation:none; opacity:.25; }
+    .live .yours:focus-within :is(.caret, .mouse), .live.named .you.on :is(.caret, .mouse) { animation:none; opacity:0; }
+    .live.named .yours .blank { animation:none; opacity:0; }
+    html:not(.live) .blank { opacity:.4; }
+    @keyframes pale { from { opacity:1; } to { opacity:.5; } }
+    @keyframes breathe { from { opacity:.5; } to { opacity:.25; } }
+    @keyframes blink { 0% { opacity:1; } 50% { opacity:0; } }
+    @keyframes ring { from { transform:scale(.15); opacity:.9; } to { transform:scale(1); opacity:0; } }
+    @keyframes come { 0% { opacity:0; transform:translate(64px, 170px); } 16% { opacity:1; } 44% { opacity:1; transform:none; } 47% { transform:scale(.84); } 53% { transform:none; } 78% { opacity:1; transform:none; } 100% { opacity:0; transform:translate(10px, 14px); } }
+    .ruler { position:absolute; visibility:hidden; white-space:pre; font:400 100px/1 var(--script); left:0; top:0; }
+
+    /* ── the last sheet slides over everything ─────────────────────────────── */
+    .last { position:relative; background:var(--paper); text-align:center; padding:96px var(--gut) 0; overflow:hidden; overflow:clip; }
+    .live .last { z-index:35; margin-top:calc(var(--svh, 1vh) * -100); min-height:calc(var(--svh, 1vh) * 100); box-shadow:0 -1px 3px rgba(20,24,30,.12), 0 -30px 60px -20px rgba(20,24,30,.22); }
+    .last p { max-width:22em; margin-inline:auto; text-wrap:pretty; }
+    .last p + p { margin-top:.8em; }
+    .last .script { margin-bottom:14px; }
+    .love { margin:34px auto 0; max-width:420px; }
+    .love .script { margin:0 auto; }
+    .love .script + .script { margin-top:.1em; translate:.3em 0; }
+    .scene { position:relative; margin:70px calc(var(--gut) * -1) 0; }
+    .scene .art { width:118%; max-width:none; margin-left:-9%; }
+    .scene canvas { position:absolute; left:-9%; top:0; width:118%; height:100%; }
+    .scene.wet .art { visibility:hidden; }
+    .price { margin-top:64px; }
+    .price b { display:block; font:400 calc(var(--big)*1.5)/1 var(--script); letter-spacing:0; }
+    .price span { display:block; margin-top:6px; }
+    .facts { list-style:none; margin:26px auto 0; max-width:22em; text-wrap:balance; }
+    .facts li + li { margin-top:10px; }
+    .soon, .ps { color:var(--graphite); }
+    .soon { margin-top:26px !important; text-wrap:balance !important; }
+    .ps { margin-top:72px !important; }
+    footer { position:relative; z-index:35; background:var(--paper); text-align:center; padding:72px 20px 56px; font-size:15.5px; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; }
+    footer a, footer button { padding:8px 0; background:none; border:0; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; cursor:pointer; }
+
+    /* ── the envelope, on its way ──────────────────────────────────────────── */
+    .outbox { position:relative; z-index:35; background:var(--paper); overflow:hidden; padding:26px 0 var(--foot); height:calc(min(88vw, 560px) * .58 + 26px + var(--foot)); }
+    .mail { position:relative; width:min(88vw, 560px); aspect-ratio:1.52; margin:0 auto; background:#fdfdfd linear-gradient(168deg, #fff 40%, #f1f2f3); box-shadow:0 0 0 1px rgba(20,24,30,.07), 0 2px 5px rgba(20,24,30,.16), 0 22px 44px -16px rgba(20,24,30,.42); transform:rotate(-1.6deg); container-type:inline-size; }
+    .mail .script { position:absolute; left:7%; top:36%; font-size:17.5cqi; line-height:1; margin:0; max-width:none; white-space:nowrap; }
+    .mail .where { position:absolute; left:26%; top:73%; font:400 7cqi/1 'Hand', 'Bradley Hand', cursive; letter-spacing:0; margin:0; max-width:none; }
+    /* a stamp: a painting, and the teeth are bitten out of its white edge */
+    .stamp { position:absolute; right:5%; top:7%; width:18.5%; aspect-ratio:.82; filter:drop-shadow(0 1px 1.5px rgba(20,24,30,.4)); transform:rotate(1.5deg); }
+    .stamp i { position:absolute; inset:0; background:#fff; --t:2.15cqi; -webkit-mask:radial-gradient(circle at 50% 50%, #0000 .62cqi, #000 .68cqi) calc(var(--t) / -2) calc(var(--t) / -2) / var(--t) var(--t); mask:radial-gradient(circle at 50% 50%, #0000 .62cqi, #000 .68cqi) calc(var(--t) / -2) calc(var(--t) / -2) / var(--t) var(--t); }
+    .stamp::before { content:''; position:absolute; inset:6.5%; background:url(a/face.webp) 47% 42% / 270% no-repeat; box-shadow:0 0 0 .55cqi #fff; z-index:1; }
+    .mark { position:absolute; right:13%; top:4%; width:43%; color:#16181c; opacity:.8; mix-blend-mode:multiply; transform:rotate(-9deg); font-family:'Inter Tight', Arial, sans-serif; z-index:2; }
+    .posted { position:relative; height:calc(var(--foot) + 6px); animation:shut 2.9s both; margin:6px -22px calc(-1 * max(22px, env(safe-area-inset-bottom))); overflow:hidden; }
+    .posted .mail { width:min(80%, 380px); animation:post 2.5s .15s cubic-bezier(.6,0,.3,1) both; }
+    .posted > b { position:absolute; left:0; right:0; bottom:0; height:var(--foot); padding:0 22px env(safe-area-inset-bottom); background:var(--ink); color:var(--paper); display:flex; align-items:center; justify-content:space-between; font-weight:550; font-size:20px; }
+    .posted > b span { animation:said .5s 2.35s both; }
+    @keyframes said { from { opacity:0; transform:translateY(8px); } }
+    .posted > b::before { content:''; position:absolute; left:0; right:0; bottom:100%; height:16px; background:linear-gradient(transparent, rgba(20,24,30,.22)); }
+    @keyframes shut { 0%, 86% { height:236px; } 100% { height:calc(var(--foot) + 6px); } }
+    @keyframes post { 0% { opacity:0; transform:translateY(-3%) rotate(-6deg) scale(1.07); } 20% { opacity:1; transform:translateY(4%) rotate(-1.6deg); } 52% { transform:translateY(-4%) rotate(-1.6deg); } 72% { transform:translateY(24%) rotate(0); } 80% { transform:translateY(21%) rotate(0); } 100% { transform:translateY(130%) rotate(0); } }
+
+    /* ── the waiting list, and the cookie question ─────────────────────────── */
+    dialog { position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%, 520px); max-width:none; border:0; background:var(--paper); color:var(--ink); padding:34px 22px max(22px, env(safe-area-inset-bottom)); overflow:hidden; font-size:18px; }
+    dialog::backdrop { background:rgba(236,237,238,.8); -webkit-backdrop-filter:grayscale(1) blur(5px); backdrop-filter:grayscale(1) blur(5px); }
+    dialog[open] { animation:rise .4s cubic-bezier(.2,.9,.25,1); box-shadow:0 -10px 60px rgba(20,24,30,.22); }
+    @keyframes rise { from { transform:translateY(70px); opacity:0; } }
+    dialog h2 { font:400 66px/1.05 var(--script); letter-spacing:0; margin:0 0 10px; text-align:center; }
+    dialog h2 span { margin:0 -.03em 0 -.05em; }
+    dialog p { margin:0 auto 20px; max-width:23em; text-align:center; text-wrap:balance; }
+    dialog label { display:block; font-weight:550; margin-bottom:6px; }
+    dialog input[type=email] { width:100%; height:58px; font-size:21px; background:#fff; border:1.5px solid var(--ink); border-radius:0; padding:0 14px; margin-bottom:12px; -webkit-appearance:none; }
+    dialog input[type=email]::placeholder { color:#74777b; }
+    dialog .go { width:100%; height:62px; background:var(--ink); color:#fff; border:0; border-radius:0; font-size:20px; font-weight:550; cursor:pointer; }
+    dialog .fine { font-size:14.5px; line-height:1.42; margin:14px auto 0; max-width:none; color:var(--graphite); }
+    dialog .err { font-weight:600; margin:0 0 12px; text-align:left; max-width:none; }
+    dialog .err:empty { display:none; }
+    dialog .x { position:absolute; right:6px; top:8px; width:48px; height:48px; border:0; background:none; cursor:pointer; }
+    dialog .x svg { width:20px; height:20px; margin:auto; }
+    #listDone:focus { outline:0; }
+    .hp { position:absolute; left:-999em; }
+    .slip { position:fixed; z-index:38; left:50%; bottom:calc(var(--foot) + 14px); width:min(calc(100% - 28px), 420px); transform:translate(-50%, 24px); opacity:0; padding:15px 16px; background:var(--paper); box-shadow:0 1px 3px rgba(20,24,30,.2), 0 20px 50px -14px rgba(20,24,30,.4); font-size:15px; line-height:1.38; transition:transform .35s, opacity .35s; }
+    .slip.show { opacity:1; transform:translate(-50%, 0); }
+    .slip div { display:flex; gap:8px; margin-top:12px; align-items:center; }
+    .slip button { flex:1; height:44px; border:1.5px solid var(--ink); background:none; font-weight:550; cursor:pointer; }
+    .slip a { flex:none; padding:10px 4px; }
+    [hidden] { display:none !important; }
+
+    /* ── larger screens ────────────────────────────────────────────────────── */
+    @media (min-width:760px) {
+      :root { --slab:76px; --rest:132px; --gut:max(34px, env(safe-area-inset-left)); --big:120px; --text:26px; }
+      .pitch { font-size:30px; } .hint { font-size:22px; }
+      .cap p { margin-top:26px; }
+      .slab { font-size:26px; } .slab small { font-size:22px; }
+      .wax { width:132px; height:132px; margin:-66px 0 0 -66px; }
+      .live .form { top:calc(var(--lip, 130px) + 96px); }
+      .yours { width:min(100%, 560px); margin-top:52px; } .here { font-size:20px; margin-top:30px; } .mouse { width:38px; }
+      html:not(.live) { --u:1.5px; }
+      .last { padding-top:150px; }
+      .scene { margin-top:110px; } .scene .art { width:min(100%, 1180px); margin:0 auto; } .scene canvas { width:min(100%, 1180px); left:50%; transform:translateX(-50%); }
+      footer { font-size:17px; gap:4px 28px; padding-top:110px; }
+    }
+    /* wide: the words on the left, the things on the right, both centred on their own half */
+    @media (min-width:600px) and (min-aspect-ratio:21/20) {
+      :root { --big:clamp(88px, 8.5vw, 150px); --text:clamp(20px, 1.86vw, 30px); }
+      .live .cap { left:4vw; right:auto; width:43vw; top:calc((var(--svh, 1vh)*100 - var(--slab) - var(--rest)) / 2 - var(--big)*1.05); padding:0; }
+      .cap p { max-width:16.5em; }
+      .pitch { font-size:clamp(22px, 2.3vw, 40px); width:17em; top:max(26px, calc((100svh - var(--foot) - 12.5vw - 6vw - 50px) / 2)); }
+      .hint { font-size:clamp(17px, 1.4vw, 24px); }
+      .ask { max-width:24em; }
+      .yours { width:clamp(480px, 38vw, 760px); }
+    }
+    /* a short phone: the same air, a little less of it */
+    @media (max-height:600px) and (max-aspect-ratio:21/20) { .live .form { top:calc(var(--lip, 130px) + 62px); } .yours { margin-top:26px; } .here { margin-top:15px; } }
+    /* short and wide: a phone on its side */
+    @media (max-height:480px) and (min-aspect-ratio:21/20) {
+      :root { --slab:52px; --rest:56px; --big:72px; --text:17px; }
+      .pitch { font-size:19px; width:24em; } .hint { font-size:15.5px; padding:6px; } .slab { font-size:19px; } .slab small { font-size:16px; } .cap p { margin-top:10px; }
+      .wax { width:64px; height:64px; margin:-32px 0 0 -32px; } .live .form { top:calc(var(--lip, 40px) + 42px); } .yours { width:250px; margin-top:12px; } .here { margin-top:10px; font-size:14px; }
+    }
+
+    /* ── still: reduced motion, or no JavaScript ───────────────────────────── */
+    html:not(.live) .open { background:var(--desk); padding-top:60px; text-align:center; }
+    html:not(.live) .stage { padding:0 0 70px; text-align:center; display:flex; flex-direction:column; }
+    html:not(.live) .cover-h { position:static; width:auto; height:auto; clip-path:none; overflow:visible; white-space:normal; font:400 clamp(92px, 25vw, 230px)/.86 var(--script); }
+    html:not(.live) .pitch { position:static; text-align:center; margin:24px auto 0; }
+    html:not(.live) .pile { height:calc(430*var(--u)); margin:40px 0 50px; order:1; }
+    @media (max-height:350px) and (min-aspect-ratio:21/20) { .yours { width:205px; margin-top:4px; } .here { margin-top:7px; } }
+    html:not(.live) .caps { order:2; display:grid; gap:44px; }
+    html:not(.live) .cap { min-width:0; }
+    @media (max-width:759px) { html:not(.live) .cap .script { font-size:min(64px, 15.8vw); } }
+    html:not(.live) .hint { display:none; }
+    html:not(.live) .you { padding:0 0 90px; }
+    html:not(.live) .ask { padding-top:10px; }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <!-- the letters of the script (Luxurious Script, SIL OFL), once each -->
+  <path id="g0" d="M-37 31Q-21 7 18 -2Q58 -10 101 -10Q115 -10 127 -10Q139 -9 151 -8Q202 -4 252 2Q301 7 341 7Q383 7 423 -1Q463 -9 502 -21Q541 -32 586 -63Q630 -94 670 -140Q709 -186 734 -244Q758 -302 758 -366Q758 -428 734 -469Q711 -510 670 -534Q699 -558 729 -572Q759 -586 788 -586Q812 -586 834 -574Q856 -561 862 -541Q862 -566 850 -579Q837 -592 819 -598Q801 -603 783 -603Q751 -603 716 -588Q681 -573 644 -547Q614 -560 578 -566Q543 -571 503 -572Q404 -572 325 -543Q246 -514 190 -468Q134 -422 104 -371Q75 -320 75 -275Q75 -233 103 -204Q131 -175 190 -170Q199 -170 199 -174Q199 -177 192 -177Q147 -181 126 -203Q106 -225 106 -257Q106 -291 126 -331Q146 -371 182 -412Q218 -452 268 -485Q318 -518 378 -538Q439 -559 506 -559Q578 -559 625 -533Q567 -487 510 -422Q454 -358 407 -290Q386 -261 362 -224Q339 -187 314 -150Q289 -113 264 -82Q239 -52 215 -35Q246 -37 276 -58Q306 -78 334 -110Q362 -143 388 -180Q414 -217 438 -250Q469 -294 504 -342Q538 -391 574 -436Q611 -482 649 -517Q703 -472 703 -385Q703 -373 702 -360Q701 -348 699 -334Q685 -245 648 -186Q610 -126 562 -90Q514 -53 466 -35Q418 -17 383 -11Q370 -9 357 -8Q344 -7 331 -7Q310 -7 291 -9Q272 -11 254 -13Q174 -24 120 -34Q67 -44 32 -44Q11 -44 -2 -40Q-27 -33 -36 -18Q-46 -4 -46 10Q-46 24 -37 31Z"/><path id="g1" d="M76 7Q112 7 140 -8Q168 -22 192 -45Q215 -68 235 -91Q239 -96 239 -105Q239 -111 235 -111Q215 -88 193 -65Q171 -42 146 -28Q120 -13 89 -13Q72 -13 60 -22Q47 -32 47 -58Q47 -82 56 -107Q65 -132 80 -156Q107 -164 144 -179Q181 -194 215 -216Q245 -235 269 -258Q293 -280 293 -305Q293 -323 283 -328Q273 -334 261 -334Q239 -334 210 -322Q182 -309 153 -290Q124 -270 99 -248Q74 -226 57 -206Q29 -173 10 -136Q-8 -100 -8 -67Q-8 -33 11 -13Q30 7 76 7ZM92 -170Q113 -201 139 -228Q165 -255 189 -277Q202 -288 224 -303Q245 -318 262 -318Q278 -318 278 -302Q278 -290 265 -274Q252 -259 237 -246Q222 -234 216 -230Q189 -211 154 -195Q118 -179 92 -170Z"/><path id="g2" d="M18 1Q40 1 60 -14Q80 -30 102 -50Q118 -65 138 -88Q158 -110 171 -126Q160 -105 151 -82Q142 -58 142 -38Q142 -21 151 -10Q160 1 183 1Q199 1 216 -7Q233 -15 246 -26Q264 -40 282 -58Q301 -76 314 -91Q318 -96 318 -105Q318 -111 314 -111Q298 -92 283 -76Q268 -61 251 -47Q238 -37 226 -30Q213 -22 204 -22Q191 -22 191 -38Q191 -46 196 -63Q202 -80 218 -106Q235 -133 256 -163Q276 -193 294 -219Q306 -235 325 -260Q344 -284 361 -306Q378 -328 383 -334Q375 -333 362 -330Q350 -327 318 -306Q293 -290 266 -259Q238 -228 209 -192Q180 -155 150 -120Q121 -85 91 -59Q72 -43 60 -36Q48 -30 41 -30Q30 -30 30 -44Q30 -50 32 -58Q39 -82 61 -118Q83 -155 117 -193Q165 -248 214 -282Q264 -317 300 -317Q312 -317 316 -315Q318 -314 320 -316Q321 -318 319 -322Q317 -327 311 -332Q305 -336 290 -336Q256 -336 220 -320Q184 -303 150 -277Q115 -251 86 -222Q57 -194 37 -169Q9 -132 -5 -98Q-19 -65 -19 -41Q-19 1 18 1Z"/><path id="g3" d="M120 2Q144 2 172 -18Q201 -37 247 -91Q251 -96 251 -105Q251 -111 247 -111Q234 -96 212 -74Q191 -52 170 -36Q149 -19 135 -19Q122 -19 122 -33Q122 -41 126 -50Q138 -85 168 -129Q199 -173 230 -210Q236 -217 249 -232Q262 -246 278 -262Q293 -279 306 -293Q318 -307 322 -311Q324 -313 324 -316Q323 -320 314 -320Q307 -318 295 -317Q283 -316 269 -316Q252 -316 232 -318Q212 -319 192 -323Q200 -335 204 -342Q220 -373 220 -396Q220 -421 207 -421H206Q164 -336 112 -258Q59 -179 0 -111Q-49 -55 -80 -32Q-112 -10 -128 -10Q-128 -9 -126 -6Q-125 -3 -118 -3Q-103 -3 -80 -19Q-58 -35 -36 -56Q-13 -76 0 -91Q13 -105 34 -130L79 -182Q103 -210 126 -237Q148 -264 164 -284Q179 -303 183 -310Q192 -304 216 -302Q240 -299 262 -299Q281 -299 293 -301Q266 -283 232 -256Q197 -229 164 -196Q131 -163 107 -130Q83 -97 77 -67Q74 -55 74 -43Q74 -24 84 -11Q95 2 120 2Z"/><path id="g4" d="M-29 84Q-29 86 -29 87Q-27 89 -20 86Q-10 82 -5 82Q18 65 47 40Q76 15 89 -13Q92 -20 94 -26Q96 -33 96 -39Q96 -55 80 -55Q64 -55 48 -42Q32 -29 32 -13Q32 -6 38 -1Q43 3 52 3Q60 3 66 0Q54 17 34 35Q13 53 -5 66Q-23 79 -29 84Z"/><path id="g5" d="M124 54Q132 54 156 41Q180 28 202 10Q210 3 218 -4Q226 -10 233 -17Q273 -46 318 -90Q362 -135 408 -186Q453 -237 494 -287Q536 -337 570 -378Q591 -404 613 -431Q635 -458 648 -470Q659 -478 665 -478Q669 -478 669 -473Q669 -465 663 -455Q629 -388 585 -319Q541 -250 494 -184Q461 -138 428 -92Q396 -46 367 -5Q363 1 360 6Q358 11 358 16Q358 23 366 23H367Q372 23 378 20Q384 18 390 14Q421 2 468 -38Q515 -78 570 -136Q625 -193 679 -255Q722 -305 773 -358Q824 -410 878 -456Q931 -502 982 -530Q1034 -558 1078 -558Q1146 -558 1146 -514Q1146 -506 1143 -495Q1140 -484 1135 -479Q1149 -482 1158 -496Q1166 -511 1166 -524Q1166 -550 1153 -564Q1140 -579 1120 -584Q1100 -590 1080 -590Q1035 -590 982 -560Q930 -531 874 -483Q819 -435 766 -380Q713 -324 669 -272Q615 -209 559 -150Q503 -92 458 -51Q487 -86 517 -130Q547 -174 574 -218Q600 -261 621 -298Q642 -334 653 -354Q657 -361 670 -383Q682 -405 694 -432Q705 -458 705 -476Q705 -498 684 -498Q664 -498 636 -474Q609 -449 569 -400Q538 -361 498 -312Q457 -263 413 -212Q369 -161 326 -116Q381 -184 420 -263Q458 -342 474 -425Q476 -436 477 -446Q478 -456 478 -466Q478 -519 449 -551Q420 -583 363 -583Q316 -583 266 -560Q216 -536 168 -496Q121 -457 82 -408Q43 -359 16 -306Q-10 -254 -18 -206Q-19 -196 -20 -186Q-22 -177 -22 -169Q-22 -122 2 -98Q25 -75 60 -75Q100 -75 144 -98Q188 -122 229 -162Q270 -201 304 -251Q337 -301 356 -354Q376 -408 376 -458Q376 -466 372 -473Q368 -480 365 -480Q362 -480 362 -472Q361 -413 340 -358Q319 -302 285 -254Q251 -207 210 -171Q170 -135 130 -115Q91 -95 59 -95Q37 -95 24 -108Q10 -120 10 -154Q10 -162 11 -172Q12 -183 14 -195Q22 -243 46 -295Q70 -347 106 -396Q141 -444 183 -483Q225 -522 271 -546Q317 -569 361 -570Q397 -570 414 -546Q431 -523 431 -483Q431 -472 430 -460Q429 -448 426 -435Q414 -372 384 -303Q355 -234 314 -168Q273 -103 226 -48Q178 8 130 44Q122 52 122 53Q122 54 124 54Z"/><path id="g6" d="M151 4Q183 4 210 -14Q237 -31 258 -54Q280 -76 294 -91Q298 -96 298 -105Q298 -111 294 -111Q263 -75 230 -46Q197 -16 174 -16Q163 -16 163 -28Q163 -42 172 -62Q182 -83 186 -90Q211 -138 247 -186Q283 -235 318 -275Q337 -297 337 -313Q337 -334 310 -334Q295 -334 281 -328Q267 -322 254 -313Q214 -287 166 -242Q119 -198 79 -154Q99 -183 128 -224Q158 -266 197 -314Q212 -332 240 -364Q267 -395 304 -427Q340 -459 380 -482Q421 -504 460 -504Q480 -504 494 -500Q508 -495 519 -486Q516 -498 508 -504Q500 -511 492 -515Q475 -522 451 -522Q438 -522 426 -520Q414 -518 405 -515Q345 -498 290 -456Q235 -414 188 -362Q135 -304 86 -238Q36 -171 2 -114Q-13 -88 -23 -62Q-33 -37 -33 -20Q-33 0 -17 0Q-10 -20 16 -56Q42 -92 80 -135Q117 -178 160 -219Q204 -260 247 -290Q265 -301 282 -309Q300 -317 315 -317Q299 -299 272 -270Q245 -242 216 -208Q186 -173 161 -136Q136 -98 123 -62Q117 -40 117 -28Q117 -14 125 -5Q133 4 151 4Z"/><path id="g7" d="M39 5Q72 5 108 -16Q144 -37 178 -71Q211 -105 238 -144Q266 -184 282 -222Q298 -261 298 -289Q298 -310 287 -323Q276 -336 251 -336Q217 -336 180 -316Q144 -295 109 -262Q74 -228 46 -189Q18 -150 2 -112Q-15 -74 -15 -46Q-15 -24 -2 -10Q10 5 39 5ZM51 -14Q32 -14 32 -34Q32 -54 48 -89Q65 -124 92 -163Q119 -202 150 -237Q180 -272 208 -294Q237 -317 256 -317Q279 -317 279 -293Q279 -271 262 -236Q246 -202 220 -164Q193 -125 162 -91Q131 -57 102 -36Q72 -14 51 -14Z"/><path id="g8" d="M22 0Q51 0 80 -16Q108 -32 136 -58Q163 -83 189 -110Q197 -119 216 -141Q236 -163 260 -192Q285 -220 310 -249Q334 -278 352 -301Q371 -324 378 -334Q359 -336 336 -328Q314 -319 291 -280Q286 -271 270 -247Q255 -223 238 -198Q220 -173 209 -160Q178 -123 146 -94Q114 -65 87 -48Q60 -31 42 -31Q30 -31 30 -42Q30 -51 36 -66Q43 -80 52 -96Q109 -197 186 -272Q196 -282 206 -291Q215 -300 225 -307Q229 -310 235 -313L247 -319Q262 -326 262 -336Q257 -332 248 -331Q240 -330 234 -330Q213 -330 188 -332Q163 -334 146 -332Q129 -331 112 -320Q96 -308 91 -291Q106 -300 124 -304Q141 -307 162 -308Q173 -309 186 -310Q198 -311 211 -312Q187 -301 165 -282Q142 -264 112 -237Q81 -210 52 -178Q24 -146 5 -114Q-6 -94 -14 -74Q-22 -54 -22 -37Q-22 -21 -12 -10Q-2 0 22 0Z"/><path id="g9" d="M91 31Q150 31 197 12Q244 -7 284 -38Q324 -70 361 -106Q398 -142 438 -186Q478 -230 519 -276Q539 -274 558 -271Q576 -268 595 -265Q564 -226 537 -188Q510 -149 490 -114Q479 -95 472 -75Q464 -55 464 -38Q464 -21 474 -10Q485 2 509 2Q546 2 576 -18Q607 -37 653 -91Q657 -96 657 -105Q657 -111 653 -111Q633 -88 610 -65Q588 -42 559 -25Q540 -15 529 -15Q512 -15 512 -35Q512 -46 517 -60Q522 -73 529 -86Q543 -113 576 -159Q608 -205 648 -255L729 -239Q734 -238 738 -240Q741 -242 741 -244Q741 -249 733 -250Q714 -255 696 -259Q677 -263 658 -267Q693 -312 730 -354Q766 -396 794 -427Q817 -452 844 -478Q871 -505 884 -515Q865 -515 840 -502Q815 -488 789 -468Q763 -448 741 -426Q708 -394 673 -356Q638 -318 605 -277Q587 -281 568 -284Q550 -287 532 -290Q586 -349 641 -402Q696 -454 750 -488Q805 -523 855 -526Q865 -525 880 -523Q896 -521 912 -521Q932 -521 948 -527Q965 -533 966 -550Q966 -563 954 -563H952Q941 -551 906 -546Q870 -542 826 -542Q745 -542 673 -553Q601 -564 526 -568Q518 -569 510 -569H493Q427 -569 384 -551Q340 -533 311 -495Q298 -476 298 -448Q298 -434 303 -420Q308 -405 318 -394Q322 -390 328 -386Q335 -383 342 -383Q348 -383 352 -387Q348 -387 343 -392Q338 -396 334 -400Q328 -411 328 -425Q328 -436 332 -448Q336 -460 345 -473Q377 -517 436 -531Q496 -545 564 -545Q611 -545 658 -541Q704 -537 745 -534Q786 -530 814 -530Q764 -519 714 -483Q663 -447 612 -398Q561 -348 511 -293Q465 -299 419 -302Q373 -306 326 -306Q260 -306 198 -294Q137 -283 81 -258Q16 -228 -21 -178Q-58 -128 -58 -81Q-58 -42 -36 -18Q-13 7 21 19Q55 31 91 31ZM95 -7Q31 -7 -2 -34Q-35 -62 -35 -100Q-35 -135 -6 -173Q22 -211 79 -236Q153 -271 232 -278Q312 -286 388 -286Q416 -286 444 -284Q471 -282 498 -279Q458 -236 419 -194Q380 -153 342 -118Q290 -71 246 -47Q203 -23 166 -15Q129 -7 95 -7Z"/><path id="g10" d="M-277 242Q-241 242 -222 235Q-162 217 -108 170Q-53 124 -6 64Q42 5 79 -51Q105 -81 140 -122Q174 -162 212 -202Q250 -242 285 -271Q320 -300 345 -306Q355 -308 358 -302Q362 -297 362 -289Q362 -284 360 -276Q353 -252 330 -214Q307 -177 273 -139Q242 -103 208 -74Q173 -45 142 -28Q111 -11 87 -11Q80 -11 75 -12L70 -13Q69 -13 68 -11Q66 -9 68 -6Q73 4 100 4Q133 4 168 -12Q203 -28 236 -54Q270 -79 298 -108Q327 -136 346 -161Q377 -201 392 -237Q407 -273 407 -297Q407 -336 375 -336Q350 -336 320 -317Q290 -298 258 -268Q226 -237 194 -200Q161 -164 131 -129Q135 -135 138 -141Q141 -147 145 -152Q189 -220 214 -270Q239 -321 239 -346Q239 -365 225 -366Q165 -279 110 -186Q55 -92 -6 -1Q-44 57 -88 108Q-132 160 -182 192Q-233 224 -291 224Q-311 225 -325 220Q-339 216 -350 207Q-347 218 -338 225Q-330 232 -322 236Q-304 242 -277 242Z"/><path id="g11" d="M32 2Q69 2 100 -22Q130 -47 168 -91Q172 -96 172 -105Q172 -111 168 -111Q160 -101 146 -86Q131 -70 113 -54Q95 -38 78 -27Q60 -16 45 -16Q25 -16 25 -35Q25 -47 34 -67Q44 -87 58 -108Q71 -129 82 -145Q93 -161 96 -165Q133 -217 171 -263Q209 -309 231 -334L216 -330Q202 -327 182 -318Q162 -309 143 -290Q123 -271 96 -242Q69 -212 43 -178Q17 -145 0 -112Q-18 -78 -18 -49Q-18 -27 -6 -12Q5 2 32 2ZM249 -376Q265 -377 279 -390Q293 -403 293 -418Q293 -434 274 -434Q262 -434 250 -424Q237 -415 232 -403Q229 -397 229 -392Q229 -376 249 -376Z"/><path id="g12" d="M158 1Q182 1 208 -16Q234 -32 257 -54Q280 -76 294 -91Q298 -96 298 -105Q298 -111 294 -111Q290 -106 276 -91Q263 -76 246 -60Q228 -43 210 -31Q191 -19 176 -19Q172 -19 166 -24Q161 -28 161 -38Q161 -56 176 -85Q192 -114 216 -148Q241 -182 268 -215Q295 -248 318 -275Q337 -297 337 -313Q337 -334 310 -334Q295 -334 281 -328Q267 -322 254 -313Q211 -285 164 -240Q117 -196 76 -149Q102 -189 127 -228Q152 -267 171 -296Q190 -325 196 -334L184 -332Q172 -329 155 -320Q138 -310 123 -290Q94 -253 60 -204Q27 -156 1 -112Q-8 -96 -20 -68Q-33 -40 -33 -20Q-33 -1 -17 -1Q-6 -19 4 -34Q13 -48 26 -66Q40 -84 63 -111Q92 -144 124 -178Q156 -212 188 -242Q220 -272 247 -290Q265 -301 282 -309Q300 -317 315 -317Q285 -286 252 -249Q218 -212 188 -174Q157 -136 138 -102Q119 -67 119 -40Q119 -22 128 -10Q137 1 158 1Z"/><path id="g13" d="M23 4Q61 4 94 -22Q127 -47 165 -91Q169 -96 169 -105Q169 -111 165 -111Q149 -92 124 -66Q98 -39 73 -25Q56 -15 41 -15Q23 -15 23 -34Q23 -45 30 -62Q39 -83 68 -124Q97 -165 144 -229Q156 -246 172 -265Q189 -284 208 -306H278L289 -320H220Q255 -358 292 -395Q328 -432 358 -462Q389 -492 405 -506Q383 -506 346 -483Q308 -460 264 -416Q248 -400 224 -374Q199 -349 171 -320H102L91 -306H158Q127 -272 96 -236Q65 -201 40 -170Q16 -138 2 -114Q-22 -72 -22 -39Q-22 -20 -12 -8Q-2 4 23 4Z"/><path id="g14" d="M28 3Q57 3 90 -21Q124 -45 164 -91Q168 -96 168 -105Q168 -111 164 -111Q153 -98 132 -76Q110 -54 86 -36Q63 -18 44 -18Q26 -18 26 -42Q26 -50 30 -62Q33 -75 40 -86Q53 -110 74 -144Q96 -178 120 -212Q144 -246 164 -269Q216 -329 264 -382Q311 -436 359 -470Q407 -504 459 -504Q479 -504 493 -500Q507 -495 518 -486Q515 -498 507 -504Q499 -511 491 -515Q474 -522 450 -522Q437 -522 425 -520Q413 -518 404 -515Q344 -498 288 -454Q233 -409 186 -356Q132 -298 84 -237Q37 -176 11 -131Q-8 -98 -15 -78Q-22 -58 -22 -43Q-22 3 28 3Z"/><path id="g15" d="M259 162Q274 162 291 158Q308 153 320 146Q331 139 331 132Q331 126 328 126Q327 126 326 126L326 127Q308 139 294 144Q280 148 264 148Q211 148 185 120Q159 91 151 51Q157 52 164 52Q170 53 177 53Q218 53 262 38Q307 23 345 -8Q396 -49 427 -102Q458 -156 480 -216Q501 -277 521 -337Q552 -351 586 -370Q619 -388 648 -410Q677 -431 696 -456Q714 -481 714 -509Q714 -529 701 -542Q688 -556 657 -556Q623 -556 594 -534Q566 -512 546 -484Q522 -450 503 -410Q484 -371 467 -330L453 -324Q440 -319 428 -313Q415 -307 403 -301Q405 -311 406 -320Q407 -330 407 -340Q407 -372 396 -402Q385 -433 360 -452Q336 -472 295 -472Q230 -472 176 -440Q122 -407 83 -354Q44 -302 22 -241Q1 -180 1 -123Q1 -63 28 -18Q55 28 116 45Q127 102 168 132Q208 162 259 162ZM114 30Q74 16 58 -22Q42 -61 42 -112Q42 -166 62 -226Q81 -287 115 -340Q149 -392 194 -425Q240 -458 292 -458Q326 -458 346 -439Q365 -420 373 -392Q381 -364 381 -335Q381 -311 375 -288Q302 -251 242 -206Q183 -161 148 -107Q113 -53 113 11V20Q113 25 114 30ZM149 36Q148 30 148 24V12Q148 -44 180 -94Q211 -143 261 -186Q311 -228 368 -261Q349 -202 306 -151Q263 -100 219 -67Q217 -65 217 -62Q217 -59 222 -59Q228 -59 235 -64Q287 -102 332 -159Q378 -216 397 -277L458 -309Q430 -239 400 -172Q369 -104 319 -52Q271 -2 228 17Q186 36 153 36ZM528 -357Q538 -386 550 -414Q561 -443 574 -468Q583 -484 596 -501Q609 -518 626 -530Q644 -543 663 -543Q680 -543 686 -532Q693 -522 693 -508Q693 -478 668 -450Q643 -423 605 -400Q567 -376 528 -357Z"/><path id="g16" d="M78 7Q114 7 142 -8Q170 -22 193 -45Q216 -68 236 -91Q240 -96 240 -105Q240 -111 236 -111Q216 -88 194 -64Q172 -41 146 -26Q121 -11 90 -11Q66 -11 57 -24Q48 -38 48 -61Q48 -99 68 -136Q89 -172 120 -208Q164 -261 200 -290Q237 -318 260 -318Q278 -318 278 -303Q278 -298 275 -292Q261 -264 237 -250Q213 -237 199 -233Q197 -229 198 -221Q200 -213 211 -213Q240 -213 262 -234Q285 -256 294 -277Q300 -289 300 -302Q300 -315 292 -324Q285 -334 266 -334Q235 -334 198 -318Q162 -301 126 -273Q90 -245 60 -210Q29 -175 11 -138Q-7 -101 -7 -67Q-7 -36 6 -20Q19 -4 39 2Q59 7 78 7Z"/><path id="g17" d="M-16 2 -14 -2Q-11 -9 -6 -19Q-1 -29 6 -41Q31 -79 76 -126Q120 -173 175 -219Q166 -200 152 -170Q139 -139 128 -108Q118 -77 118 -55Q118 -30 126 -14Q135 1 158 1Q187 1 212 -16Q238 -32 259 -54Q280 -76 294 -91Q298 -96 298 -105Q298 -111 294 -111Q290 -106 276 -91Q263 -76 246 -60Q228 -43 210 -31Q191 -19 176 -19Q169 -19 165 -24Q161 -30 161 -44Q161 -63 168 -92Q175 -122 186 -154Q196 -187 207 -215Q218 -243 225 -259L235 -267Q247 -276 274 -290Q302 -303 328 -303Q339 -303 348 -300Q356 -298 363 -290Q372 -301 372 -313Q372 -322 366 -328Q360 -335 346 -335Q315 -335 285 -319Q255 -303 228 -282Q201 -260 179 -242Q147 -214 120 -188Q92 -162 69 -139Q88 -168 120 -214Q152 -260 197 -314Q212 -332 240 -364Q267 -395 304 -427Q340 -459 380 -482Q421 -504 460 -504Q480 -504 494 -500Q508 -495 519 -486Q516 -498 508 -504Q500 -511 492 -515Q475 -522 451 -522Q438 -522 426 -520Q414 -518 405 -515Q345 -498 290 -456Q235 -414 188 -362Q135 -304 86 -238Q36 -171 2 -114Q-13 -88 -23 -62Q-33 -37 -33 -20Q-33 1 -16 2Z"/><path id="g18" d="M83 7Q107 7 133 0Q159 -6 184 -25Q212 -46 254 -91Q258 -96 258 -105Q258 -111 254 -111Q248 -104 234 -89Q220 -74 212 -66Q202 -57 186 -42Q169 -28 145 -17Q121 -6 85 -6Q112 -12 130 -28Q149 -45 160 -64Q171 -84 176 -100Q183 -123 188 -154Q192 -184 194 -214Q196 -245 198 -270Q199 -294 200 -306Q227 -330 253 -346Q277 -360 297 -366Q317 -371 328 -369Q331 -374 331 -380Q331 -391 324 -399Q316 -407 299 -407Q277 -407 258 -396Q238 -384 222 -368Q207 -352 193 -338Q171 -313 146 -282Q121 -250 98 -219Q74 -188 55 -162Q36 -137 25 -123Q11 -123 -2 -109Q-14 -95 -14 -69Q-14 -47 -6 -33Q1 -19 12 -11Q26 -1 44 3Q63 7 83 7ZM48 -12Q34 -12 26 -24Q18 -36 18 -55Q18 -72 25 -91Q32 -110 45 -127Q60 -146 83 -175Q106 -204 134 -236Q161 -268 189 -295Q182 -267 171 -228Q160 -190 148 -153Q136 -116 125 -92Q118 -76 106 -58Q94 -39 80 -26Q65 -12 48 -12Z"/><path id="g19" d="M-317 242Q-289 242 -270 235Q-222 221 -176 188Q-130 154 -88 110Q-46 66 -9 18Q28 -30 58 -74Q89 -119 110 -152Q141 -201 162 -237Q184 -273 206 -306H309L320 -320H215Q243 -363 278 -406Q312 -448 356 -477Q399 -506 451 -506Q490 -506 511 -489Q507 -500 499 -507Q491 -514 482 -518Q472 -522 460 -524Q448 -525 436 -525Q407 -525 390 -519Q320 -498 264 -442Q207 -386 160 -320H105L94 -306H150Q126 -272 106 -238Q85 -204 66 -174Q38 -130 6 -76Q-26 -23 -62 30Q-98 83 -139 127Q-180 171 -226 198Q-273 224 -326 224Q-346 225 -360 220Q-374 216 -385 207Q-382 218 -374 225Q-365 232 -357 236Q-339 242 -317 242ZM213 0Q249 0 284 -23Q319 -46 359 -92L364 -103Q368 -110 368 -114Q368 -117 365 -117Q340 -89 318 -66Q296 -44 271 -30Q247 -18 236 -18Q219 -18 219 -37Q219 -48 224 -61Q228 -74 235 -86Q248 -110 274 -148Q300 -185 334 -228Q367 -272 401 -314Q429 -345 464 -384Q500 -424 542 -460Q584 -497 632 -520Q680 -544 733 -544Q785 -544 813 -523Q809 -537 798 -545Q788 -553 777 -557Q765 -562 750 -564Q736 -565 722 -565Q704 -565 688 -562Q671 -560 659 -557Q605 -544 553 -509Q501 -474 457 -432Q413 -391 381 -356Q327 -298 278 -235Q230 -172 196 -114Q185 -94 177 -74Q169 -54 169 -37Q169 -21 179 -10Q189 0 213 0Z"/><path id="g20" d="M22 0Q34 0 52 -10Q69 -21 88 -38Q102 -49 128 -76Q154 -102 174 -125L168 -114Q157 -94 150 -74Q142 -53 142 -37Q142 -21 152 -10Q161 0 185 0Q214 0 242 -16Q271 -32 298 -58Q326 -83 352 -110Q360 -119 380 -141Q399 -163 424 -192Q448 -220 472 -249Q497 -278 516 -301Q535 -324 542 -334Q523 -336 500 -328Q477 -319 454 -280Q449 -271 434 -247Q418 -223 400 -198Q383 -173 372 -160Q341 -123 309 -94Q277 -65 250 -48Q223 -31 205 -31Q198 -30 196 -33Q193 -36 193 -41Q193 -46 196 -53Q209 -91 231 -130Q253 -168 279 -204Q305 -240 330 -268Q345 -286 364 -304Q384 -323 396 -330Q374 -331 353 -320Q332 -308 312 -290Q298 -278 282 -260Q265 -242 246 -222L186 -159Q161 -130 136 -105Q110 -80 90 -63Q55 -33 42 -31Q36 -30 33 -33Q30 -36 30 -41Q30 -51 36 -66Q43 -80 52 -96Q109 -197 186 -272Q196 -282 206 -291Q215 -300 225 -307Q229 -310 235 -313L247 -319Q262 -326 262 -336Q257 -332 248 -331Q240 -330 234 -330Q213 -330 188 -332Q163 -334 146 -332Q129 -331 112 -320Q96 -308 91 -291Q106 -300 124 -304Q141 -307 162 -308Q173 -309 186 -310Q198 -311 211 -312Q187 -301 165 -282Q142 -264 112 -237Q81 -210 52 -178Q24 -146 5 -114Q-6 -94 -14 -74Q-22 -54 -22 -37Q-22 -21 -12 -10Q-2 0 22 0Z"/><path id="g21" d="M-317 242Q-289 242 -270 235Q-222 221 -176 188Q-130 154 -88 110Q-46 66 -9 18Q28 -30 58 -74Q89 -119 110 -152Q141 -201 162 -237Q184 -273 206 -306H281L292 -320H215Q243 -363 278 -406Q312 -448 356 -477Q399 -506 451 -506Q490 -506 511 -489Q507 -500 499 -507Q491 -514 482 -518Q472 -522 460 -524Q448 -525 436 -525Q407 -525 390 -519Q320 -498 264 -442Q207 -386 160 -320H105L94 -306H150Q126 -272 106 -238Q85 -204 66 -174Q38 -130 6 -76Q-26 -23 -62 30Q-98 83 -139 127Q-180 171 -226 198Q-273 224 -326 224Q-346 225 -360 220Q-374 216 -385 207Q-382 218 -374 225Q-365 232 -357 236Q-339 242 -317 242Z"/><path id="g22" d="M682 88Q722 88 762 76Q801 64 828 38Q855 13 855 -27Q855 -59 833 -77Q811 -95 782 -102Q753 -110 731 -110Q708 -110 678 -102Q647 -93 625 -82Q603 -70 603 -60Q603 -58 606 -58Q609 -58 613 -61Q635 -77 666 -86Q696 -94 722 -94Q760 -94 786 -79Q813 -64 813 -29Q813 8 791 30Q769 51 737 60Q705 68 673 68Q617 68 564 52Q510 37 460 12Q409 -12 360 -37Q415 -71 460 -117Q506 -163 546 -215Q647 -223 726 -257Q804 -291 858 -339Q912 -387 940 -437Q967 -487 967 -527Q967 -559 948 -580Q930 -600 891 -600Q844 -600 800 -577Q757 -554 717 -516Q677 -479 641 -435Q612 -446 577 -452Q542 -459 503 -459Q470 -459 434 -452Q399 -444 368 -429Q338 -414 319 -390Q300 -367 300 -334Q300 -305 318 -284Q335 -262 362 -248Q389 -233 420 -224Q450 -216 477 -214Q440 -168 402 -128Q365 -87 327 -55Q271 -84 219 -106Q167 -128 119 -128Q64 -128 33 -100Q2 -72 2 -39Q2 -6 33 18Q64 42 130 42Q184 40 234 22Q284 5 327 -17Q384 6 443 30Q502 55 562 72Q622 88 682 88ZM560 -233Q591 -275 619 -318Q647 -360 674 -400Q708 -379 731 -350Q733 -347 734 -347Q736 -347 736 -353Q736 -362 732 -367Q712 -393 683 -413L710 -451Q721 -467 742 -490Q762 -512 788 -534Q813 -556 840 -570Q867 -585 892 -585Q918 -585 930 -571Q943 -557 943 -534Q943 -500 917 -453Q891 -406 841 -360Q791 -313 720 -278Q650 -243 560 -233ZM489 -230Q458 -232 423 -243Q388 -254 364 -276Q340 -298 340 -330Q340 -358 356 -379Q372 -400 396 -414Q421 -429 448 -436Q476 -444 498 -444Q570 -444 630 -421Q588 -369 553 -317Q518 -265 489 -230ZM130 26Q83 26 54 4Q25 -18 25 -40Q25 -57 43 -69Q61 -81 102 -81Q146 -81 194 -66Q243 -52 295 -31Q257 -5 216 10Q175 26 130 26Z"/><path id="g23" d="M114 0Q170 0 215 -26Q260 -52 304 -110Q305 -113 310 -120Q314 -128 317 -134Q319 -139 318 -140Q317 -141 316 -141Q267 -86 227 -52Q187 -17 134 -17Q85 -17 85 -72Q85 -99 96 -128Q107 -158 122 -184H249L263 -199H132Q149 -224 167 -249H252L266 -263H181Q229 -317 268 -346Q307 -375 332 -375Q340 -375 345 -370Q350 -365 350 -359Q350 -349 344 -337Q339 -325 332 -320Q346 -320 358 -333Q371 -346 372 -359Q375 -385 362 -390Q348 -395 339 -395Q305 -395 264 -378Q224 -360 184 -330Q144 -300 110 -263H60L46 -249H96Q88 -238 78 -224Q68 -210 60 -199H21L7 -184H52Q39 -159 30 -132Q22 -106 22 -84Q22 -45 42 -22Q63 0 114 0Z"/><path id="g24" d="M10 7Q42 7 82 -8Q121 -23 161 -53Q201 -83 234 -127Q258 -157 278 -194Q297 -232 308 -268Q319 -305 317 -333Q310 -389 252 -389Q222 -389 192 -372Q163 -355 138 -328Q114 -300 100 -268Q85 -237 85 -207Q85 -179 101 -161Q117 -143 147 -143Q158 -143 173 -147Q188 -151 207 -165Q177 -123 143 -88Q109 -52 70 -30Q32 -9 -14 -9H-24Q-30 -9 -36 -10Q-34 -1 -21 3Q-8 7 10 7ZM152 -159Q139 -159 133 -170Q127 -181 127 -197Q127 -220 140 -250Q152 -281 172 -311Q192 -341 214 -361Q236 -381 254 -381Q277 -381 277 -347Q277 -312 264 -272Q252 -231 229 -201Q214 -182 194 -170Q175 -159 152 -159Z"/><path id="g25" d="M50 3Q67 3 82 -10Q97 -22 97 -38Q97 -55 79 -55Q63 -55 48 -42Q32 -29 32 -13Q32 3 50 3Z"/><path id="g26" d="M-61 272Q13 272 78 238Q143 203 200 145Q256 87 303 14Q350 -58 388 -135Q426 -212 454 -285Q482 -358 501 -415Q503 -422 501 -424Q499 -425 497 -425Q485 -425 478 -405Q477 -400 474 -394Q472 -389 470 -384Q431 -334 384 -278Q338 -222 291 -168Q244 -115 202 -70Q174 -42 149 -26Q124 -10 104 -10Q96 -10 92 -13Q88 -16 88 -26Q88 -32 89 -40Q90 -47 93 -55Q108 -58 124 -58Q130 -58 136 -57Q143 -56 149 -56Q155 -56 155 -58Q155 -61 145 -62Q133 -64 121 -65Q109 -66 97 -66Q102 -80 110 -96Q119 -113 130 -130Q156 -172 189 -218Q222 -263 254 -304Q287 -345 311 -374Q335 -403 342 -410Q352 -422 372 -444Q391 -465 416 -490Q440 -514 464 -533Q481 -535 486 -546Q490 -555 488 -557Q487 -558 486 -558Q473 -556 460 -555Q448 -554 434 -554Q402 -554 370 -558Q337 -561 308 -563Q288 -565 268 -566Q248 -567 228 -567Q183 -567 142 -558Q106 -550 74 -532Q42 -515 22 -488Q2 -460 2 -423Q2 -395 16 -372Q31 -350 68 -350Q72 -350 76 -350Q80 -351 84 -352Q95 -356 95 -362Q95 -363 94 -363Q90 -362 86 -362Q82 -361 78 -361Q54 -361 44 -376Q35 -392 35 -411Q35 -425 40 -437Q44 -449 50 -459Q76 -497 114 -517Q151 -537 194 -544Q237 -552 276 -552Q308 -552 336 -549Q364 -546 380 -544Q394 -542 416 -538Q437 -534 446 -535Q422 -526 392 -505Q362 -484 336 -461Q309 -438 295 -423Q253 -381 206 -324Q158 -267 118 -207Q78 -147 55 -94Q46 -74 43 -60Q1 -50 -38 -27Q-77 -4 -106 27Q-134 57 -152 97Q-170 137 -170 174Q-170 214 -145 243Q-120 272 -61 272ZM-70 256Q-106 256 -121 235Q-136 214 -135 183Q-135 147 -116 110Q-98 74 -76 48Q-55 21 -24 -2Q7 -25 41 -40Q41 -15 54 -3Q67 9 86 9Q115 8 148 -10Q180 -28 210 -57Q250 -95 294 -146Q339 -196 382 -252Q426 -308 462 -363Q439 -309 404 -244Q368 -178 326 -112Q283 -46 239 13Q195 72 156 114Q125 148 89 180Q53 213 14 234Q-26 256 -70 256Z"/><path id="g27" d="M22 0Q40 0 60 -14Q80 -27 100 -47Q120 -67 136 -86Q153 -106 165 -118Q155 -100 148 -80Q141 -59 141 -42Q141 -24 151 -12Q161 0 186 0Q209 0 232 -16Q256 -31 278 -52Q299 -73 314 -91Q318 -96 318 -105Q318 -111 314 -111Q310 -106 297 -91Q284 -76 268 -60Q251 -43 234 -31Q216 -19 202 -19Q196 -19 191 -22Q186 -26 186 -36Q186 -47 193 -64Q207 -102 233 -144Q259 -187 288 -226Q317 -266 340 -295Q364 -324 372 -334L358 -332Q345 -331 327 -324Q309 -316 293 -298Q279 -282 262 -261Q245 -240 229 -220Q213 -201 202 -188Q188 -171 166 -146Q145 -120 121 -94Q97 -68 76 -50Q55 -32 42 -31Q36 -30 33 -33Q30 -36 30 -41Q30 -52 38 -70Q47 -89 59 -108Q71 -128 82 -144Q92 -160 96 -165Q134 -217 172 -263Q209 -309 231 -334L216 -330Q202 -327 182 -318Q162 -309 143 -290Q123 -270 98 -242Q72 -214 48 -182Q23 -149 4 -117Q-7 -97 -14 -76Q-22 -56 -22 -39Q-22 -22 -12 -11Q-2 0 22 0Z"/>
+  <g id="l-dear"><use href="#g0" x="0" y="0"/><use href="#g1" x="731" y="0"/><use href="#g2" x="966" y="0"/><use href="#g3" x="1277" y="0"/><use href="#g4" x="1524" y="0"/></g>
+  <g id="l-who"><use href="#g5" x="0" y="0"/><use href="#g6" x="666" y="0"/><use href="#g7" x="960" y="0"/><use href="#g1" x="1218" y="0"/><use href="#g8" x="1453" y="0"/><use href="#g1" x="1727" y="0"/><use href="#g3" x="1962" y="0"/></g>
+</defs></svg>
+
+<main>
+  <section class="open">
+    <h1 class="vh cover-h">Dear, Whoever</h1>
+    <p class="pitch">Once a month I post a print, a letter and some stickers to people I’ve never met.</p>
+    <button class="hint" id="hint" type="button">Scroll to open it</button>
+    <div class="stage">
+      <div class="caps">
+        <div class="cap"><h2 class="script" data-w="print">A print</h2><p>High quality, of something I made that month. A sketch, a portrait, a painting.</p><button class="tilt" id="tilt" type="button" hidden><svg viewBox="0 0 15 25" aria-hidden="true"><rect x="1" y="1" width="13" height="23" rx="3.2"/><path d="M6 4.3h3"/></svg>Tap, then tilt your phone</button></div>
+        <div class="cap"><h2 class="script" data-w="letter">A letter</h2><p>From me to you, signed by hand.</p></div>
+        <div class="cap"><h2 class="script" data-w="stickers">Stickers</h2><p>For your laptop, your fridge, your suitcase. Go on, move these around.</p></div>
+        <div class="cap"><h2 class="script" data-w="flower">A stolen flower</h2><p>Some months. I stole some flowers, and I guess you deserve them.</p></div>
+        <div class="cap"><h2 class="script" data-w="all">All of it</h2><p>Every month, in one envelope, with your name on it. €9.99.</p></div>
+      </div>
+      <div class="pile" id="pile">
+        <div class="thing print" data-k="print" style="--w:211;--h:292;--x:-60;--y:-30;--r:-8deg;--s:.88"><div class="lift"><img src="a/face.webp" width="1000" height="1425" alt="A watercolour portrait by Yuvi Stark: a woman with one hand against her face, half of her in orange, half in blue" fetchpriority="low" draggable="false"></div></div>
+        <div class="thing letter" data-k="letter" style="--w:206;--h:288;--x:60;--y:12;--r:8deg;--s:.88"><div class="lift">Dear Whoever,<span data-line>I came here curious.</span><span data-line>Stayed for the plot.</span><span data-line>Painted a few worlds.</span><span data-line>Got lost, beautifully.</span><span data-line>Saved you the best parts.</span><span data-line>You’re welcome.</span><svg viewBox="-174 -571 1494 847" role="img" aria-label="Yuvi"><use href="#g26" x="0" y="0"/><use href="#g27" x="435" y="0"/><use href="#g8" x="749" y="0"/><use href="#g11" x="1023" y="0"/></svg></div></div>
+        <div class="thing sticker" data-k="curls" style="--w:112;--h:171;--x:-118;--y:88;--r:-13deg;--s:.94"><div class="lift"><img src="a/st-curls.webp" width="420" height="642" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
+        <div class="thing sticker" data-k="fizz" style="--w:158;--h:125;--x:98;--y:-128;--r:11deg;--s:.9"><div class="lift"><img src="a/st-champagne.webp" width="480" height="380" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
+        <div class="thing sticker" data-k="red" style="--w:108;--h:147;--x:128;--y:92;--r:12deg;--s:.9"><div class="lift"><img src="a/st-red.webp" width="420" height="572" alt="" loading="lazy" fetchpriority="low" draggable="false"></div></div>
+        <div class="thing sticker" data-k="badge" style="--w:150;--h:80;--x:-102;--y:-146;--r:-9deg;--s:.86"><div class="lift"><svg viewBox="0 0 440 236" aria-hidden="true"><ellipse cx="220" cy="118" rx="217" ry="115" fill="#fff"/><ellipse cx="220" cy="118" rx="207" ry="105" fill="#000"/><g data-badge fill="#fff" transform="translate(67.5 154.1) scale(0.1347)"><use href="#l-who"/></g></svg></div></div>
+        <div class="thing flower" id="flower" data-k="flower" style="--w:257;--h:400;--x:22;--y:34;--r:13deg;--s:.94"><img src="a/flower.webp" width="1000" height="1556" alt="A long-stemmed white anemone with a dark heart, fully open" loading="lazy" fetchpriority="low" draggable="false"></div>
+      </div>
+    </div>
+
+
+    <div class="you" id="you">
+      <div class="form">
+        <p class="ask" id="nameHelp">So, who are you? Write your name and it goes on the envelope.</p>
+        <label class="yours" id="yours">
+          <span class="vh">Your name, as it should appear on the letter</span>
+          <svg class="to" data-v="dear" viewBox="-50 -607 1674 699" aria-hidden="true"><use href="#l-dear"/></svg>
+          <span class="name" style="display:block;aspect-ratio:2316/652"><svg class="blank" data-v="who" viewBox="-26 -594 2316 652" aria-hidden="true"><use href="#l-who"/></svg>
+          <input id="name" type="text" maxlength="28" placeholder="Whoever" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="nameHelp"><i class="rule" aria-hidden="true"></i><i class="caret" aria-hidden="true"></i><svg class="mouse" viewBox="0 0 24 30" aria-hidden="true"><circle cx="4" cy="3" r="22"/><path d="M4 3v19.5l4.9-4.5 3.2 7.6 3.9-1.7-3.2-7.4h6.7z"/></svg></span>
+          <small class="here" aria-hidden="true">Write your name here</small>
+          <span class="ruler" id="ruler" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="last">
+    <p>I paint people, and I look for the face beneath the face. Most of what I make ends up on a screen, and a second later it’s gone.</p>
+    <p>So once a month I put some of it in an envelope and post it to you. A real one, with your name on it.</p>
+    <div class="love"><p class="script" data-w="love">Love,</p><p class="script" data-w="yuvi">Yuvi</p></div>
+    <div class="scene"><img class="art" src="a/couple.webp" width="1300" height="908" alt="A painting by Yuvi Stark of two faces close together" loading="lazy"></div>
+    <div class="price"><b data-w="price">€9.99</b><span>a month, postage included</span></div>
+    <ul class="facts">
+      <li>A print, a letter signed by hand, stickers, and some months a stolen flower.</li>
+      <li>Posted from Italy, to anywhere in the world.</li>
+      <li>Outside the EU, your flower comes painted.</li>
+      <li>Cancel whenever you like.</li>
+    </ul>
+    <p class="soon" id="soon">Subscriptions open soon. Save your place and I’ll write to you before anyone else.</p>
+    <p class="ps">P.S. This is only the beginning. Later on there will be a smaller circle, with a tiny original in every envelope. And one day a magazine, ten or fifteen copies, only for the people already in here.</p>
+  </section>
+</main>
+
+<button class="slab" id="slab" type="button" data-join><span data-label>Save my place</span><small>€9.99 a month</small></button>
+
+<footer>
+  <a href="/">yuvistark.com</a>
+  <a href="https://www.instagram.com/yuvistark/" rel="noopener">Instagram</a>
+  <a href="mailto:hey@yuvistark.com">hey@yuvistark.com</a>
+  <a href="/terms/">Terms</a>
+  <a href="/shipping/">Shipping and returns</a>
+  <a href="/privacy/">Privacy</a>
+  <a href="/withdraw/" id="withdraw" hidden>Withdraw from contract here</a>
+  <button type="button" id="cookieChange">Cookies</button>
+</footer>
+
+<!-- the page ends the way it began: an envelope halfway into the letterbox. This one has your name on it -->
+<div class="outbox" aria-hidden="true"><div class="mail"><div class="stamp"><i></i></div><svg class="mark" viewBox="0 0 230 110"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="54" cy="55" r="47"/><circle cx="54" cy="55" r="31"/><path d="M104 28q14-9 28 0t28 0 28 0 28 0M106 42q14-9 28 0t28 0 28 0 28 0M107 56q14-9 28 0t28 0 28 0 28 0M106 70q14-9 28 0t28 0 28 0 28 0M104 84q14-9 28 0t28 0 28 0 28 0"/></g><path id="arc1" d="M54 90.500a35.500 35.500 0 1 1 .1 0" fill="none"/><text font-size="10.500" font-weight="600" letter-spacing="1.300" fill="currentColor"><textPath href="#arc1" startOffset="50%" text-anchor="middle">Dear Whoever, Italy</textPath></text><text class="day" x="54" y="54" text-anchor="middle" font-size="15" font-weight="650" fill="currentColor">Today</text><text class="year" x="54" y="69" text-anchor="middle" font-size="12.500" font-weight="500" fill="currentColor"></text></svg><p class="script">Dear, <span data-name>Whoever</span></p><p class="where">wherever you are</p></div></div>
+
+<canvas class="glass" id="gl" aria-hidden="true" data-face="a/face.webp" data-depth="a/depth.webp" data-grain="a/grain.webp" data-curls="a/st-curls.webp" data-fizz="a/st-champagne.webp" data-red="a/st-red.webp" data-shade="a/shade.webp" data-seal="a/seal-n.webp" data-anemone="a/anemone.webp"></canvas>
+<div class="dock" style="z-index:20" aria-hidden="true"><div class="sleeve" id="sleeve"><div class="vellum"></div><svg class="lip"><path/><path/></svg><div class="wax" id="wax"><img src="a/seal.webp" width="288" height="288" alt=""></div></div></div>
+<div class="dock" style="z-index:30" aria-hidden="true"><div class="word" id="dear"></div>
+<div class="word" id="who"></div></div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <button class="x" type="button" id="sheetClose" aria-label="Close"><svg viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l16 16M19 3L3 19"/></svg></button>
+  <form id="listForm" novalidate>
+    <h2 id="sheetTitle">You<span>’</span>re early</h2>
+    <p>The first envelopes aren’t in the post yet. Leave your email and you’ll hear the moment you can subscribe.</p>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="listErr">
+    <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="err" id="listErr" role="alert"></p>
+    <button class="go" type="submit">Save my place</button>
+    <p class="fine">I’ll email you about Dear Whoever, and you can unsubscribe at any time. Nothing is charged now. <a href="/privacy/">Privacy policy</a></p>
+  </form>
+  <div id="listDone" hidden tabindex="-1">
+    <h2>You<span>’</span>re on the list</h2>
+    <p id="listMsg"></p>
+    <div class="posted" aria-hidden="true"><div class="mail"><div class="stamp"><i></i></div><svg class="mark" viewBox="0 0 230 110"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="54" cy="55" r="47"/><circle cx="54" cy="55" r="31"/><path d="M104 28q14-9 28 0t28 0 28 0 28 0M106 42q14-9 28 0t28 0 28 0 28 0M107 56q14-9 28 0t28 0 28 0 28 0M106 70q14-9 28 0t28 0 28 0 28 0M104 84q14-9 28 0t28 0 28 0 28 0"/></g><path id="arc2" d="M54 90.500a35.500 35.500 0 1 1 .1 0" fill="none"/><text font-size="10.500" font-weight="600" letter-spacing="1.300" fill="currentColor"><textPath href="#arc2" startOffset="50%" text-anchor="middle">Dear Whoever, Italy</textPath></text><text class="day" x="54" y="54" text-anchor="middle" font-size="15" font-weight="650" fill="currentColor">Today</text><text class="year" x="54" y="69" text-anchor="middle" font-size="12.500" font-weight="500" fill="currentColor"></text></svg><p class="script">Dear, <span data-name>Whoever</span></p><p class="where">wherever you are</p></div><b><span>Posted</span><span class="day"></span></b></div>
+  </div>
+</dialog>
+
+<div class="slip" id="slip" role="region" aria-label="Cookies" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+// ── Opening the club ─────────────────────────────────────────────────────────
+// Until both ids are filled in, nobody is told they have subscribed to anything:
+// the button says "Save my place" and collects an email through the same relay as
+// the newsletter. Paste the two ids and the same button becomes "Subscribe" and
+// goes straight to Shopify's checkout, in one tap.
+//
+//   1. In Shopify, install the free Shopify Subscriptions app. Create the product,
+//      9.99 €, with a plan that bills and delivers every month. The page says postage is
+//      included, so every Market the club posts to needs a free rate for this product,
+//      or the checkout adds postage on top. This shop takes its shipping prices from the
+//      Markets: the zones in the shipping profile are ignored.
+//   2. variantId: the number at the end of the variant's address in the admin.
+//      sellingPlanId: the id of the monthly plan.
+//   3. The Storefront token below needs the unauthenticated_read_selling_plans
+//      permission (Headless or app settings, Storefront API access).
+//
+// A plain cart link cannot do this: Shopify ignores selling plans in those.
+const CLUB = { variantId: '', sellingPlanId: '', price: 9.99 };
+
+// Same public Storefront token as index.html. It can only read the catalogue and
+// build carts. Never put an Admin token or a secret here.
+const SHOPIFY = { domain: '1erwh1-5t.myshopify.com', token: '85a94c963114ba6b870d072041c95acf', version: '2026-01' };
+const LIST_API = 'https://yuvistark-newsletter.yuvraj11argal.workers.dev/';   // source: tools/newsletter-worker.js
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement, live = root.classList.contains('live');
+const isOpen = !!(CLUB.variantId && CLUB.sellingPlanId);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+                set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} } };
+
+// ── Handwriting ──────────────────────────────────────────────────────────────
+// Every letter of the script comes twice: its outline (the <path> in the page, which the
+// svgs use too) and the strokes a pen makes to write it, with the width of the ink along
+// the way. The strokes are drawn with a brush slightly wider than that, and the outline is
+// only shown where the brush has been, so the words are written, not faded in.
+const PEN = {"s":[[[200,-176,7,-48,-5,3,-36,-22,9,-17,-23,5,-10,-40,8,5,-40,2,18,-44,4,22,-35,2,50,-58,-2,48,-39,-7,44,-28,-4,108,-44,-9,105,-14,-3,30,0,0,85,14,3,15,6,2,20,14,12,19,4,-1,34,34,8,12,18,3,18,48,8,6,52,7,-2,43,3,-21,82,-7,-23,53,-4,-22,34,-2,-28,36,-2,-56,50,-7,-40,26,-4,-32,17,-6,-70,23,-6,-45,8,-2,-93,3,-2,-147,-17,3,-103,-8,16,-54,10,6,-23,18,-12,-13,21,-11],[650,-547,35,-21,27,-6,-64,62,10,-62,75,6,-91,125,5,-62,90,-5,-51,68,-8,-30,30,-10,-25,19,-10,-32,17,-11],[862,-541,6,-12,-27,6,-21,-18,5,-30,-10,2,-30,0,1,-35,8,-1,-52,28,5,-19,14,2,-13,27,4]],[[90,-172,6,4,3,1],[54,-195,45,28,22,-25,10,1,-14,8,3,4,52,-21,1,50,-26,1,50,-36,2,22,-22,2,10,-18,-1,0,-17,0,-3,-10,2,-9,-7,0,-18,-3,-2,-17,3,2,-45,26,10,-55,41,11,-46,45,7,-53,78,7,-12,30,5,-6,34,3,8,40,-15,14,17,-9,15,7,-8,20,4,-4,27,-2,-4,30,-10,-4,38,-23,-1,48,-45,0,18,-30,-9]],[[149,-111,10,11,3,-3,6,-7,-1],[158,-116,7,6,5,0],[319,-319,11,-13,-6,7,-25,-3,2,-47,15,6,-48,28,7,-48,37,5,-59,62,8,-47,65,4,-24,53,0,-2,24,0,6,20,-4,12,6,-8,22,-4,-15,20,-10,-4,28,-22,-1,59,-58,-5,13,-2,-2,13,1,24,7,-3,15,9,-12,13,57,-80,-10,49,-60,-8,60,-56,-28,22,-13,-11],[185,-131,40,-14,63,10,-3,27,0,8,23,-12,10,4,-8,35,-6,-12,30,-20,-3,55,-53,0,11,-20,-9]],[[206,-423,10,4,15,9,-4,14,9,-29,65,7,-89,121,-14,-84,102,-7,-54,55,0,-28,22,0,-28,16,-2,-24,5,-6],[162,-335,35,25,16,-15,13,5,0,62,6,0,25,-3,0,6,3,4,1,4,0,-8,16,-3,-96,92,21,-52,62,9,-23,38,5,-14,32,-3,-1,18,-3,4,18,-8,6,12,-9,10,5,-5,40,-9,-11,37,-31,1,33,-33,0,21,-29,-12]],[[89,-53,40,-24,28,9,-2,7,-8,5,13,-15,-10,23,-11,-55,48,-1,-31,19,-4]],[[366,-482,6,0,52,14,-14,58,0,-22,55,-1,-30,55,0,-42,54,2,-40,43,0,-48,36,1,-34,22,-1,-40,15,0,-45,5,1,-23,-6,-1,-22,-17,4,-9,-22,5,-4,-43,5,12,-65,0,17,-48,0,42,-77,-6,76,-95,-5,70,-61,-7,48,-29,-1,60,-23,-3,58,-5,2,17,4,2,20,10,6,21,22,12,8,14,4,11,63,11,-15,77,1,-28,83,-1,-35,73,-2,-39,65,-5,-10,26,-14,-16,21,21,-79,88,-20,-63,54,-11,-48,30,-12],[316,-144,25,24,8,-19,23,-11,8,83,-93,0,182,-220,0,18,-16,-1,14,-8,1,16,0,13,6,6,7,1,13,2,-8,25,4,-37,70,2,-101,165,7,-77,107,1,-10,30,-13,-14,13,23,-6,7,1,-69,67,-36],[336,-135,7,2,5,-1,2,-5,1],[338,-135,7,8,-9,-1,8,1,1],[343,-142,6,3,2,0],[346,-145,6,2,5,1],[348,-142,6,2,2,5],[1134,-478,6,18,-32,12,1,-18,6,-8,-24,6,-22,-16,3,-30,-7,2,-30,0,-1,-30,7,-3,-47,18,-2,-78,51,-5,-80,69,0,-72,72,0,-153,173,-3,-115,115,-1,-20,6,-13,-15,2,23,-20,-6,5],[463,-60,7,8,-9,-1,8,1,1],[468,-68,6,2,3,0],[470,-70,6,6,5,5],[473,-68,6,0,3,1]],[[89,-173,7,7,-6,-1,9,6,5],[94,-180,6,6,3,1],[97,-177,6,0,3,1],[54,-174,40,38,0,-31,12,-2,6,63,-61,1,68,-56,0,49,-29,3,26,-4,2,9,9,5,-1,13,4,-67,80,7,-67,90,7,-34,60,3,-8,34,-1,4,23,-7,8,6,-10,13,1,-7,33,-8,-7,37,-26,-1,27,-26,0,33,-41,-4],[519,-488,6,-15,-13,6,-24,-11,6,-40,-2,2,-30,6,1,-50,22,5,-38,22,3,-65,54,6,-27,26,3,-58,67,4,-86,110,2,-12,31,-3,-14,19,15,-60,85,-17,-20,38,-11,-4,32,-7]],[[274,-328,18,-29,0,2,-17,4,1,-20,8,5,-33,22,10,-57,53,10,-47,57,7,-34,53,-2,-25,55,-1,-4,20,0,1,20,-8,9,22,-10,14,7,-7,18,1,-5,20,-4,-2,32,-15,2,28,-20,1,40,-36,5,56,-70,0,41,-67,-2,21,-60,-4,0,-18,0,-6,-18,-2,-7,-9,0,-18,-10,0]],[[209,-327,18,-8,16,-12,1,9,11,-36,31,7,-70,70,15,-32,40,6,-38,55,6,-16,35,0,-4,30,-1,7,17,-4,8,5,-5,12,1,-7,40,-10,-9,27,-17,-2,48,-38,-2,73,-78,0,107,-143,17,25,-20,-15,27,-13,-17],[263,-337,6,-17,10,7,-36,7,10,-50,-4,2,-30,6,0,-27,13,-11,-14,13,-8],[203,-314,7,0,6,0]],[[962,-562,16,-18,18,14,-24,8,-1,-28,2,-4,-65,-2,-5,-15,2,4,-12,-5,-9,-46,0,0,-44,-5,-3,-126,-12,8,-57,-3,5,-95,9,8,-40,13,3,-27,15,2,-33,30,5,-12,18,-3,-8,30,-5,10,40,-14,18,16,-9,14,-1,-6],[517,-284,20,-30,-7,-5,-107,-8,5,-76,0,0,-92,10,2,-67,14,-4,-53,19,1,-52,28,-1,-38,29,-2,-35,47,-1,-11,28,2,-4,25,8,0,20,0,5,20,5,11,20,4,14,15,2,18,12,-1,30,14,0,54,9,5,56,-2,-2,72,-23,-6,65,-37,-5,93,-79,-6,130,-139,-3,7,-15,2,16,-4,5,7,-16,-4,20,-22,-3,102,-100,0,78,-62,0,70,-35,-4,13,-20,8],[884,-518,6,-47,28,16,-65,56,16,-105,115,9,-21,25,2,-8,17,-3,-16,13,3,-10,2,-7,-18,-12,-26,-67,-10,4,-15,-5,5],[620,-280,45,-16,41,4,-70,95,1,-24,40,-2,-17,38,2,-3,17,0,1,13,-3,8,20,-14,8,6,-6,15,1,-7,28,-5,-4,32,-18,0,18,-14,-1,37,-38,-1,19,-30,-8],[624,-291,43,26,25,-21,10,5,-7,64,15,0,15,-3,-9]],[[228,-366,16,-6,32,15,-51,90,20,-38,63,-3,-9,27,-10,-15,20,20,-136,193,-18,-39,47,-5,-49,51,-3,-65,47,-7,-35,16,-2,-25,8,1,-55,4,-4,-30,-6,-5,-15,-8,-3,-12,-13,-6],[138,-146,7,2,5,-1,2,-5,0],[142,-151,6,3,3,0],[138,-145,6,7,-7,0,8,0,1],[145,-154,6,3,3,0],[110,-163,36,25,17,-24,7,-2,-6,13,-4,6,95,-102,6,48,-41,0,34,-19,4,26,-7,8,10,1,5,6,4,7,6,15,3,-4,40,-1,-16,37,1,-24,38,0,-48,60,-3,-65,60,-6,-50,34,-8,-55,25,-7,-33,1,-5,-17,-7,-6]],[[232,-335,6,-20,9,8,-35,27,19,-74,81,14,-73,99,7,-24,47,-4,-2,26,-5,8,27,-13,15,9,-7,25,-1,-6,33,-14,-2,32,-25,-1,44,-44,-1,10,-20,-9],[288,-429,40,-28,22,6,-28,23,-7]],[[197,-335,6,-17,9,9,-22,20,16,-70,94,13,-9,18,0,-8,25,-11,-16,20,26,-42,58,-12,-30,52,-15,-6,17,-7,0,21,-4],[84,-166,6,3,2,0,3,-5,1],[86,-170,7,8,-6,-1,0,2,0,0,-4,0],[94,-174,6,0,2,1],[57,-171,30,17,5,-5,15,-3,-19,15,-3,12,61,-62,0,62,-54,-1,40,-26,1,37,-12,1,6,4,-7,0,5,-6,8,1,12,-1,14,12,-85,98,8,-53,73,4,-34,59,3,-5,26,0,4,22,-5,10,10,-10,16,2,-6,20,-4,-8,37,-22,-2,23,-18,0,34,-35,0,13,-23,-4]],[[174,-323,35,-9,35,4,-91,112,9,-47,65,3,-23,45,-3,-2,20,0,6,28,-11,12,9,-11,18,1,-6,35,-10,-4,37,-27,-1,41,-41,2,17,-27,-7],[192,-334,35,29,20,-15,45,0,0,24,-8,-14],[405,-507,6,-29,15,10,-50,38,15,-82,80,5,-30,33,0,-9,17,0,-22,14,3,-10,4,-4,-15,-8,-15,-48,0,0,-19,7,-10]],[[520,-485,6,-19,-18,7,-23,-9,5,-40,-2,2,-37,8,1,-25,10,2,-45,28,6,-43,34,5,-42,40,4,-88,97,6,-53,65,1,-45,62,2,-45,76,1,-8,22,1,-4,28,1,9,24,-12,14,10,-11,30,-4,-10,30,-14,-1,40,-34,-1,34,-37,0,7,-15,-9]],[[488,-366,40,30,17,-18,18,-5,-6,48,-25,-1,72,-48,2,29,-31,1,15,-30,2,1,-33,0,-3,-10,-1,-12,-14,-5,-15,-6,0,-23,0,1,-27,9,3,-33,26,8,-20,25,5,-34,55,7,-20,45,4,-8,32,-1,-7,11,8,-13,32,1,-7,10,-3,-19,65,6,-42,95,3,-47,75,-1,-40,43,-6,-67,46,-13,-53,19,-9,-37,7,-7,-23,0,0,-15,4,13,-10,-11,-5,-15,-2,-14,-33,-15,4,-26,-23,5,-20,-41,9,-11,-44,8,-2,-28,0,2,-42,1,9,-48,0,10,-30,1,19,-50,-4,36,-60,-3,26,-35,-3,47,-44,-8,40,-24,-6,28,-11,-2,55,-8,-1,43,8,2,20,14,4,20,25,3,14,33,2,6,42,2,-2,45,-3,-15,30,1,-14,45,-7,-23,40,-3,-32,42,-2,-44,46,0,-46,34,-7],[390,-272,28,-22,1,-6,-17,6,0,-47,28,2,-78,61,4,-35,35,3,-37,53,1,-16,37,-2,-10,43,0,0,61,4],[135,31,36,3,35,-3,8,20,-1,20,30,-6,33,25,-10,39,11,0,41,0,-1,37,-13,-1,11,-15,-8],[383,-294,22,21,-9,-16,10,3,11,24,-12,-1,20,-6,1,13,3,15,25,20,13],[401,-301,7,5,0,0]],[[196,-225,25,32,-6,5,15,-9,1,29,-26,-5,12,-26,-1,3,-14,-1,-7,-16,-1,-9,-4,-3,-31,1,-1,-30,11,2,-70,50,17,-37,38,8,-41,50,5,-27,47,2,-9,23,4,-6,32,3,9,40,-15,17,22,-14,10,4,-5,35,4,-6,39,-9,-5,20,-9,1,38,-28,-2,33,-34,1,18,-30,-9]],[[72,-147,7,5,0,0],[198,-224,27,-24,4,-18,-12,2,5,-78,70,0,-11,-1,-7,-39,7,34],[170,-220,7,2,6,-1,2,-6,1],[519,-488,6,-15,-13,6,-24,-11,6,-40,-2,2,-30,6,1,-50,22,5,-38,22,3,-65,54,6,-27,26,3,-60,70,4,-97,124,2,-13,23,-2,-4,15,-3,-12,18,16,-38,52,-11,-24,48,-14,-5,20,-7,7,14,-13],[363,-292,10,-7,-22,20,-14,-6,6,-35,5,-9,-25,9,-4,-37,20,-5,-28,22,1,-22,32,18,-10,13,-10,-2,17,6,-35,92,11,-8,38,1,2,38,-4,6,15,-6,9,6,-6,15,1,-8,25,-6,-4,15,-8,-2,42,-34,-1,33,-34,0,8,-15,-3]],[[330,-371,10,-22,-15,27,-24,0,7,-30,15,-3,-50,39,-12,-17,24,-6,-14,8,1,-57,66,-5,-80,105,-5,-26,27,17,-7,15,2,-4,17,-2,3,23,-2,6,15,-4,13,18,-7,25,10,-2,30,-1,10,30,3,-11,38,-9,-2,32,-18,1,50,-43,0,22,-25,1,9,-17,-9],[185,-316,20,9,19,-9,-8,55,9,-17,88,19,-15,47,5,-22,45,-3,-16,20,-5,-30,26,-15,-12,20,4]],[[512,-488,6,-12,-14,3,-17,-8,7,-33,-8,4,-28,0,0,-39,12,4,-28,12,2,-65,46,8,-27,28,4,-51,62,6,-16,30,-1,-10,8,5,-11,14,-2,-9,5,-4,-4,16,6,-66,107,3,-150,226,-16,-48,57,-7,-50,50,-5,-33,26,-2,-40,25,-3,-53,20,3,-20,4,0,-40,0,-1,-20,-3,-5,-20,-12,-6,-9,-12,-3],[93,-307,6,25,-8,9,30,0,0,7,3,6,25,23,19],[182,-341,41,26,23,-18,7,3,-6,85,0,-2,22,-6,-9],[814,-523,6,-21,-19,8,-41,-13,10,-59,0,-1,-21,3,0,-47,18,4,-45,23,4,-92,71,7,-118,125,8,-48,60,3,-93,127,1,-31,63,-1,-3,23,1,5,17,-8,8,9,-9,10,4,-8,32,-4,-9,40,-20,-2,20,-16,1,38,-38,-1,21,-30,-8]],[[209,-327,18,-8,16,-12,1,9,11,-36,31,7,-48,47,11,-54,63,10,-43,65,7,-11,25,-1,-4,23,-1,1,15,0,9,11,-6,10,4,-8,17,-4,-13,45,-29,-2,63,-61,-6,12,0,-8,7,-6,0,28,15,27],[158,-111,7,2,5,-1,3,-5,1],[166,-116,7,4,0,0],[263,-337,6,-17,10,7,-36,7,10,-50,-4,2,-30,6,0,-27,13,-11,-14,13,-8],[203,-314,7,0,6,0],[398,-332,6,-20,6,5,-20,12,8,-55,50,13,-69,83,14,-34,48,13,-14,20,-21,-7,27,14,-9,32,-1,0,16,0,8,16,-7,18,4,-11,40,-10,-8,45,-29,-3,29,-26,-1,73,-78,0,107,-140,18,23,-21,-14,30,-15,-19]],[[512,-488,6,-12,-14,3,-17,-8,7,-33,-8,4,-28,0,0,-39,12,4,-28,12,2,-65,46,8,-27,28,4,-51,62,6,-16,30,-1,-10,8,5,-11,14,-2,-9,5,-4,-4,16,6,-66,107,3,-150,226,-16,-48,57,-7,-50,50,-5,-33,26,-2,-40,25,-3,-53,20,3,-20,4,0,-40,0,-1,-20,-4,-5,-20,-11,-6,-9,-12,-3],[93,-307,6,25,-8,9,30,0,0,7,3,6,25,23,19],[182,-341,41,26,23,-18,7,3,-6,57,0,-2,20,-6,-9]],[[655,-437,41,-7,29,6,-99,140,5,-9,25,-8,-13,9,12,-22,24,-2,-10,1,-10,-20,-15,-27,-43,-7,3,-40,-14,1,-30,-17,4,-22,-18,4,-14,-20,5,-6,-25,6,3,-37,-1,10,-20,-1,27,-28,-7,27,-17,-6,67,-23,-10,63,-5,0,55,7,0,48,12,2,17,8,1,13,9,22,7,1,5,7,2,-10,11,8,-16,19,12,-5,23,21,-3,14,22,-5],[505,-231,49,-8,26,3,-13,23,4,-72,77,-7,-60,50,-10,-8,16,-2,-30,3,1,-17,18,-13,-75,34,-8,-68,16,-2,-44,0,4,-53,-12,3,-30,-22,3,-13,-23,-1,-1,-30,1,11,-20,3,30,-20,7,40,-10,10,26,-1,3,47,6,-3,47,14,-1,91,38,-9,24,25,6],[601,-59,10,33,-23,1,23,-9,0,47,-11,6,43,0,3,33,6,-2,24,14,7,14,14,9,10,20,4,2,33,3,-8,25,-2,-18,25,-5,-20,15,-5,-22,12,-4,-58,13,0,-22,1,-3,-40,-1,-1,-52,-7,-1,-76,-22,1,-67,-26,3,-90,-42,7,-9,-8,2,-13,-22,2],[522,-251,41,25,17,-16,11,0,-18,5,5,7,7,1,6,67,-11,-1,57,-17,1,58,-27,4,48,-29,2,50,-38,2,42,-42,0,29,-40,0,11,-20,0,16,-43,-1,6,-25,-2,-3,-35,-2,-7,-15,-2,-20,-17,-4,-29,-8,-2,-18,1,0,-43,11,6,-27,15,4,-45,30,8,-32,30,2,-60,68,10,-15,39,-4],[557,-232,7,3,0,-1]],[[330,-321,6,14,-9,6,6,-8,4,9,-22,7,-2,-15,4,-5,-7,-1,-10,-3,-1,-25,0,-1,-20,5,-2,-33,16,5,-42,28,13,-37,31,5,-24,31,3,-14,8,5,-23,21,2,-10,1,-7,-20,-14,-28,-24,0,0,-25,9,-14],[7,-184,6,23,-8,14,22,0,0,20,15,30,1,12,12,-9,27,2,-10,46,1,10,50,-13,10,14,-10,16,10,-11,30,8,-11,65,-11,-5,45,-25,1,25,-22,4,37,-40,-6,26,-37,-8],[145,-288,46,27,26,-19,10,4,-7,58,0,0,27,-8,-14],[125,-267,52,-11,35,3,-3,20,-4,3,7,-10,13,11,-19,108,2,-2,29,-9,-14],[132,-224,52,-32,20,10,-18,24,1,-29,24,-6]],[[231,-150,32,-27,-12,-24,-8,-2,2,-42,13,6,-25,-5,6,-17,-20,11,-8,-35,12,4,-25,0,6,-18,0,34,-60,-6,38,-42,-13,33,-22,-10,23,-8,-6,14,0,0,18,6,4,13,14,11,9,40,19,-14,64,-2,-17,46,1,-20,32,3,-14,16,4,-11,10,-13,-9,22,9,-39,47,-4,-43,37,-7,-30,19,-4,-43,20,-7,-37,9,-3,-35,0,-6,-22,-7,-5],[196,-164,11,3,8,-5,5,-6,0],[196,-162,7,6,3,-1],[199,-164,7,0,2,-1]],[[93,-49,40,-19,11,0,-12,12,7,-25,22,-7]],[[489,-559,10,-11,7,7,-26,8,9,-42,-6,-11,-107,-10,0,-103,0,5,-48,10,5,-62,26,8,-32,22,5,-23,28,4,-13,24,-2,-4,26,0,7,37,-12,13,19,-5,24,11,-8,26,-3,-5,5,-3,-3],[452,-556,25,-10,26,-7,-47,37,13,-73,69,13,-87,100,8,-63,82,2,-50,73,0,-34,57,-4,-19,48,1,-4,20,-1,4,17,-8,11,20,-14,20,3,-8,18,-4,-5,24,-10,-1,26,-16,0,47,-40,4,158,-180,0,83,-110,-12,18,-8,17,23,-53,-5],[62,-92,43,30,28,-26,20,0,-7,44,5,-3],[472,-377,21,-18,60,2,-37,80,8,-76,143,15,-57,90,6,-48,64,4,-51,60,-3,-47,48,-5,-38,31,-6,-50,33,-10,-38,17,-6,-32,9,-7,-60,5,-4,-28,-6,1,-22,-14,8,-19,-33,7,-6,-37,4,7,-40,1,12,-33,1,36,-57,1,40,-40,-7,55,-37,-6,40,-16,-8,13,-2,9,42,7,25],[455,-362,7,13,2,9]],[[228,-333,6,-25,13,11,-40,34,21,-50,57,8,-67,87,6,-30,53,0,-10,33,0,2,25,-2,8,9,-6,10,3,-8,20,-4,-11,24,-13,-4,76,-75,-4,14,-3,-8,20,-3,37,12,-17,14,40,-57,-14,78,-101,-7,41,-34,-22,22,-9,-11],[153,-112,7,5,3,-1],[156,-114,7,0,2,-1],[148,-116,11,8,6,-5,8,-5,1],[181,-134,40,-8,48,8,-7,25,0,-1,17,-1,6,20,-11,12,11,-10,15,1,-6,15,-4,-3,38,-22,-3,45,-43,0,15,-21,0,3,-12,-8]]],"w":{"dear":{"t":"Dear,","a":1671,"b":[-50,-607,1624,92],"g":[[0,0,0],[1,731,0],[2,966,0],[3,1277,0],[4,1524,0]]},"who":{"t":"Whoever","a":2209,"b":[-26,-594,2290,58],"g":[[5,0,0],[6,666,0],[7,960,0],[1,1218,0],[8,1453,0],[1,1727,0],[3,1962,0]]},"print":{"t":"A print","a":2126,"b":[-62,-573,2370,246],"g":[[9,0,0],[10,875,0],[3,1252,0],[11,1499,0],[12,1667,0],[13,1961,0]]},"letter":{"t":"A letter","a":2086,"b":[-62,-573,2167,35],"g":[[9,0,0],[14,875,0],[1,1039,0],[13,1274,0],[13,1439,0],[1,1604,0],[3,1839,0]]},"stickers":{"t":"Stickers","a":2108,"b":[-3,-560,2189,166],"g":[[15,0,0],[13,509,0],[11,674,0],[16,842,0],[17,1078,0],[1,1372,0],[3,1607,0],[18,1854,0]]},"flower":{"t":"A stolen flower","a":3942,"b":[-62,-573,4023,246],"g":[[9,0,0],[18,875,0],[13,1129,0],[7,1294,0],[14,1552,0],[1,1716,0],[12,1951,0],[19,2405,0],[7,2764,0],[20,3022,0],[1,3460,0],[3,3695,0]]},"all":{"t":"All of it","a":2083,"b":[-62,-573,2327,246],"g":[[9,0,0],[14,653,0],[14,817,0],[7,1141,0],[21,1399,0],[11,1750,0],[13,1918,0]]},"love":{"t":"Love,","a":1799,"b":[-2,-604,1752,92],"g":[[22,0,0],[7,885,0],[8,1143,0],[1,1417,0],[4,1652,0]]},"price":{"t":"€9.99","a":1227,"b":[3,-399,1303,11],"g":[[23,0,0],[24,342,0],[25,588,0],[24,735,0],[24,981,0]]},"yuvi":{"t":"Yuvi","a":1191,"b":[-174,-571,1320,276],"g":[[26,0,0],[27,435,0],[8,749,0],[11,1023,0]]}},"rise":573};
+let pens = [];
+function letters(){
+  pens = PEN.s.map((ss, i) => ({ path: new Path2D(document.getElementById('g' + i).getAttribute('d')),
+    lines: ss.map(s => { const o = s.slice(0, 3); for (let k = 3; k < s.length; k++) o.push(o[k - 3] + s[k]); return o; }) }));
+}
+function ink(el, key){
+  const c = document.createElement('canvas'), g = c.getContext('2d'), m = document.createElement('canvas'), h = m.getContext('2d');
+  c.setAttribute('aria-hidden', 'true'); el.append(c);
+  let W, segs, total, kx = 1, mx = 1, idx = 0, far = 0, raf = 0, timer = 0;
+  const load = () => {
+    W = PEN.w[key]; segs = []; let d = 0;
+    W.g.forEach(([n, x, y]) => pens[n].lines.forEach(l => { for (let i = 3; i < l.length; i += 3) {
+      const a = [l[i-3] + x, l[i-2] + y], b = [l[i] + x, l[i+1] + y], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      segs.push({ a, b, w: Math.max(l[i-1], l[i+2]) * 1.3 + 12, d, len }); d += len; } d += 70; }));      // 70: the pen is lifted
+    total = d - 70;
+  };
+  const me = { el, key, p: 0, fs: 0, get W(){ return W; }, get length(){ return total; },
+    // fs: css pixels per em. fine: extra resolution, for lettering that is shown scaled
+    size(fs, fine = 1){
+      const b = W.b, s = fs / 1000, d = Math.min(devicePixelRatio || 1, 3) * fine; me.fs = fs; kx = s * d; mx = kx * .5;
+      c.width = Math.ceil((b[2] - b[0]) * kx); c.height = Math.ceil((b[3] - b[1]) * kx); m.width = Math.ceil((b[2] - b[0]) * mx); m.height = Math.ceil((b[3] - b[1]) * mx);
+      c.style.cssText = `left:${b[0] * s}px;top:${b[1] * s}px;width:${(b[2] - b[0]) * s}px;height:${(b[3] - b[1]) * s}px`;
+      idx = far = 0; me.draw(me.p);
+    },
+    draw(p){
+      me.p = p; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); if (p <= 0) return;
+      if (p < 1) {
+        const to = p * total;
+        if (to < far) { h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, m.width, m.height); idx = 0; }
+        far = to; h.setTransform(mx, 0, 0, mx, -W.b[0] * mx, -W.b[1] * mx); h.lineCap = 'round';
+        for (; idx < segs.length && segs[idx].d < to; idx++) {
+          const s = segs[idx], k = Math.min(1, (to - s.d) / s.len);
+          h.lineWidth = s.w; h.beginPath(); h.moveTo(s.a[0], s.a[1]); h.lineTo(s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k); h.stroke(); if (k < 1) break;
+        }
+        g.imageSmoothingEnabled = true; g.drawImage(m, 0, 0, c.width, c.height);
+        g.globalCompositeOperation = 'source-in';
+        // everything in one go: source-in would wipe the letters drawn before
+        const all = new Path2D(); W.g.forEach(([n, x, y]) => all.addPath(pens[n].path, { a: 1, b: 0, c: 0, d: 1, e: x, f: y }));
+        g.setTransform(kx, 0, 0, kx, -W.b[0] * kx, -W.b[1] * kx); g.fill(all);
+      } else W.g.forEach(([n, x, y]) => { g.setTransform(kx, 0, 0, kx, (x - W.b[0]) * kx, (y - W.b[1]) * kx); g.fill(pens[n].path); });
+    },
+    write(ms, wait = 0){
+      cancelAnimationFrame(raf); clearTimeout(timer); me.draw(0);
+      timer = setTimeout(() => { const t0 = performance.now(), step = t => { const n = clamp((t - t0) / ms); me.draw(n < 1 ? n * .35 + (n * n * (3 - 2 * n)) * .65 : 1); if (n < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }, wait);
+    },
+    stop(p){ cancelAnimationFrame(raf); clearTimeout(timer); me.draw(p); },
+    again(){ load(); me.size(me.fs); } };
+  load(); return me;
+}
+// a heading written in ink: the words stay in the page for whoever cannot see the canvas
+function heading(el){
+  const key = el.dataset.w; el.innerHTML = `<span class="vh">${el.textContent}</span>`; el.classList.add('ink');
+  const me = ink(el, key); me.fit = (wide, most) => { const b = me.W.b, fs = Math.min(most, wide / (b[2] - b[0]) * 1000), s = fs / 1000; el.style.width = (b[2] - b[0]) * s + 'px'; el.style.setProperty('--base', PEN.rise * s + 'px'); el.style.height = (PEN.rise + Math.max(90, b[3] * .8)) * s + 'px'; me.size(fs); me.el.style.setProperty('--dx', -b[0] * s + 'px'); };
+  return me;
+}
+
+if (isOpen) { $$('[data-label]').forEach(e => e.textContent = 'Subscribe'); $('#soon').remove(); $('#withdraw').hidden = false; }
+
+const MESH = {"n":16334,"rows":64,"lo":[-1.223,-1.552,-3.7357],"hi":[1.4295,0.285,3.6547],"parts":[[11,19,25,0],[1,10,36,1],[1,20,12,1],[130,5,4,1],[110,3,2,1],[110,5,4,1],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,3,9,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0],[1,2,6,0],[4,2,3,0]],"petals":11,"loose":[[0,0.631,-0.208,2.838],[950,-0.708,-0.087,1.872],[3325,-0.602,-0.076,1.64],[4275,0.685,-0.857,1.754]]};
+// ── The table, in three dimensions ───────────────────────────────────────────
+// A small renderer with one job: paper. Sheets that bend, fold and peel, a flower that is a
+// real model, wax, and tracing paper over the lot, all under one light. Everything is measured
+// in css pixels, y down, z towards you; the camera looks straight down at the table.
+const GLSL = {
+view: `uniform vec4 uV;uniform vec4 uC;      // width, height, eye x, eye y | distance, tilt sin, tilt cos, offset of the page in the canvas
+uniform vec3 uE;                            // looking in from the side: how far a pixel of height moves, x and y | how near this thing is
+vec4 look(vec3 p){p.xy+=uE.xy*(p.z+uE.z);vec3 r=vec3(p.xy-uV.zw,p.z);float y=r.y*uC.z-r.z*uC.y,z=r.y*uC.y+r.z*uC.z,w=max(.08,1.-z/uC.x);
+  return vec4((uV.z*w+r.x)/uV.x*2.-w,-(((uV.w+uC.w)*w+y)/uV.y*2.-w),-z/1600.*w,w);}`,
+noise: `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}`,
+// how a sheet can move: two folds across it, an arch along one direction, and a corner that peels away
+bend: `uniform vec2 uS,uFold;uniform vec3 uArch;uniform vec4 uPeel;
+vec3 bend(vec2 p){vec3 q=vec3(p,0.);float t=uS.y/6.;
+  if(p.y<-t&&uFold.x>0.){float m=-t-p.y;q.y=-t-m*cos(uFold.x);q.z=m*sin(uFold.x)+uFold.x*.9;}
+  if(p.y>t&&uFold.y>0.){float m=p.y-t;q.y=t+m*cos(uFold.y);q.z=m*sin(uFold.y)+uFold.y*.4;}
+  if(abs(uArch.z)>1e-6){float d=dot(p,uArch.xy),k=uArch.z;q.xy+=uArch.xy*(sin(d*k)/k-d);q.z+=(1.-cos(d*k))/k;}
+  float e=dot(p,uPeel.xy)-uPeel.w;if(uPeel.z>0.&&e>0.){float R=uPeel.z,a=e/R;if(a<3.1416){q.xy+=uPeel.xy*(R*sin(a)-e);q.z+=R*(1.-cos(a));}else{q.xy+=uPeel.xy*(-(e-3.1416*R)-e);q.z+=2.*R;}}
+  return q;}`
+};
+const VS = {
+  full: `in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`,
+  sheet: GLSL.view + GLSL.bend + `in vec2 a;uniform mat3 uM;uniform vec3 uT;out vec2 vU;out vec3 vN,vP;
+    void main(){vec2 p=(a-.5)*uS;vec3 q=bend(p);vec2 e=vec2(.8,0.);vN=uM*normalize(cross(bend(p+e.xy)-bend(p-e.xy),bend(p+e.yx)-bend(p-e.yx)));vP=uM*q+uT;vU=a;gl_Position=look(vP);}`,
+  // a shadow lies on the table: the same sheet, flat, with room around it for the blur
+  shade: GLSL.view + `in vec2 a;uniform mat3 uM;uniform vec3 uT;uniform vec2 uS;uniform float uPad;out vec2 vP;void main(){vP=(a-.5)*(uS+2.*uPad);vec3 p=uM*vec3(vP,0.);gl_Position=look(vec3(p.xy+uT.xy,0.));}`,
+  // the flower: five stages of opening, read out of a picture
+  bloom: `uniform highp sampler2D uF;uniform vec3 uLo,uHi;uniform float uB;uniform mat3 uM;uniform vec3 uT;uniform float uZ;uniform vec4 uOne;uniform int uFlat;uniform vec2 uFr;` + GLSL.view + `
+    out vec3 vC;out vec2 vU;flat out int vK;out float vH;
+    vec3 at(int b,int i){return texelFetch(uF,ivec2(i&255,b*ROWS+(i>>8)),0).rgb;}
+    vec3 pos(int k,int i){vec3 h=floor(at(k*3,i)*255.+.5),l=floor(at(k*3+1,i)*255./16.);return uLo+(uHi-uLo)*(h*16.+l)/4095.;}
+    void main(){int i=gl_VertexID,k=int(min(uB*4.,3.));float t=uB*4.-float(k);vec3 p=mix(pos(k,i),pos(k+1,i),t);vC=mix(at(k*3+2,i),at(k*3+5,i),t);
+      vK=i<5225?i/475:-1;vU=vec2(float(i%19)/18.,float(i%475/19)/24.);
+      vec3 q=uOne.w>0.?vec3(p.x-uOne.x,-(p.z-uOne.z),-(p.y-uOne.y)):vec3(p.x-.12,-(p.z+.02),.3-p.y);q*=uZ;vH=q.z;
+      if(uFlat==1){vec2 s=(uM*q).xy;gl_Position=vec4(s/uFr,0.,1.);}else gl_Position=look(uM*q+uT);}`
+};
+const FS = {
+  desk: `uniform vec4 uV;uniform vec3 uK;out vec4 o;void main(){o=vec4(uK,1.);}`,
+  sheet: GLSL.noise + `in vec2 vU;in vec3 vN,vP;out vec4 o;uniform vec2 uS;uniform int uKind;uniform sampler2D T,uW,uT2;uniform vec3 uL;uniform vec4 uV,uC;uniform float uLit,uWr,uDry,uGloss,uFade,uDeep;uniform vec2 uR;uniform vec3 uE;
+    void main(){vec3 n=normalize(vN);bool back=n.z<0.;if(back)n=-n;vec4 c=vec4(1.);vec2 px=vU*uS;
+      if(uKind==0){                                          // the print: paint on heavy paper, with a white border
+        float b=uS.x*.0497;vec2 u=(px-b)/(uS-2.*b);vec3 p=vec3(1.);
+        if(uDeep>0.){vec2 k=uE.xy*uDeep*uS.x/(uS-2.*b),q=u;for(int i=0;i<4;i++)q=u-k*texture(uT2,q).r;u=q;}      // the face comes forward out of the paper
+        if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)p=texture(T,u).rgb;
+        if(uDry<1.){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)*uR.x;s.y-=uC.w;float m=texture(uW,s/vec2(uV.x,uV.y-uC.w)).a;
+          vec2 k=vec2(s.x*.8-s.y*.6,s.x*.6+s.y*.8),q=vec2(s.x*.42+s.y*.91,s.y*.42-s.x*.91);float g=n2(k*.017)*.44+n2(q*.045)*.3+n2(k*.12)*.17+n2(q*.36)*.09;
+          float e=m+(g-.5)*1.35*smoothstep(0.,.3,m)*(1.-smoothstep(.9,1.,m)*.7),a=smoothstep(.4,.45,e),r=(1.-smoothstep(.45,.62,e))*(1.-uDry);
+          p=mix(vec3(1.),pow(p,vec3(1.+r*.6))-r*vec3(.06,.04,.02),max(a,uDry));}
+        c.rgb=p*(1.-.018*(n2(px*2.1)-.5)*uLit);}
+      else if(uKind==1){                                     // the letter: ink in one channel, the moment it was written in the other
+        vec4 t=texture(T,vU);float w=smoothstep(t.g-.004,t.g+.004,uWr);c.rgb=mix(vec3(.984,.984,.98),vec3(.055,.06,.075),t.r*w);}
+      else{c=texture(T,vU);if(c.a>0.)c.rgb/=c.a;}
+      if(back){c.rgb=uKind>1?vec3(.90,.905,.91):vec3(.965);}
+      vec3 V=normalize(vec3(uV.zw,uC.x)-vP),L=normalize(uL-vP),H=normalize(L+V);
+      float d=dot(n,L)-dot(vec3(0.,0.,1.),L);c.rgb*=1.+uLit*clamp(d,-.62,.10);
+      if(back)c.rgb*=1.-.10*uLit;
+      float s=pow(max(dot(n,H),0.),uKind>1?70.:14.)*uGloss;c.rgb+=s*(back?.2:1.);
+      o=vec4(clamp(c.rgb,0.,1.),1.)*c.a*uFade;}`,
+  shade: `in vec2 vP;out vec4 o;uniform vec2 uS,uFold;uniform vec3 uArch;uniform vec4 uPeel;uniform vec2 uOff;uniform float uH,uD;uniform int uMask;uniform sampler2D T;
+    vec2 erf(vec2 x){vec2 s=sign(x),a=abs(x);x=1.+(.278393+(.230389+.078108*a*a)*a)*a;x*=x;return s-s/(x*x);}
+    float box(vec2 p,vec2 b,float s){vec2 q=(erf((p+b)/(s*1.4142))-erf((p-b)/(s*1.4142)))*.5;return q.x*q.y;}
+    float mask(vec2 p,float s){vec2 u=p/(uS*1.6)+.5;if(u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.)return 0.;u.x=(clamp(u.x,.006,.994)+float(uMask-1))/4.;vec3 m=texture(T,u).rgb;float k=s/uS.y*320.;return k<14.?mix(m.r,m.g,clamp((k-4.)/10.,0.,1.)):mix(m.g,m.b,clamp((k-14.)/24.,0.,1.));}
+    void main(){float h=uH;float d=dot(vP,uArch.xy);if(abs(uArch.z)>1e-6)h+=(1.-cos(d*uArch.z))/uArch.z;float e=dot(vP,uPeel.xy)-uPeel.w;if(uPeel.z>0.&&e>0.)h+=min(uPeel.z*(1.-cos(min(e/uPeel.z,3.14))),2.*uPeel.z);
+      vec2 b=uS*.5;float t=uS.y/6.;vec2 c=vec2(0.);float up=t+2.*t*cos(uFold.x),dn=t+2.*t*cos(uFold.y);up=max(up,t);dn=max(dn,t);c.y=(dn-up)*.5;b.y=(up+dn)*.5;h+=t*(sin(uFold.x)+sin(uFold.y));
+      if(abs(uArch.z)>1e-6){vec2 k=abs(uArch.xy)*b;float r=k.x+k.y;b*=mix(vec2(1.),vec2(sin(r*abs(uArch.z))/(r*abs(uArch.z))),abs(uArch.xy));}
+      float s1=1.1+h*.30,s2=4.5+h*.62;vec2 p1=vP-c-uOff*(1.+h*.35),p2=vP-c-uOff*(3.5+h*.95);
+      float a=uMask>0?.34*mask(p1,s1)*exp(-h/26.):.34*box(p1,b,s1)*exp(-h/26.);float q=uMask>0?mask(p2,s2):box(p2,b,s2);
+      a=1.-(1.-a)*(1.-.30*q/(1.+h*.006));a*=uD;o=vec4(vec3(.085,.098,.12)*a,a);}`,
+  bloom: GLSL.noise + `in vec3 vC;in vec2 vU;flat in int vK;in float vH;out vec4 o;uniform int uFlat;uniform float uFade,uSoft;uniform float uHi2;
+    void main(){if(uFlat==1){float k=clamp(vH/uHi2,0.,1.);o=vec4(1.-k,k,0.,1.);return;}
+      vec3 c=1.-pow(1.-min(vC,1.),vec3(1.28));float a=1.;if(vK>=0){float k=float(vK);vec2 q=vec2((vU.x-.5)*(26.+8.*vU.y)+k*37.,vU.y*2.6+k*5.);float v=n2(q)*.6+n2(q*vec2(2.3,1.7)+9.)*.4;
+        c*=1.-.085*smoothstep(.42,.75,v)*smoothstep(.02,.3,vU.y)*(1.-.5*vU.y);c*=1.+.03*(n2(vU*vec2(160.,120.)+k)-.5);
+        float e=min(min(vU.x,1.-vU.x)*1.0,1.-vU.y);if(uSoft>0.)a=smoothstep(0.,uSoft,e);c*=mix(1.,.965,1.-smoothstep(0.,.05,e));}
+      a*=uFade;o=vec4(min(c,1.)*a,a);}`,
+  bshade: `in vec2 vP;out vec4 o;uniform sampler2D T;uniform vec2 uS,uOff;uniform float uH,uD;
+    float g(vec2 p,float r,int c,float l){vec2 u=p/uS+.5;vec2 k=r/uS;float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.39996,q=sqrt((float(i)+.5)/12.);s+=textureLod(T,vec2(u.x,u.y)+vec2(cos(a),sin(a))*q*k,l)[c];}return s/12.;}
+    void main(){float lo=g(vP-uOff*(2.+uH*.8),3.+uH*.4,0,1.),hi=g(vP-uOff*(11.+uH),15.+uH*.6,1,2.6);float a=1.-(1.-.36*min(lo,1.))*(1.-.42*min(hi,1.));a*=uD;o=vec4(vec3(.085,.098,.12)*a,a);}`,
+  // the last pass: the tracing paper, whatever is under it, the light from the window, and the wax
+  top: GLSL.noise + `out vec4 o;uniform sampler2D T,G,N;uniform vec4 uV,uC;uniform vec2 uR;uniform float uLip,uNo,uNr,uMilk,uSat,uSun,uDark,uPour,uPress,uTime;uniform vec3 uL;uniform vec4 uWax,uTouch;
+    float sun(vec2 p){p=mat2(.94,.34,-.34,.94)*(p-vec2(uV.x*.5,uV.y*.42));p.x+=p.y*.55;p/=max(uV.x,uV.y*.62);p.x+=uSun*.5-.16;
+      vec2 a=abs(p-vec2(0.,-.05))-vec2(.42,.86);float s=1.-smoothstep(-.20,.20,max(a.x,a.y));return s;}
+    vec3 wall(vec3 r){                                       // what shiny wax sees: a window, a second softer one, a dark room
+      vec2 u=r.xy/max(r.z+1.,.2);vec2 w=u-vec2(-.42,-.50)+vec2(uSun*.35,0.);vec2 a=abs(w)-vec2(.21,.27);float m=1.-smoothstep(-.02,.03,max(a.x,a.y));m*=.12+.88*smoothstep(.008,.024,abs(w.x));m*=.12+.88*smoothstep(.008,.024,abs(w.y));
+      vec2 b=abs(u-vec2(.62,.30))-vec2(.07,.42);float k=1.-smoothstep(-.05,.12,max(b.x,b.y));return vec3(1.,.985,.96)*m*1.25+vec3(.75,.85,1.)*k*.20+vec3(.055)*smoothstep(.9,-.6,u.y);}
+    vec3 soft(vec2 u,float l){vec2 k=exp2(l)*.62/vec2(textureSize(T,0));vec3 s=textureLod(T,u,l).rgb*.22;for(int i=0;i<8;i++){float a=float(i)*.7854+.3,q=mod(float(i),2.)<.5?1.:1.9;s+=textureLod(T,u+vec2(cos(a),sin(a))*k*q,l).rgb*.0975;}return s;}
+    void main(){vec2 u=gl_FragCoord.xy/vec2(textureSize(T,0)),p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)*uR.x;p.y-=uC.w;vec3 c=textureLod(T,u,0.).rgb;
+      float x=abs(p.x-uV.x*.5)/uNr,no=uNo*(x<1.7?.5+.5*cos(3.14159*smoothstep(0.,1.,x/1.7)):0.),e=p.y-uLip-no;
+      if(e<0.)c*=1.-.20*exp(e/3.)-.13*exp(e/16.);
+      else{float w=n2(p*.006+3.)*.6+n2(p*.017)*.4;                 // it never lies quite flat
+        float t=uTouch.z*(1.-smoothstep(.15,1.,length(p-uTouch.xy)/uTouch.w+(n2(p*.06)-.5)*.5));
+        float l=clamp(mix(.5,2.1,w)+1.3*exp(-e/26.),0.,3.6)*(1.-t*.75);vec3 b=soft(u,l+log2(1./uR.x)-1.);
+        float y=dot(b,vec3(.3,.59,.11));b=mix(vec3(y),b,clamp(uSat+t*.8,0.,1.));float m=clamp(uMilk+(w-.5)*.10+.05*exp(-e/20.)-t*.42,0.,1.);
+        float g=texture(G,p/300.).r;vec3 v=mix(b,vec3(.992,.993,.992),m);v*=1.+(g-0.275)*.16;v+=(n2(p*.0045+vec2(uSun*2.,0.))-.5)*.022;
+        v*=1.-.34*(1.-smoothstep(0.,1.1,e));v+=.05*smoothstep(1.,1.8,e)*(1.-smoothstep(2.,4.5,e));c=v;}
+      float s=sun(p);c*=1.-uDark*(1.-s);c+=vec3(.012,.008,.0)*s*uDark*8.;
+      if(uPour>0.){vec2 q=(p-uWax.xy)/uWax.z;float ca=cos(uWax.w),sa=sin(uWax.w);q=mat2(ca,sa,-sa,ca)*q;float gr=mix(.16,1.,uPour)*(1.+.05*sin(uPress*3.14159));vec2 z=q/gr;
+        vec2 so=(p-uWax.xy-vec2(4.,7.)*uWax.z/48.)/uWax.z/gr;so=mat2(ca,sa,-sa,ca)*so;float sh=textureLod(N,so*.39+.5,4.2).b;c*=1.-.5*clamp(sh*1.4,0.,1.);
+        vec4 t=texture(N,z*.39+.5);float a=smoothstep(.10,.24,t.b)*step(max(abs(z.x),abs(z.y)),1.27);
+        if(a>0.){vec2 nn=(t.rg*2.-1.)*vec2(1.,1.);float r=length(z);vec2 dm=z/max(r,.001)*pow(clamp(r/1.06,0.,1.),3.2)*.93+vec2(n2(z*3.+uTime)-.5,n2(z*3.+7.)-.5)*.10;
+          nn=mix(dm*vec2(1.,-1.),nn,uPress);vec3 n=vec3(nn.x,-nn.y,0.);n.z=sqrt(max(.04,1.-dot(n.xy,n.xy)));n.xy=mat2(ca,-sa,sa,ca)*n.xy;n=normalize(n);
+          vec3 V=normalize(vec3(uV.zw-p,uC.x*.6)),r3=reflect(-V,n);float f=.045+.955*pow(1.-max(dot(n,V),0.),5.);vec3 L=normalize(uL-vec3(p,0.));
+          vec3 k=vec3(.010,.010,.012)+vec3(.026)*max(dot(n,L),0.)+wall(r3)*(f*2.4+.30)+pow(max(dot(n,normalize(L+V)),0.),90.)*.5;k=1.-exp(-k*1.35);k=pow(k,vec3(.80));c=mix(c,k,a);}}
+      c+=(h1(gl_FragCoord.xy)-.5)/255.;o=vec4(c,1.);}`
+};
+
+function table(canvas, art, ready){
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const make = (v, f) => { const p = gl.createProgram(), H = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
+    [[gl.VERTEX_SHADER, v.replace(/ROWS/g, MESH.rows)], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, H + s); gl.compileShader(o); gl.attachShader(p, o); });
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, u: {} }; };
+  const learn = ({ p, u }) => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('table: ' + gl.getAttachedShaders(p).map(o => gl.getShaderInfoLog(o)).join(' ') + gl.getProgramInfoLog(p)); return false; }
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; } return true; };
+  const later = gl.getExtension('KHR_parallel_shader_compile'); const P = { desk: make(VS.full, FS.desk), sheet: make(VS.sheet, FS.sheet), shade: make(VS.shade, FS.shade), bloom: make(VS.bloom, FS.bloom), bshade: make(VS.shade, FS.bshade), top: make(VS.full, FS.top) };
+  let cur; const use = p => { cur = p; gl.useProgram(p.p); };
+  const set = o => { for (const k in o) { const u = cur.u[k]; if (!u) continue; const v = o[k]; switch (u[1]) {
+    case gl.FLOAT: gl.uniform1f(u[0], v); break; case gl.FLOAT_VEC2: gl.uniform2fv(u[0], v); break; case gl.FLOAT_VEC3: gl.uniform3fv(u[0], v); break; case gl.FLOAT_VEC4: gl.uniform4fv(u[0], v); break;
+    case gl.FLOAT_MAT3: gl.uniformMatrix3fv(u[0], false, v); break; default: gl.uniform1i(u[0], v); } } };
+  // one grid of squares for every sheet, one triangle for whole-screen passes, the flower's triangles
+  const buf = (t, d) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
+  const vao = f => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; };
+  const NX = 24, NY = 36, xy = [], ix = []; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { xy.push(i / NX, j / NY); if (i < NX && j < NY) { const a = j * (NX + 1) + i; ix.push(a, a + 1, a + NX + 1, a + 1, a + NX + 2, a + NX + 1); } }
+  const attr = d => { buf(gl.ARRAY_BUFFER, new Float32Array(d)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+  const vGrid = vao(() => { attr(xy); buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix)); }), vTri = vao(() => attr([-1,-1,3,-1,-1,3])), vQuad = vao(() => attr([0,0,1,0,0,1,1,1]));
+  const fx = []; { let o = 0; MESH.parts.forEach(([c, nu, nv, w]) => { for (; c--; o += nu * nv) for (let i = 0; i < nv - 1; i++) for (let j = 0; j < (w ? nu : nu - 1); j++) { const k = (j + 1) % nu, a = o + i * nu; fx.push(a + j, a + k, a + nu + k, a + j, a + nu + k, a + nu + j); } }); }
+  const vBloom = vao(() => buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(fx)));
+  const PETAL = 18 * 24 * 6;                                 // indices in one petal
+  // pictures
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const tex = {}, blank = new Uint8Array([255, 255, 255, 255]);
+  const texture = (name, o = {}) => { const t = tex[name] = tex[name] || { t: gl.createTexture(), ok: false }; gl.bindTexture(gl.TEXTURE_2D, t.t);
+    const flt = o.raw ? gl.NEAREST : gl.LINEAR; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, flt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.mips ? gl.LINEAR_MIPMAP_LINEAR : flt);
+    const wr = o.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr); return t; };
+  const fill = (name, src, o = {}) => { const t = texture(name, o); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !o.raw && !!o.alpha); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, o.raw ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (o.mips) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso && !o.plain) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); t.ok = true; };
+  const bind = (unit, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, (tex[name] && tex[name].ok ? tex[name] : tex.white).t); };
+  { const t = texture('white'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, blank); t.ok = true; const c = texture('clear'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); c.ok = true; }
+  const load = (name, src, o) => new Promise(done => { const i = new Image(); i.decoding = 'async'; i.onload = () => { fill(name, i, o); done(); ready(); }; i.onerror = done; i.src = src; });
+  // where the scene is drawn: four samples a pixel, then flattened into a picture with smaller and smaller copies of itself
+  const ms = gl.createFramebuffer(), one = gl.createFramebuffer(), sh = gl.createFramebuffer(), rb = [gl.createRenderbuffer(), gl.createRenderbuffer()]; let w = 0, h = 0, dpr = 1;
+  const SW = 256, SH = 384; { const t = texture('bshade', { mips: true }); gl.texStorage2D(gl.TEXTURE_2D, 5, gl.RGBA8, SW, SH); t.ok = true; gl.bindFramebuffer(gl.FRAMEBUFFER, sh); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  let lost = false; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; ready(); });
+  const me = { gl, tex, load, fill,
+    // true once every program is there, false if one will never be, null while the browser is still at it
+    get able(){ const all = Object.values(P); if (later && !all.every(x => gl.getProgramParameter(x.p, later.COMPLETION_STATUS_KHR))) return null; return all.every(learn); }, get ok(){ return !lost; }, get w(){ return w; }, get h(){ return h; },
+    size(cw, ch, d){ const nw = Math.round(cw * d), nh = Math.round(ch * d); dpr = d; if (nw === w && nh === h) return; w = nw; h = nh; canvas.width = w; canvas.height = h;
+      const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb[0]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb[0]);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb[1]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb[1]);
+      if (tex.scene) gl.deleteTexture(tex.scene.t); delete tex.scene; const t = texture('scene', { mips: true }); gl.texStorage2D(gl.TEXTURE_2D, 6, gl.RGBA8, w, h); t.ok = true;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); },
+    // f: { V:[w,h,ex,ey], C:[dist,sin,cos,off], light, desk, items, petals, top }
+    draw(f){
+      const common = { uV: f.V, uC: f.C, uL: f.light, uR: [1 / dpr, h] }, off = f.off, E = f.look, at = z => [E[0], E[1], z];
+      const fl = f.items.find(i => i.kind === 'bloom' && tex.anemone && tex.anemone.ok);
+      gl.disable(gl.CULL_FACE);
+      if (fl) {        // the flower's shadow, first flattened on its own: what is low in one channel, what is high in another
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sh); gl.viewport(0, 0, SW, SH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);
+        use(P.bloom); bind(0, 'anemone'); fl.fr = [fl.z * 2.6, fl.z * 5.0]; set({ uF: 0, uLo: MESH.lo, uHi: MESH.hi, uB: fl.open, uM: fl.M0, uT: [0, 0, 0], uZ: fl.z, uOne: [0, 0, 0, 0], uFlat: 1, uFr: fl.fr, uHi2: fl.z * .75, uFade: 1 });
+        gl.bindVertexArray(vBloom); gl.drawElements(gl.TRIANGLES, fx.length, gl.UNSIGNED_SHORT, 0); gl.blendEquation(gl.FUNC_ADD); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.bshade.t); gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, w, h); gl.clearColor(f.desk[0], f.desk[1], f.desk[2], 1); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
+      f.items.forEach((t, i) => {
+        gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.bindVertexArray(vQuad);
+        if (t.kind === 'bloom') { if (t !== fl) return;
+          use(P.bshade); bind(0, 'bshade'); set({ ...common, uE: at(t.under), T: 0, uM: [1,0,0, 0,1,0, 0,0,1], uT: t.T, uS: [fl.fr[0] * 2, fl.fr[1] * 2], uPad: 0, uOff: off, uH: Math.max(0, t.T[2]) * .5, uD: t.fade }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        else if (t.shade > 0) { use(P.shade); bind(0, 'shade'); set({ ...common, uE: at(t.under), T: 0, uM: t.M0, uT: t.T, uS: [t.w * t.s, t.h * t.s], uPad: 46 + t.up * 1.7, uFold: t.fold, uArch: [t.arch[0], t.arch[1], t.arch[2] / t.s], uPeel: [t.peel[0], t.peel[1], t.peel[2] * t.s, t.peel[3] * t.s], uOff: t.off, uH: t.up, uD: t.shade * t.fade, uMask: t.mask || 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        // each thing has a slice of the depth to itself: it can fold over itself, and still lies on what is under it
+        const N = f.items.length; gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthRange(1 - (i + 1) / N, 1 - i / N);
+        if (t.kind === 'bloom') { use(P.bloom); bind(0, 'anemone'); set({ ...common, uE: at(t.near), uF: 0, uLo: MESH.lo, uHi: MESH.hi, uB: t.open, uM: t.M, uT: t.T, uZ: t.z, uOne: [0, 0, 0, 0], uFlat: 0, uFade: t.fade, uSoft: 0 }); gl.bindVertexArray(vBloom); gl.drawElements(gl.TRIANGLES, fx.length, gl.UNSIGNED_SHORT, 0); return; }
+        use(P.sheet); bind(0, t.tex); bind(1, 'wet'); if (t.kind === 0) bind(2, 'depth'); set({ ...common, uE: at(t.near), uT2: 2, uDeep: t.kind === 0 && tex.depth && tex.depth.ok && (E[0] || E[1]) ? .155 : 0, T: 0, uW: 1, uM: t.M, uT: t.T, uS: [t.w, t.h], uFold: t.fold, uArch: t.arch, uPeel: t.peel, uKind: t.kind, uLit: t.lit, uWr: t.wr || 0, uDry: t.dry == null ? 1 : t.dry, uGloss: t.gloss, uFade: t.fade });
+        gl.bindVertexArray(vGrid); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+      });
+      gl.depthRange(0, 1); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, one); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.scene.t); if (f.top.uLip < f.V[1]) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); use(P.top); bind(0, 'scene'); bind(1, 'grain'); bind(2, 'seal'); set({ ...common, T: 0, G: 1, N: 2, ...f.top }); if (!(tex.seal && tex.seal.ok)) set({ uPour: 0 });
+      gl.bindVertexArray(vTri); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // petals in the air, above everything
+      if (f.petals.length && tex.anemone && tex.anemone.ok) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(P.bloom); bind(0, 'anemone'); gl.bindVertexArray(vBloom); set({ ...common, uE: at(0), uF: 0, uLo: MESH.lo, uHi: MESH.hi, uB: 1, uFlat: 0 });
+        f.petals.forEach(p => { set({ uM: p.M, uT: p.T, uZ: p.z, uOne: [...MESH.loose[p.k].slice(1), 1], uFade: p.fade, uSoft: p.soft }); gl.drawElements(gl.TRIANGLES, PETAL, gl.UNSIGNED_SHORT, MESH.loose[p.k][0] / 475 * PETAL * 2); }); gl.disable(gl.BLEND); }
+      gl.bindVertexArray(null);
+    } };
+  return me;
+}
+// the turn of a thing: about itself (z), then tipped towards or away from you (x, y), and its size
+function turn(z, x, y, s){
+  const a = Math.cos(z), b = Math.sin(z), c = Math.cos(x), d = Math.sin(x), e = Math.cos(y), f = Math.sin(y);
+  // columns of Rx * Ry * Rz, scaled
+  return [ e*a*s, (c*b + d*f*a)*s, (d*b - c*f*a)*s,   -e*b*s, (c*a - d*f*b)*s, (d*a + c*f*b)*s,   f*s, -d*e*s, c*e*s ];
+}
+// ── What is wet ──────────────────────────────────────────────────────────────
+// The painting soaks into the sheet as you scroll, the way a wash does, starting where the
+// page was touched. This small picture says how wet each place is; the paper does the rest.
+const POOLS = [[.50,.36,.60,.00,.72],[.27,.25,.46,.26,.78],[.74,.30,.48,.34,.82],[.40,.56,.52,.38,.86],[.78,.58,.48,.46,.90],[.14,.46,.44,.50,.92],[.56,.09,.48,.44,.90],[.20,.78,.52,.56,.97],[.64,.82,.54,.58,.97],[.92,.12,.44,.60,.97],[.06,.08,.44,.60,.97]];   // x, y, reach, from, to
+const wet = document.createElement('canvas'), w2 = wet.getContext('2d'); let wetAt = '';
+function soak(p, press){
+  const key = p.toFixed(3) + '|' + press.toFixed(3) + '|' + (p < .02 ? finger.x.toFixed(0) + finger.y.toFixed(0) : ''); if (key === wetAt || !GL) return; wetAt = key;
+  const W = M.vw, H = M.floor, w = W / 4, h = H / 4, reach = Math.max(W, H * .62) / 4; w2.clearRect(0, 0, wet.width, wet.height);
+  const drop = (x, y, R, a) => { const g = w2.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(.5, 'rgba(0,0,0,.62)'); g.addColorStop(1, 'rgba(0,0,0,0)'); w2.globalAlpha = a; w2.fillStyle = g; w2.fillRect(x - R, y - R, R * 2, R * 2); };
+  if (press > .01) drop(finger.x / 4, finger.y / 4, Math.min(reach * .5, 58) * (.35 + .65 * press), Math.min(1, press * 1.4));
+  POOLS.forEach(([x, y, r, a, b], i) => { const k = seg(p, a, b); if (k <= 0) return; if (!i) { x = finger.x / W; y = finger.y / H; } drop(x * w, y * h, r * reach * (.10 + .90 * (k * .5 + (1 - Math.pow(1 - k, 2)) * .5)) * 1.3, seg(k, 0, .12)); });
+  w2.globalAlpha = 1; const all = seg(p, .8, 1); if (all) { w2.fillStyle = `rgba(0,0,0,${all})`; w2.fillRect(0, 0, wet.width, wet.height); }
+  GL.fill('wet', wet);
+}
+
+// The same thing for a picture in the page, without the third dimension: when each spot gets
+// wet is worked out once, and scrolling only asks which spots already are.
+function stain(box){
+  const img = box.querySelector('img'), c = document.createElement('canvas'), g = c.getContext('2d'), m = document.createElement('canvas'), k = m.getContext('2d'), w = m.width = 300, h = m.height = 210; let when = null, data, was = -1;
+  const h1 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, e = y - j, u = f * f * (3 - 2 * f), v = e * e * (3 - 2 * e); return mix(mix(h1(i, j), h1(i + 1, j), u), mix(h1(i, j + 1), h1(i + 1, j + 1), u), v); };
+  const DROPS = [[.40,.36,0],[.66,.60,.10],[.18,.62,.22],[.86,.34,.26],[.52,.92,.34],[.08,.18,.36],[.97,.86,.42]];
+  const start = () => { when = new Float32Array(w * h); data = k.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = x / w, b = y / h * .7; let t = 9; DROPS.forEach(([dx, dy, d]) => { t = Math.min(t, d + Math.hypot(a - dx, b - dy * .7) * 1.35); }); when[y * w + x] = t + (n2(x * .06, y * .06) * .5 + n2(x * .16 + 7, y * .16) * .3 + n2(x * .5, y * .5 + 3) * .2 - .5) * .34; }
+    let lo = 9, hi = -9; for (const t of when) { if (t < lo) lo = t; if (t > hi) hi = t; } for (let i = 0; i < when.length; i++) when[i] = (when[i] - lo) / (hi - lo);
+    c.width = Math.min(1300, Math.round(box.clientWidth * 1.18 * Math.min(devicePixelRatio || 1, 2))); c.height = Math.round(c.width * 908 / 1300); c.setAttribute('aria-hidden', 'true'); box.append(c); box.classList.add('wet'); draw(); };
+  const draw = () => { if (!when) return; const r = box.getBoundingClientRect(), H = innerHeight; if (r.top > H || r.bottom < 0) return; const p = seg((H - r.top) / (r.height + H * .2), .16, .92); if (p === was) return; was = p;
+    const q = p * 1.08, d = data.data; for (let i = 0; i < when.length; i++) { const v = (q - when[i]) * 26; d[i * 4 + 3] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255; } k.putImageData(data, 0, 0);
+    g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(img, 0, 0, c.width, c.height); };
+  const go = () => { if (img.naturalWidth && !when) start(); }; if (img.complete) go(); img.addEventListener('load', go); addEventListener('scroll', draw, { passive: true });
+}
+
+// ── The letter ───────────────────────────────────────────────────────────────
+// Written on a canvas in the letter's own hand: the ink in one channel, and in the other the
+// moment each word was written, so that scrolling writes it.
+const sheetOf = document.createElement('canvas'), LETTER = $$('.letter [data-line]').map(e => e.textContent);      // the text is in the page, one line each
+function writeLetter(){
+  if (!GL) return; const W = sheetOf.width = 1024, H = sheetOf.height = 1432, g = sheetOf.getContext('2d'), fs = 72, lh = 104, x0 = 96, wide = W - x0 * 1.9;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const font = n => `${n}px Hand, "Bradley Hand", cursive`, who = (nameEl.value.trim() || 'Whoever');
+  const all = [`Dear ${who},`, ...LETTER], total = all.reduce((n, l) => n + l.length + 5, 0) * 1.16; let t = 0, y = 132;
+  g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; const jot = [.004, -.006, .003, .007, -.004, .005, -.007, .002, -.003, .006];
+  // when: the same words once more in the second channel, a little fatter, from the moment a line begins to the moment it ends
+  const when = (x, w, a, b) => { const q = g.createLinearGradient(x, 0, x + w, 0), c = v => `rgb(0,${Math.round(clamp(v) * 250)},0)`; q.addColorStop(0, c(a)); q.addColorStop(1, c(b)); g.globalCompositeOperation = 'lighten'; g.fillStyle = g.strokeStyle = q; };
+  all.forEach((l, i) => { let f = i ? fs : 82; g.font = font(f); while (g.measureText(l).width > wide * 1.06 && f > 30) g.font = font(f -= 2); const w = g.measureText(l).width, x = x0 + [0, 6, -3, 4, -5, 2, 5, -2][i % 8], t1 = t + l.length / total;
+    if (i === all.length - 1) y += 26;                                  // a breath before the last line
+    g.save(); g.translate(x, y); g.rotate(jot[i % 10]); g.fillStyle = '#f00'; g.fillText(l, 0, 0); when(0, w, t, t1); [22, 13, 6].forEach(n => { g.lineWidth = n; g.strokeText(l, 0, 0); }); g.fillText(l, 0, 0); g.restore(); t = t1 + 5 / total; y += lh + (i ? 0 : 14); });
+  // and the name, in the script of the headings
+  { const b = PEN.w.yuvi.b, w = 336, k = w / (b[2] - b[0]), x = W - w - 84, yy = y - lh + 14, name = new Path2D(); PEN.w.yuvi.g.forEach(([n, gx, gy]) => name.addPath(pens[n].path, { a: 1, b: 0, c: 0, d: 1, e: gx, f: gy }));
+    g.save(); g.translate(x - b[0] * k, yy - b[1] * k); g.scale(k, k); g.fillStyle = '#f00'; g.fill(name); when(b[0], b[2] - b[0], .87, 1); g.lineWidth = 22 / k; g.stroke(name); g.fill(name); g.restore(); }
+  g.globalCompositeOperation = 'source-over'; GL.fill('letter', sheetOf, { mips: true });
+}
+function badge(){
+  const c = document.createElement('canvas'), g = c.getContext('2d'), b = PEN.w.who.b, k = 624 / (b[2] - b[0]); c.width = 880; c.height = 472;
+  const oval = (x, y, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(440, 236, x, y, 0, 0, 7); g.fill(); }; oval(434, 230, '#fff'); oval(412, 208, '#000');
+  g.fillStyle = '#fff'; PEN.w.who.g.forEach(([n, x, y]) => { g.setTransform(k, 0, 0, k, 440 + (x - (b[0] + b[2]) / 2) * k, 236 + (y - (b[1] + b[3]) / 2) * k); g.fill(pens[n].path); });
+  GL.fill('badge', c, { mips: true, alpha: true });
+}
+
+// ── The order of things ──────────────────────────────────────────────────────
+// One pinned screen. Scrolling moves q along: 0 the cover, 1 the print, 2 the letter,
+// 3 stickers, 4 the flower, 5 all of it together, 6 sealed in the sleeve again.
+const open = $('.open'), stage = $('.stage'), pile = $('#pile'), sleeve = $('#sleeve'), vellum = $('.vellum'), wax = $('#wax'), glass = $('#gl'),
+      dear = $('#dear'), who = $('#who'), pitch = $('.pitch'), hint = $('#hint'), you = $('#you'), slab = $('#slab'), last = $('.last'), caps = $$('.cap'), tilt = $('#tilt');
+let inkDear, inkWho, heads = [], ends = [];
+if (live) { letters(); inkDear = ink(dear, 'dear'); inkWho = ink(who, 'who'); heads = $$('.cap .script').map(heading); ends = $$('.last [data-w]').map(heading); }
+const SCROLL = [[0,0],[1.5,1],[1.75,1.28],[2.1,1.95],[2.5,2.5],[2.95,3.05],[3.25,3.35],[3.85,4.1],[4.1,4.4],[4.5,5],[4.85,5.15],[5.75,6]];       // screens of scrolling → q
+const SEALED = 5.75, SHEET = 6.45;
+const qAt = s => { let i = 0; while (i < SCROLL.length - 2 && s >= SCROLL[i + 1][0]) i++; const [a, b] = [SCROLL[i], SCROLL[i + 1]]; return mix(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]))); };
+// where each thing lies, and from when: q, then x, y, turn, size, height above the table, tip towards you, tip sideways.
+// B is out of sight, down in the sleeve: everything comes up out of it, goes straight to its place
+// and stays there. Nothing lifts, drops or swings on the way: scrolled fast, that is only a twitch.
+const B = 1e4, WAY = {
+  print : [[1, 0,34,-2.5,1.5,0,0,0],[1.28, 0,34,-2.5,1.5,0,0,0],[1.92, -60,-24,-8,.94,0,0,0],[5.15, -60,-24,-8,.94,0,0,0],[5.72, -58,-52,-7,.97,0,0,0]],
+  letter: [[1.28, 8,B,5,1.6,0,0,0],[1.86, 0,48,1.4,1.6,0,0,0],[2.08, 0,48,1.4,1.6,0,0,0],[2.46, 0,-66,1.2,1.6,0,0,0],[2.52, 0,-66,1.2,1.6,0,0,0],[3.0, 60,16,8,.94,0,0,0],[5.15, 60,16,8,.94,0,0,0],[5.72, 54,-34,6,.97,0,0,0]],
+  curls : [[2.60, -120,B,-26,1,0,0,0],[3.06, -120,92,-13,1,0,0,0],[5.15, -120,92,-13,1,0,0,0],[5.72, -114,74,-13,1,0,0,0]],
+  fizz  : [[2.68, 100,B,24,.95,0,0,0],[3.14, 100,-118,11,.95,0,0,0],[5.15, 100,-118,11,.95,0,0,0],[5.72, 84,152,8,.9,0,0,0]],
+  red   : [[2.76, 130,B,26,.97,0,0,0],[3.22, 130,96,12,.97,0,0,0],[5.15, 130,96,12,.97,0,0,0],[5.72, 128,20,12,.95,0,0,0]],
+  badge : [[2.84, -104,B,-22,.92,0,0,0],[3.30, -104,-140,-9,.92,0,0,0],[5.15, -104,-140,-9,.92,0,0,0],[5.72, -60,-196,-8,.9,0,0,0]],
+  flower: [[3.36, 6,B,3,2.0,40,0,0],[4.02, -8,204,3.5,2.0,40,0,0],[4.42, -8,204,3.5,2.0,40,0,0],[5.0, 34,36,11,1.02,2,0,0],[5.15, 34,36,11,1.02,2,0,0],[5.74, 58,-108,14,1,2,0,0]]
+};
+// how near each thing is when you look in from the side, and how near what its shadow falls on
+const NEAR = { print: [-26,-46], letter: [0,-24], curls: [34,-4], fizz: [42,-4], red: [36,-4], badge: [54,-14], flower: [22,0] };
+const KIND = { print: 0, letter: 1, curls: 2, fizz: 2, red: 2, badge: 2, flower: 'bloom' }, PIC = { print: 'face', letter: 'letter', curls: 'curls', fizz: 'fizz', red: 'red', badge: 'badge' }, MASK = { curls: 1, fizz: 2, red: 3, badge: 4 };
+const things = $$('.thing').map((el, i) => { const c = getComputedStyle(el), k = el.dataset.k; return { el, k, way: WAY[k], w: +c.getPropertyValue('--w'), h: +c.getPropertyValue('--h'), dx: 0, dy: 0, z: i, up: 0, hold: false, sticker: KIND[k] === 2, seen: false }; });
+const order = things.slice();
+
+let M = {}, y = 0, raf = 0, GL = null, dpr = 1, start = 0;
+let wrote = 0, room = 0;
+const eye = { x: 0, y: 0 }, held = { x: 0, y: 0, on: false }, float = { now: 0, until: 0 }, push = { x: 0, from: null };
+const finger = { x: 0, y: 0, on: 0, now: 0 }, sway = { x: 0, y: 0, nx: 0, ny: 0 };
+
+let more = 0;      // what a phone's toolbars gave back when they folded away
+function measure(){
+  root.style.setProperty('--svh', CSS.supports('height', '1svh') ? '1svh' : '1vh'); root.style.setProperty('--svh', stage.offsetHeight / 100 + 'px');
+  const vw = root.clientWidth, full = stage.offsetHeight, seen = slab.getBoundingClientRect().bottom, vh = seen > full * .7 ? Math.min(full, seen) : full, foot = slab.offsetHeight, rest = parseFloat(getComputedStyle(root).getPropertyValue('--rest'));
+  if (vh < full) root.style.setProperty('--svh', vh / 100 + 'px');      // an app that lays its own bar over the page says the screen is taller than what is left of it
+  const wide = vw >= vh * 1.05 && innerWidth >= 600, floor = vh - foot, lip = floor - rest;      // floor: where the ink begins
+  root.style.setProperty('--floor', floor + 'px');
+  const iw = wide ? Math.max(vw * .62, vh * .98) : Math.max(vw * 1.3, vh * .7), ih = iw * 1425 / 1000;
+  const A = { w: iw / .9006, x: vw * .5 - (wide ? .03 : .015) * iw, y: vh * (wide ? .36 : .37) + .072 * ih };       // the painting, close up: its middle, and how wide
+  const colW = wide ? vw * .34 : Math.min(vw - 56, 430), most = wide ? clamp(vh * .2, 60, 190) : Math.min(vh * .165, 170);
+  heads.forEach(h => h.fit(colW * (h.key === 'flower' ? 1 : .8), most)); ends.forEach(h => { const big = parseFloat(getComputedStyle(h.el).fontSize); h.key === 'price' ? h.fit(Math.min(vw * .7, big * 2.6), 1e3) : h.fit(vw * .9, big); });
+  // everything is measured in u and hangs from the sleeve; what is left over goes above the words
+  const capH = Math.max(...caps.map(c => c.offsetHeight));
+  const u = wide ? Math.min(vw / 780, (lip - 14) / 366) : Math.min(vw / 384, (lip - 20 - capH) / 348), spare = wide ? 0 : Math.max(0, lip - 20 - capH - 348 * u);
+  const cx = wide ? vw * .69 : vw / 2, cy = wide ? lip - 172 * u : lip - 146 * u - spare * .22;
+  root.style.setProperty('--u', u.toFixed(4) + 'px'); root.style.setProperty('--capt', (wide ? 0 : 20 + spare * .2).toFixed(1) + 'px');
+  // the greeting: two lines as wide as the phone, one line on a wide screen, and the ink at the
+  // bottom of the page takes the feet off it (CUT of the height of a capital)
+  const L = {}, D = inkDear.W, O = inkWho.W, CUT = .1, tall = -O.b[1], gap = D.a + 150 - O.b[0] * .5, run = gap + O.b[2] - D.b[0];
+  if (wide) { const v = Math.min(vw * .95 / run, vh * .62 / tall), x = (vw - run * v) / 2 - D.b[0] * v; L.d0 = { s: v, x, y: floor + CUT * tall * v }; L.w0 = { s: v, x: x + gap * v, y: floor + CUT * tall * v }; }
+  else {
+    const v = vw * 1.1 / (O.b[2] - O.b[0]), k = v * 1.16, yy = floor + CUT * tall * v;
+    L.w0 = { s: v, x: vw * .985 - O.b[2] * v, y: yy }; L.d0 = { s: k, x: vw * .045 - D.b[0] * k, y: yy - tall * v * 1.01 };
+  }
+  const u1 = Math.min(vw * .82, vh < 480 ? 300 : 570) / run, x1 = (vw - run * u1) / 2 - D.b[0] * u1;
+  L.d1 = { s: u1, x: x1, y: floor + 30 * u1 }; L.w1 = { s: u1, x: x1 + gap * u1, y: floor + 30 * u1 };
+  // where the lip stops when the envelope is closed: it covers six tenths of the page, or what the question needs
+  root.style.setProperty('--lip', '0px'); const form = $('.form'), seal = Math.round(wide ? vh * .17 : Math.max(58, floor - Math.max(floor * .6, form.offsetTop + form.offsetHeight + 26))); root.style.setProperty('--lip', seal + 'px');
+  M = { edge: wide ? 14 : 10, vw, vh, wide, floor, foot, rest, lip, seal, L, A, u, cx, cy, sy: seal + (wide ? 232 : 184) * Math.min(u, (floor - seal) / (wide ? 440 : 380)), low: (vh - cy) / u + 30, top: open.offsetTop, waxR: wide ? clamp(vh * .067, 27, 60) : 40 };
+  M.ask = wide ? 0 : clamp(caps[0].offsetTop + caps[0].offsetHeight + 74 - (cy + (34 - things[0].h * .765) * u), 0, 84);      // the button under the words needs this much of the print's room
+  small = null; fine_(false); more = Math.max(0, slab.getBoundingClientRect().top - floor);
+  const c = vw / 2, r = wide ? 46 : 32, d = wide ? 30 : 22; M.notch = d; M.nr = r;                               // the opening of the sleeve, with a thumb notch
+  { const line = `M0 .5H${c - r * 1.7}C${c - r} .5 ${c - r} ${d} ${c} ${d}S${c + r} .5 ${c + r * 1.7} .5H${vw}`; vellum.style.clipPath = `path('${line}V${vh * 1.4}H0Z')`; $$('.lip path').forEach(p => p.setAttribute('d', line)); }
+  // the two lines stand in the middle of the empty paper above the greeting, a little over it as the eye likes it
+  const head = wide ? L.w0.y - tall * L.w0.s : L.d0.y + D.b[1] * L.d0.s, block = pitch.offsetHeight + hint.offsetHeight + 6;
+  pitch.style.top = Math.max(26, (head - block) * .44) + 'px'; hint.style.top = pitch.offsetTop + pitch.offsetHeight + 6 + 'px';
+  if (!finger.x) { finger.x = vw * .5; finger.y = floor * .4; }
+  if (GL) { wet.width = Math.ceil(vw / 4); wet.height = Math.ceil(floor / 4); wetAt = ''; GL.size(glass.clientWidth, glass.clientHeight, dpr); }
+}
+// the greeting is drawn for the size it is shown at: once large, once small
+let small = null;
+function fine_(is){ if (is === small) return; small = is; const { L } = M; inkDear.size(L.d0.s * 1000, is ? L.d1.s / L.d0.s * 1.25 : 1); inkWho.size(L.w0.s * 1000, is ? L.w1.s / L.w0.s * 1.25 : 1); }
+const put = (el, a, b, t, tx = t, ty = t) => { const s = mix(a.s, b.s, t) / a.s; el.style.transform = `translate3d(${mix(a.x, b.x, tx).toFixed(2)}px,${(mix(a.y, b.y, ty) - M.floor).toFixed(2)}px,0) scale(${s.toFixed(4)})`; };
+// When everything has found its place it all bounces once, together, as if someone tapped the table.
+// It runs by the clock and not by the scroll, so nobody can rush it; whoever scrolls on leaves it behind.
+const hop = { on: false, t: 0, done: false, much: 1 }, HOP = 1150, ball = (n, a, b, h) => { const x = (n - a) / (b - a); return x > 0 && x < 1 ? h * 4 * x * (1 - x) : 0; };
+const hopAt = i => { const n = (hop.t - i * 42) / (HOP - 252); return hop.much * (ball(n, 0, .5, 1) + ball(n, .5, .8, .32) + ball(n, .8, 1, .09)); };
+const rad = Math.PI / 180, DEEP = .26;      // DEEP: a thing 10px nearer moves 2.6px at a full tilt
+
+// where a thing is at q: [x, y, turn, size, height, tipX, tipY], how far along the way it is, and which part of the way
+function whereIs(t, q){
+  const W = t.way; if (q <= W[0][0]) return null; let i = 0; while (i < W.length - 2 && q >= W[i + 1][0]) i++;
+  const a = W[i], b = W[i + 1], f = clamp((q - a[0]) / (b[0] - a[0])), e = i ? ease(f) : 1 - Math.pow(1 - f, 2.6);
+  const v = a.slice(1).map((n, j) => mix(j === 1 && n === B ? M.low + t.h * a[4] * .55 : n, b[j + 1], e)); return { v, f, e, i, first: a[2] === B };
+}
+// one sheet, for the renderer: how it lies, bends, folds and peels
+function lay(t, q, s){
+  const { u, vw, floor } = M; let p, lift = 0, bow = .00016, fold = [0, 0], fade = 1, dry = 1, lit = .55, X, Y, S, Z, R, rx = 0, ry = 0, shade = 1;
+  const cx = M.px, cy = M.py;
+  if (t.k === 'print' && q <= 1) {                             // the painting steps back and turns out to be a print
+    const { A } = M, b = WAY.print[0], z0 = A.w / (t.w * u), k = ease(seg(s, .84, 1.5)), g = Math.exp(Math.log(b[4] / z0) * k), f = (g - 1) / (b[4] / z0 - 1);
+    X = mix(A.x, cx + b[1] * u, f); Y = mix(A.y, cy + b[2] * u + room, f); S = z0 * g; R = b[3] * k; rx = -eye.y * 3; ry = eye.x * 3.5; Z = 0; bow = .00016 * k; dry = seg(s, .05, .82) >= 1 ? 1 : 0; shade = seg(k, 0, .4); lit = .55 * k;
+  } else {
+    p = whereIs(t, q); if (!p) return null; const v = p.v;
+    X = cx + v[0] * u + t.dx; Y = cy + v[1] * u + t.dy + (t.k === 'print' ? room * (1 - seg(q, 1.28, 1.8)) : 0); R = v[2]; S = v[3]; Z = v[4] * u; rx = v[5]; ry = v[6];
+    if (t.k === 'flower') { rx -= eye.y * 4; ry += eye.x * 5; } else if (!t.sticker) { rx -= eye.y * 3; ry += eye.x * 3.5; }
+    if (M.wide) { const top = t.k === 'flower' ? 1.1 : 1.2; if (S > top) { const was = S; S = top + (S - top) * (t.k === 'flower' ? .5 : t.k === 'letter' ? .06 : .35); if (t.k === 'letter' && v[1] < B / 9) Y = cy + mix(v[1], v[1] * .3 + 6, seg(was, 1.2, 1.5)) * u + t.dy; if (t.k === 'flower' && v[1] < 400) Y -= (was - S) * 22 * u; } }
+    { const h = hop.on && !t.hold ? hopAt(t.z) : 0; Z += lift = h * 46 * u; Y -= h * 13 * u; S *= 1 + h * .055; R += h * (t.z % 2 ? 1.6 : -1.6); }      // the one bounce, at the end
+    if (t.k === 'letter') { const o = seg(q, 1.62, 2.0), a = ease(seg(o, 0, .72)), b = ease(seg(o, .3, 1)); fold = [mix(2.98, .10, a), mix(3.06, .075, b)]; if (q > 2) fold = [.10, .075].map(n => mix(n, n * .55, seg(q, 2, 3))); bow = .00007 / u; lit = .30; }
+  }
+  const hold = t.up; Z += hold * 30 * u; S *= 1 + hold * .03; R += hold * -2;
+  const o = { kind: KIND[t.k], tex: PIC[t.k], w: t.w * u, h: t.h * u, s: S, fold, arch: [.92, .39, bow], peel: [0, 1, 0, 0], T: [X, Y, Z], up: Math.max(0, Z), shade, lit, gloss: 0, fade, dry, mask: MASK[t.k] || 0, r: R * rad, near: NEAR[t.k][0] * u - (t.k === 'flower' ? lift + (Z - lift) * 1.5 : lift), under: NEAR[t.k][1] * u };
+  if (t.sticker) {
+    // a sticker comes down from one corner, is pressed flat, and never quite sticks at the last bit
+    const D = [.62, .785], ext = (o.w * D[0] + o.h * D[1]) / 2, on = p && p.first ? seg(p.f, .45, .98) : 1, flat = mix(mix(-.15, .80, ease(on)), .22, hold);
+    o.peel = [D[0], D[1], mix(34, 60, 1 - on) * u, ext * flat]; o.arch = [.8, .6, mix(.0012, .00001, on) / u]; o.lit = .45; o.gloss = .10;
+  }
+  if (t.k === 'print') o.gloss = .012;
+  if (t.k === 'letter') { o.wr = wrote >= 1 ? 2 : mix(-.05, 1.02, wrote); o.arch = [1, 0, bow]; }
+  if (t.k === 'flower') { o.kind = 'bloom'; o.z = 53 * u * S; o.open = mix(.0, 1, ease(seg(q, 3.5, 4.36))); o.M = turn(o.r, rx * rad, ry * rad, 1); o.M0 = turn(o.r, 0, 0, 1); }
+  else { o.M = turn(o.r, rx * rad, ry * rad, S); o.M0 = turn(o.r, 0, 0, 1); }
+  const c = Math.cos(-o.r), n = Math.sin(-o.r), L = M.throw; o.off = [L[0] * c - L[1] * n, L[0] * n + L[1] * c];
+  const gone = Y - (t.k === 'flower' ? 220 * u * S : o.h * S * .62) > floor + 20; t.seen = !gone; const ax = eye.x * DEEP * (Z + o.near), ay = eye.y * DEEP * (Z + o.near); t.at = [X + ax, Y + ay, R, S]; t.ax = ax; t.ay = ay; if (t.grip) { t.dx = t.grip[0] - ax; t.dy = t.grip[1] - ay; }      // in the hand it stays under the finger
+  return gone ? null : o;
+}
+
+// ── Petals: they fall as the sleeve comes off, and again when the flower opens ─
+// where it starts and lands across the page, when it lets go, how long it falls (screens), size, turn, which petal, how near
+const FALL = [[.88,.70,.03,1.0,1.0,-.5,0,60],[.10,.24,.09,1.05,.8,1,1,20],[.52,.36,.22,.95,.9,2.6,2,40],[1.02,.92,.34,.86,.7,.4,3,10],[.26,.02,.40,.86,1.25,-1.4,0,330]];
+function petalsAt(s, q){
+  const { vw, floor, cx, cy, u, wide } = M, out = [], size = (wide ? 1.25 : 1) * 34, tumble = (k, x, yy, z, a, sz, soft) => out.push({ k, T: [x, yy, z], M: turn(a, Math.sin(a * 1.9) * 1.15, Math.cos(a * 1.4) * 1.0, 1), z: sz, fade: 1, soft });
+  if (q < 3) FALL.forEach(([x0, x1, t0, T, sz, a, k, near], i) => { const f = seg(s, t0, t0 + T); if (f > 0 && f < 1) tumble(k, vw * (mix(x0, x1, f) + Math.sin(f * 7 + i * 1.7) * .07), mix(-90, floor + 110, f * .82 + f * f * .18), near, a + f * 5.2 * (i % 2 ? -1 : 1), size * sz, near > 200 ? .34 : .07); });
+  else [0, 1].forEach(i => { const g = seg(q, 4.12 + i * .1, 4.86 + i * .1), side = i ? 1 : -1; if (g > 0 && g < 1) tumble(i ? 3 : 1, mix(cx + side * 118 * u, cx + side * 176 * u, g) + Math.sin(g * 9 + i) * 30 * u * g * (1 - g) * 2.4, mix(cy + 30 * u, floor + 90, g * g * .5 + g * .5), 90 * (1 - g) * u, side * 1.2 * g * 3 + i, size * 1.5 * u * (seg(g, 0, .08) * .5 + .5), .08); });
+  return out;
+}
+
+let nudge = 0, tint = 0;
+function paint(){
+  const { vh, vw, floor, rest, lip: low, seal, notch, L } = M, s = (y - M.top) / vh, q = qAt(s);
+  const away = s > SHEET + 1.05; glass.style.visibility = away ? 'hidden' : ''; pile.style.display = away ? 'none' : ''; if (away) { sleeve.style.visibility = 'hidden'; you.style.opacity = 0; you.classList.remove('on'); return; }   // (see-through, not hidden: the keyboard still finds the name)
+  const deep = (fine ? -2 : 2) * ease(seg(s, .95, 1.4)) * (1 - seg(q, 5.1, 5.6)); eye.x = sway.x * deep; eye.y = sway.y * deep;       // from the print to the flower
+  const pull = seg(s, 0, .8), damp = seg(s, .05, .82), close = ease(seg(q, 5.18, 5.72));
+  const lip = mix(mix(M.edge + nudge, low, Math.pow(pull, 1.15)), seal, close);
+  M.px = mix(M.cx, vw / 2, close); M.py = mix(M.cy, M.sy, close); M.throw = [.62 - sway.x * .5, .80 - sway.y * .3];
+  // the greeting shrinks to a line on the sleeve; when it closes it goes into the ink and comes back as yours
+  const w = ease(seg(s, .1, .84)), sink = ease(seg(q, 5.02, 5.3));
+  [[dear, L.d0, L.d1], [who, L.w0, L.w1]].forEach(([el, a, b]) => { put(el, a, sink ? { s: b.s, x: b.x, y: b.y + sink * rest * 1.6 } : b, w, M.wide || el === dear ? w : 1 - Math.pow(1 - w, 2.4), M.wide || el === who ? w : Math.pow(w, 2.6)); el.style.visibility = sink >= 1 ? 'hidden' : ''; });
+  fine_(w >= 1);
+  const o = 1 - seg(s, .02, .11); pitch.style.opacity = hint.style.opacity = o.toFixed(3); pitch.style.visibility = hint.style.visibility = o > 0 ? '' : 'hidden';
+  // the things, and the places where a hand can take hold of them
+  const items = order.map(t => { const it = lay(t, q, s); const grab = it && s > 1.2; t.el.style.visibility = grab || (it && !root.classList.contains('gl')) ? 'visible' : 'hidden'; if (it) { const [X, Y, R, S] = t.at; t.el.style.transform = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) rotate(${R.toFixed(2)}deg) scale(${S.toFixed(4)})`; } return it; }).filter(Boolean);
+  caps.forEach((c, i) => {
+    const [a, b, d, e] = [[.93,1.0,1.28,1.36],[1.52,1.68,2.11,2.18],[2.86,2.98,3.34,3.44],[3.62,3.80,4.40,4.50],[4.84,4.96,5.06,5.18]][i], v = seg(q, a, b) * (1 - seg(q, d, e));
+    c.style.opacity = v.toFixed(3); c.style.visibility = v > 0 ? 'visible' : 'hidden'; const now = q > a + (b - a) * .3 && v > 0;
+    if (now !== c.on) { c.on = now; const h = heads[i]; if (now) h.write(clamp(h.length / 7, 1100, 1900)); else h.stop(0); }
+  });
+  const pour = seg(q, 5.60, 5.78), press = ease(seg(q, 5.82, 5.90)), form = seg(q, 5.88, 5.99); you.style.opacity = form.toFixed(3); you.classList.toggle('on', form > .6);
+  if (!GL || !root.classList.contains('gl')) {       // no 3D (yet): the same things, flat
+    sleeve.style.transform = `translate3d(0,${(lip - floor).toFixed(2)}px,0)`; sleeve.style.visibility = ''; vellum.style.backgroundColor = `rgba(255,255,255,${mix(mix(.6, .74, pull), mix(.8, .68, tint), close).toFixed(3)})`;
+    stage.style.backgroundColor = `rgb(${[236, 237, 238].map(v => Math.round(mix(255, v, seg(s, .84, 1.3)))).join()})`; things[0].el.style.opacity = seg(damp, .2, 1); wax.style.visibility = pour > 0 ? '' : 'hidden'; wax.style.opacity = pour; wax.style.transform = `translate3d(${vw / 2}px,${(notch * .35).toFixed(1)}px,0) rotate(-8deg) scale(${mix(1.6, 1, press).toFixed(3)})`; if (!GL) return;
+  } else if (things[0].el.style.opacity) { things[0].el.style.opacity = stage.style.backgroundColor = ''; }
+  const touch = finger.now * (1 - seg(s, .1, .5)); if (damp < 1) soak(damp, touch);
+  const H = glass.clientHeight, tilt = sway.y * .05, back = seg(s, .84, 1.3);
+  GL.draw({
+    V: [vw, H, vw / 2, floor * .52], C: [Math.max(1050, vh * 1.7), Math.sin(tilt), Math.cos(tilt), H - floor],
+    light: [vw * (.5 - .62 + sway.x * .5), floor * (-.12 + sway.y * .3), Math.max(vw, vh) * 1.15], off: M.throw, desk: [mix(1, .925, back), mix(1, .929, back), mix(1, .934, back)], look: [eye.x * DEEP, eye.y * DEEP], items, petals: petalsAt(s, q),
+    top: { uLip: lip, uNo: notch, uNr: M.nr, uMilk: mix(mix(.50, .70, pull), mix(M.wide ? .85 : .76, M.wide ? .72 : .62, tint), close), uSat: mix(mix(.55, .06, pull), tint, close), uSun: s * .045 + sway.x * .16, uDark: mix(.012, .045, back), uPour: pour > 0 ? 1 - Math.pow(1 - pour, 2.2) : 0, uPress: press, uTime: q, uWax: [vw / 2, lip + notch * .35, M.waxR, -.14], uTouch: [finger.x, finger.y, touch, Math.min(230, Math.max(vw, floor * .6) * .34)] }
+  });
+}
+let slow = 0, before = 0;
+function frame(now){
+  raf = 0; const goal = scrollY, k = fine ? .2 : .55, dt = before ? clamp((now - before) / 16.7, .3, 6) : 1, near = (a, b, r, d = .004) => Math.abs(b - a) < d ? b : mix(a, b, 1 - Math.pow(1 - r, dt));      // by the clock, so a slow phone is not a slow page
+  y = Math.abs(goal - y) < .4 ? goal : mix(y, goal, k);
+  tint = near(tint, root.classList.contains('named') ? 1 : 0, .05, .01); { const r = held.on ? .22 : .09; sway.x = near(sway.x, sway.nx, r, .0008); sway.y = near(sway.y, sway.ny, r, .0008); } finger.now = near(finger.now, finger.on, finger.on ? .07 : .035);
+  // the letter writes itself once it lies open; someone in a hurry gets a faster pen
+  const s = (y - M.top) / M.vh, q = qAt(s), by = seg(q, 1.9, 2.42); let writing = false;
+  if (q < 1.6) wrote = 0; else if (q > 1.86 && wrote < 1) { wrote = Math.min(1, wrote + dt * 16.7 / (q > 2.6 ? 500 : wrote < by ? 1000 : 3600)); writing = true; }
+  if (!fine) {        // where a phone is held, and the thumb; without a sensor the table just drifts a little while you are there
+    const there = s > 1 && q < 5.4, asks = !tilt.hidden && q < 1.36, idle = !held.on && there && (asks || now < float.until); float.now = clamp(float.now + (idle ? 1 : -1) * dt * 16.7 / 1100); const a = now / 1000, sail = float.now * float.now * (3 - 2 * float.now);
+    if (!push.from) push.x = near(push.x, 0, .06);
+    sway.nx = clamp(held.x + push.x + sail * .30 * Math.sin(a * .83), -.5, .5); sway.ny = clamp(held.y + sail * .20 * Math.sin(a * 1.13 + 1), -.5, .5); if (float.now || push.x) writing = true;
+  }
+  if (!tilt.hidden && q < 1.4) tilt.style.setProperty('--lean', (sway.x * 60).toFixed(1) + 'deg');      // the little phone leans as the print does: that is what the button is for
+  { const to = tilt.hidden ? 0 : Math.max(0, M.ask - more); room = near(room, to, .1, .3); if (room !== to) writing = true; }
+  if (q < 4.6) { hop.done = hop.on = false; }
+  if (!hop.done && q >= 4.985) { if (q >= 5.13) hop.done = true; else if (Math.abs(goal - y) < M.vh * .05) { hop.done = hop.on = true; hop.t = 0; hop.much = 1; } }      // not while flying past
+  else if (hop.on) { hop.t += dt * 16.7; hop.much = 1 - seg(q, 5.15, 5.3); if (hop.t > HOP) hop.on = false; }
+  if (hop.on) writing = true;
+  let busy = writing || y !== goal || tint !== (root.classList.contains('named') ? 1 : 0) || sway.x !== sway.nx || sway.y !== sway.ny || finger.now !== finger.on;
+  things.forEach(t => { const to = t.hold ? 1 : 0; t.up = near(t.up, to, .24); if (t.up !== to) busy = true; });
+  paint();
+  // a phone that cannot keep up gets fewer pixels, not fewer frames
+  if (GL && !window.dwKeep && before && now - before < 200) { slow = mix(slow, now - before, .08); if (slow > 25 && dpr > 1) { dpr = Math.max(1, dpr * .8); slow = 14; GL.size(glass.clientWidth, glass.clientHeight, dpr); busy = true; } }
+  before = busy ? now : 0; if (busy) kick();
+}
+function kick(){ if (live && !raf) raf = requestAnimationFrame(frame); }
+let ride = 0;
+function glide(b, T){ const a = scrollY, t0 = performance.now(); cancelAnimationFrame(ride); const st = t => { const n = clamp((t - t0) / T); scrollTo(0, mix(a, b, ease(n))); if (n < 1) ride = requestAnimationFrame(st); }; ride = requestAnimationFrame(st); }
+
+const nameEl = $('#name');
+function flat(){ GL = null; root.classList.remove('gl', 'try'); measure(); kick(); }
+if (live) {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  measure(); y = scrollY; paint(); root.classList.add('set');
+  const again = () => { measure(); kick(); };
+  // The page opens flat, and light. Once it has been painted the table is built behind it, and
+  // takes over when it is ready; where it cannot be, the page simply stays flat.
+  if (root.classList.contains('try')) setTimeout(() => {
+    const T = table(glass, glass.dataset, () => { if (!GL) return; if (!GL.ok) flat(); else kick(); }); if (!T) { flat(); return; }
+    const a = glass.dataset, pic = { mips: true, alpha: true };
+    const rest = () => { if (rest.on) return; rest.on = true; T.load('curls', a.curls, pic); T.load('fizz', a.fizz, pic); T.load('red', a.red, pic); T.load('shade', a.shade); T.load('depth', a.depth); T.load('seal', a.seal, { mips: true, plain: true }); T.load('anemone', a.anemone, { raw: true }); badge();
+      (document.fonts && document.fonts.load ? document.fonts.load('80px Hand').catch(() => {}) : Promise.resolve()).then(writeLetter); };
+    const go = () => { const able = T.able; if (able === null) { requestAnimationFrame(go); return; } if (!able) { flat(); return; }
+      GL = T; measure(); T.load('grain', a.grain, { repeat: true, mips: true }).then(() => { if (!GL) return; paint(); root.classList.add('gl'); kick(); }); T.load('face', a.face, { mips: true });
+      if (document.readyState === 'complete') setTimeout(rest, 700); else addEventListener('load', () => setTimeout(rest, 700)); addEventListener('scroll', rest, { passive: true, once: true }); if (scrollY > 40) rest(); };
+    requestAnimationFrame(go);
+  }, 80);
+  addEventListener('scroll', kick, { passive: true });
+  let w = innerWidth; addEventListener('resize', () => { more = Math.max(0, slab.getBoundingClientRect().top - M.floor); if (innerWidth !== w || fine) { w = innerWidth; again(); } else if (document.activeElement !== nameEl && slab.getBoundingClientRect().bottom < M.vh - 30) again(); else if (GL) { GL.size(glass.clientWidth, glass.clientHeight, dpr); kick(); } });
+  addEventListener('load', again); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  // the greeting is written as the page opens
+  if (scrollY < M.vh * .3) { inkDear.write(950, 120); inkWho.write(1350, 980); } else { inkDear.stop(1); inkWho.stop(1); }
+  // press the tracing paper and what is under it comes through; that is also where the water starts
+  const on = (x, yy) => { if (scrollY < 12 && yy < M.floor) { finger.x = x; finger.y = yy; finger.on = 1; kick(); } }, off = () => { finger.on = 0; kick(); };
+  addEventListener('touchstart', e => on(e.touches[0].clientX, e.touches[0].clientY), { passive: true }); addEventListener('touchend', off, { passive: true }); addEventListener('touchcancel', off, { passive: true });
+  let resting = 0;
+  if (fine) { addEventListener('mousemove', e => { sway.nx = e.clientX / innerWidth - .5; sway.ny = e.clientY / innerHeight - .5; if (scrollY < 12 && e.movementX | e.movementY) { on(e.clientX, e.clientY); finger.on = e.clientY < M.floor ? .8 : 0; clearTimeout(resting); resting = setTimeout(off, 420); } kick(); }, { passive: true }); root.addEventListener('mouseleave', off); }
+  else {
+    // A phone says how it is held. Only the last few seconds of turning count, so any way of holding
+    // it is the middle: every event adds the small turn since the one before, and it all slowly fades.
+    let R0 = null, t0 = 0, x = 0, yy = 0; const D = window.DeviceOrientationEvent, stay = () => { float.until = performance.now() + 12000; };
+    addEventListener('deviceorientation', e => {
+      if (e.beta == null || e.gamma == null) return; const a = (e.alpha || 0) * rad, b = e.beta * rad, c = e.gamma * rad, A = Math.cos(a), B = Math.cos(b), C = Math.cos(c), P = Math.sin(a), Q = Math.sin(b), T = Math.sin(c);
+      const R = [A*C - P*Q*T, -B*P, C*P*Q + A*T,  C*P + A*Q*T, A*B, P*T - A*C*Q,  -B*T, Q, B*C], now = performance.now();
+      if (R0) {
+        const d = (i, j) => R0[i] * R[j] + R0[i + 3] * R[j + 3] + R0[i + 6] * R[j + 6], rx = (d(2, 1) - d(1, 2)) / 2, ry = (d(0, 2) - d(2, 0)) / 2, o = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * rad, fade = Math.exp(-(now - t0) / 6000);
+        if (Math.abs(rx) + Math.abs(ry) < .6) { x = clamp(x * fade + (rx * Math.sin(o) + ry * Math.cos(o)) * 2.1, -.5, .5); yy = clamp(yy * fade + (rx * Math.cos(o) - ry * Math.sin(o)) * 2.1, -.5, .5); }
+        if (!held.on) { held.on = true; tilt.hidden = true; } if (Math.abs(x - held.x) + Math.abs(yy - held.y) > .004) { held.x = x; held.y = yy; if (scrollY < M.top + M.vh * SHEET) kick(); }
+      } R0 = R; t0 = now;
+    });
+    // iPhones want to be asked, and only answer to a tap
+    if (D && D.requestPermission) { tilt.hidden = false; const no = () => { tilt.hidden = true; };
+      tilt.addEventListener('click', () => { D.requestPermission().then(r => { if (r !== 'granted') no(); else setTimeout(() => { if (!held.on) no(); }, 1500); }, no); }); }
+    addEventListener('scroll', stay, { passive: true });
+    addEventListener('touchstart', e => { stay(); push.from = things.some(t => t.hold) ? null : e.touches[0].clientX - push.x * innerWidth; }, { passive: true });
+    addEventListener('touchmove', e => { if (things.some(t => t.hold)) push.from = null; if (push.from != null) { push.x = clamp((e.touches[0].clientX - push.from) / innerWidth, -.4, .4); stay(); kick(); } }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { push.from = null; kick(); }, { passive: true }));
+  }
+  stain($('.scene'));
+  let signs = 0;                                        // the name waits for "Love," to be written
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); const h = ends.find(x => x.el === e.target), now = performance.now(), wait = h.key === 'yuvi' ? Math.max(150, signs - now) : 150; if (h.key === 'love') signs = now + 1000; h.write(h.key === 'price' ? 1300 : 900, wait); } }), { rootMargin: '0px 0px -14% 0px' });
+  ends.forEach(h => { h.draw(0); seen.observe(h.el); });
+  // the sleeve slips a little, once: it comes off
+  const slipOnce = () => { if (scrollY > 6) return; const t0 = performance.now(); const st = t => { const n = clamp((t - t0) / 1300); nudge = Math.sin(Math.PI * Math.pow(n, .7)) * 46 * (1 - n * .3); paint(); if (n < 1 && scrollY < 6) requestAnimationFrame(st); else { nudge = 0; kick(); } }; requestAnimationFrame(st); };
+  setTimeout(slipOnce, 3400);
+  hint.addEventListener('click', () => glide(M.top + M.vh * 1.6, 2800));
+  ['touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => cancelAnimationFrame(ride), { passive: true }));
+  // pick anything up and put it down somewhere else
+  things.forEach((t, i) => {
+    const el = t.el; let from = null; el.style.zIndex = i + 1;
+    el.addEventListener('pointerdown', e => { if (e.button || (scrollY - M.top) / M.vh < 1.4) return; t.grip = [t.dx + (t.ax || 0), t.dy + (t.ay || 0)]; from = { x: e.clientX - t.grip[0], y: e.clientY - t.grip[1] }; try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('held'); t.hold = true;
+      if (t.sticker) { order.splice(order.indexOf(t), 1); order.push(t); order.forEach((o, n) => { o.el.style.zIndex = n + 1; }); } kick(); });
+    el.addEventListener('pointermove', e => { if (!from) return; t.grip = [e.clientX - from.x, e.clientY - from.y]; kick(); });
+    const drop = () => { from = null; t.hold = false; t.grip = null; el.classList.remove('held'); kick(); };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+  });
+}
+
+// ── Your name: a stranger is grey, someone with a name is in colour ──────────
+const yours = $('#yours'), ruler = $('#ruler');
+function fitName(){
+  const v = nameEl.value; root.classList.toggle('named', !!v.trim());
+  ruler.textContent = v || 'Whoever'; const W = yours.clientWidth, max = W * .3;
+  $$('[data-name]').forEach(e => { e.textContent = v.trim() || 'Whoever'; }); fitMail();
+  nameEl.style.setProperty('--fs', Math.min(max, 100 * W * .93 / Math.max(ruler.offsetWidth, 1)).toFixed(1) + 'px'); kick();
+}
+let again_ = 0;
+// a long name still fits on the envelope
+function fitMail(){ $$('.mail .script').forEach(e => { e.style.fontSize = ''; const w = e.parentNode.clientWidth * .84; if (w && e.scrollWidth > w) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w / e.scrollWidth + 'px'; }); }
+nameEl.value = store.get('dw-name') || '';
+nameEl.addEventListener('input', () => { store.set('dw-name', nameEl.value.trim()); fitName(); clearTimeout(again_); again_ = setTimeout(() => { writeLetter(); kick(); }, 350); });
+nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); } });
+nameEl.addEventListener('focus', () => { if (live && Math.abs((scrollY - M.top) / M.vh - SEALED - .1) > .35) glide(M.top + M.vh * (SEALED + .1), 900); });
+addEventListener('resize', fitName); fitName();
+if (document.fonts && document.fonts.load) document.fonts.load('100px Script').then(fitName, () => {});
+
+// ── Subscribe ────────────────────────────────────────────────────────────────
+const gid = (type, id) => /^gid:/.test(id) ? id : `gid://shopify/${type}/${id}`;
+const buzz = () => { if (navigator.vibrate) navigator.vibrate(14); };
+
+async function checkoutUrl(name){
+  const input = { lines: [{ merchandiseId: gid('ProductVariant', CLUB.variantId), sellingPlanId: gid('SellingPlan', CLUB.sellingPlanId), quantity: 1 }] };
+  if (name) input.attributes = [{ key: 'Dear', value: name }];      // shows on the order: the name to write on the letter
+  const res = await fetch(`https://${SHOPIFY.domain}/api/${SHOPIFY.version}/graphql.json`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': SHOPIFY.token },
+    body: JSON.stringify({ query: 'mutation Join($input: CartInput!) { cartCreate(input: $input) { cart { checkoutUrl } userErrors { message } } }', variables: { input } })
+  });
+  const json = await res.json(), made = json.data && json.data.cartCreate;
+  if (!made || !made.cart || made.userErrors.length) throw new Error(JSON.stringify(json.errors || (made && made.userErrors)));
+  return made.cart.checkoutUrl;
+}
+
+const sheet = $('#sheet');
+$$('[data-join]').forEach(btn => btn.addEventListener('click', async () => {
+  if (btn.disabled) return;
+  buzz();
+  if (!isOpen) { sheet.showModal ? sheet.showModal() : sheet.setAttribute('open', ''); return; }
+  const label = btn.querySelector('[data-label]');
+  btn.disabled = true;
+  pixel('InitiateCheckout', { content_name: 'Dear Whoever', value: CLUB.price, currency: 'EUR' });
+  try {
+    location.href = await checkoutUrl(nameEl.value.trim());
+  } catch (err) {
+    console.warn('Dear Whoever checkout failed', err);
+    btn.disabled = false; label.textContent = 'Checkout didn’t open. Try again';
+    btn.querySelector('small').textContent = '';
+  }
+}));
+// coming back from the checkout with the back button must not leave a dead button
+addEventListener('pageshow', e => { if (e.persisted) $$('[data-join]').forEach(b => { b.disabled = false; }); });
+
+const shut = () => sheet.close ? sheet.close() : sheet.removeAttribute('open');
+$('#sheetClose').addEventListener('click', shut);
+sheet.addEventListener('click', e => { if (e.target === sheet) shut(); });
+
+$('#listForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, email = $('#email'), err = $('#listErr'), btn = form.querySelector('.go'), label = btn, to = email.value.trim(), name = nameEl.value.trim();
+  err.textContent = '';
+  if (!email.checkValidity()) { err.textContent = 'That email address doesn’t look complete.'; email.focus(); return; }
+  const done = () => { form.hidden = true; $('#listMsg').textContent = `${name ? name + ', you’ll' : 'You’ll'} hear from me at ${to} as soon as you can subscribe.`; const d = $('#listDone'); d.hidden = false; d.focus(); };
+  if (form.company.value) { done(); return; }        // only a bot fills in a field nobody can see
+  btn.disabled = true; label.textContent = 'Saving…';
+  try {
+    const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: to, consent: true, list: 'dear-whoever' }) });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json.ok) { buzz(); pixel('Lead', { content_name: 'Dear Whoever' }); done(); return; }
+    err.textContent = json.error === 'invalid_email' ? 'That email address wasn’t accepted. Check it and try again.' : 'That didn’t go through. Try again, or write to hey@yuvistark.com.';
+  } catch (x) { err.textContent = 'That didn’t go through. Try again, or write to hey@yuvistark.com.'; }
+  btn.disabled = false; label.textContent = 'Save my place';
+});
+
+// ── Meta pixel, behind the same consent as the rest of the site ──────────────
+// Same key, same six months, same rule: nothing from Meta loads before a yes.
+// The question waits until the last page, so it never covers what is in the envelope.
+const PIXEL_ID = '1130133009967899', KEY = 'ys-consent', MONTHS = 6;
+const COPY = /^it\b/i.test(navigator.language || '')
+  ? ['Posso utilizzare il pixel di Meta per sapere quali inserzioni portano le persone fin qui? Installa cookie. Se non accetta, non viene caricato nulla.', 'Accetto', 'Rifiuto', 'Cookie']
+  : ['May I use Meta’s pixel to see which adverts bring people here? It sets cookies. Nothing loads unless you accept.', 'Accept', 'Decline', 'Cookie policy'];
+let consent = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return !v || !v.at || Date.now() - v.at > MONTHS * 30 * 864e5 ? null : v.state === 'granted' ? 'granted' : 'denied'; } catch (e) { return null; } })();
+let loaded = false;
+function loadPixel(){
+  if (loaded) return; loaded = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+  (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PIXEL_ID); fbq('track', 'PageView');
+}
+function pixel(event, data){ if (consent === 'granted' && window.fbq) fbq('track', event, data); }
+// today's postmark
+{ const d = new Date(); $$('.day').forEach(e => { e.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }); $$('.year').forEach(e => { e.textContent = d.getFullYear(); }); }
+const slip = $('#slip');
+function ask(){
+  if (!slip.hidden) return;
+  slip.innerHTML = `<p>${COPY[0]}</p><div><button type="button">${COPY[2]}</button><button type="button">${COPY[1]}</button><a href="/cookies/">${COPY[3]}</a></div>`;
+  slip.hidden = false; setTimeout(() => slip.classList.add('show'), 60);
+  const [no, yes] = slip.querySelectorAll('button');
+  yes.onclick = () => answer('granted'); no.onclick = () => answer('denied');
+}
+function answer(state){
+  const had = consent === 'granted'; consent = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ state, at: Date.now() })); } catch (e) {}
+  slip.classList.remove('show'); setTimeout(() => { slip.hidden = true; }, 400);
+  if (state === 'granted') { loadPixel(); return; }
+  ['_fbp', '_fbc'].forEach(n => { const b = n + '=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/'; document.cookie = b; document.cookie = b + '; domain=.' + location.hostname.replace(/^www\./, ''); });
+  if (had) location.reload();
+}
+$('#cookieChange').addEventListener('click', ask);
+if (consent === 'granted') loadPixel();
+else if (consent === null) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); ask(); } })).observe($('.love'));
+})();
+</script>
+</body>
+</html>
